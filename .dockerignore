@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+dist-scripts
+uploads
+.env
+.env.*
+!.env.example
+cloudflare
+test

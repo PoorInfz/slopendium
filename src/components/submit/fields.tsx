@@ -1,0 +1,269 @@
+"use client";
+
+import { X } from "lucide-react";
+import { type ReactNode, useId, useState } from "react";
+import { useDictionary } from "#dictionary";
+import { format } from "@/lib/format";
+import { type ErrorKey } from "@/lib/i18n";
+
+type FieldProps = { label: string; hint?: ReactNode; error?: ErrorKey; optional?: boolean };
+
+type ControlProps = { id: string; "aria-invalid"?: true; "aria-describedby"?: string };
+
+function Label({ label, optional }: Pick<FieldProps, "label" | "optional">) {
+  const { submit } = useDictionary();
+  return (
+    <>
+      <span className="font-semibold">{label}</span>
+      {optional && <span className="ml-2 text-sm text-muted">{submit.optional}</span>}
+    </>
+  );
+}
+
+function Messages({ id, hint, error }: { id: string } & Pick<FieldProps, "hint" | "error">) {
+  const { errors } = useDictionary();
+  return (
+    <>
+      {hint && (
+        <p id={`${id}-ayuda`} className="mt-1.5 text-sm text-muted">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 font-semibold text-alert">
+          {errors[error]}
+        </p>
+      )}
+    </>
+  );
+}
+
+const describe = (id: string, hint: ReactNode, error?: ErrorKey) =>
+  [hint && `${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+
+function Field({ children, ...props }: FieldProps & { children: (control: ControlProps) => ReactNode }) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block">
+        <Label {...props} />
+      </label>
+      {children({
+        id,
+        "aria-invalid": props.error ? true : undefined,
+        "aria-describedby": describe(id, props.hint, props.error),
+      })}
+      <Messages id={id} hint={props.hint} error={props.error} />
+    </div>
+  );
+}
+
+type TextProps = FieldProps & {
+  value: string;
+  onChange: (value: string) => void;
+  type?: "text" | "url";
+  placeholder?: string;
+  maxLength?: number;
+};
+
+export function TextField({ value, onChange, type = "text", placeholder, maxLength, ...field }: TextProps) {
+  return (
+    <Field {...field}>
+      {(control) => (
+        <input
+          {...control}
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          onChange={(event) => onChange(event.target.value)}
+          className="input"
+        />
+      )}
+    </Field>
+  );
+}
+
+export function TextArea({
+  value,
+  onChange,
+  rows,
+  mono,
+  maxLength,
+  ...field
+}: TextProps & { rows: number; mono?: boolean }) {
+  return (
+    <Field {...field}>
+      {(control) => (
+        <textarea
+          {...control}
+          value={value}
+          rows={rows}
+          maxLength={maxLength}
+          onChange={(event) => onChange(event.target.value)}
+          className={`input ${mono ? "font-mono text-sm!" : ""}`}
+        />
+      )}
+    </Field>
+  );
+}
+
+type Option<Value extends string> = { value: Value; label: string };
+
+type SelectProps<Value extends string> = FieldProps & {
+  value: Value | "";
+  onChange: (value: Value | "") => void;
+  options: Option<Value>[];
+  empty: string;
+};
+
+export function SelectField<Value extends string>({ value, onChange, options, empty, ...field }: SelectProps<Value>) {
+  return (
+    <Field {...field}>
+      {(control) => (
+        <select
+          {...control}
+          value={value}
+          onChange={(event) => onChange(options.find((option) => option.value === event.target.value)?.value ?? "")}
+          className="input"
+        >
+          <option value="">{empty}</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+}
+
+type ChoicesProps<Value extends string> = FieldProps & {
+  values: Value[];
+  onChange: (values: Value[]) => void;
+  options: Option<Value>[];
+  max?: number;
+};
+
+export function Choices<Value extends string>({
+  values,
+  onChange,
+  options,
+  max,
+  hint,
+  error,
+  ...label
+}: ChoicesProps<Value>) {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={describe(id, hint, error)} aria-invalid={error ? true : undefined}>
+      <legend className="mb-1.5">
+        <Label {...label} />
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => {
+          const checked = values.includes(option.value);
+          return (
+            <label key={option.value} className="key has-disabled:opacity-45">
+              <input
+                type="checkbox"
+                checked={checked}
+                disabled={!checked && max !== undefined && values.length >= max}
+                onChange={() =>
+                  onChange(checked ? values.filter((value) => value !== option.value) : [...values, option.value])
+                }
+                className="sr-only"
+              />
+              <span aria-hidden className="led" />
+              {option.label}
+            </label>
+          );
+        })}
+      </div>
+      <Messages id={id} hint={hint} error={error} />
+    </fieldset>
+  );
+}
+
+type ListProps = FieldProps & {
+  values: string[];
+  onChange: (values: string[]) => void;
+  max: number;
+  suggestions?: readonly string[];
+};
+
+// Lista de textos cortos: se añaden con Intro, coma o el botón (en muchos
+// teclados de móvil no hay Intro cómodo) y también al salir del campo.
+export function ListField({ values, onChange, max, suggestions, ...field }: ListProps) {
+  const { fields } = useDictionary().submit;
+  const [draft, setDraft] = useState("");
+  const listId = useId();
+
+  function add(text: string) {
+    const known = new Set(values.map((value) => value.toLowerCase()));
+    const added = text
+      .split(",")
+      .map((value) => value.trim())
+      .filter((value) => value && !known.has(value.toLowerCase()));
+    if (added.length > 0) onChange([...values, ...added].slice(0, max));
+    setDraft("");
+  }
+
+  return (
+    <Field {...field}>
+      {(control) => (
+        <>
+          <div className="flex gap-2">
+            <input
+              {...control}
+              value={draft}
+              list={suggestions && listId}
+              disabled={values.length >= max}
+              enterKeyHint="done"
+              onChange={(event) =>
+                event.target.value.includes(",") ? add(event.target.value) : setDraft(event.target.value)
+              }
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                add(draft);
+              }}
+              onBlur={() => add(draft)}
+              className="input disabled:opacity-50"
+            />
+            <button type="button" onClick={() => add(draft)} disabled={values.length >= max} className="btn">
+              {fields.add}
+            </button>
+          </div>
+          {suggestions && (
+            <datalist id={listId}>
+              {suggestions
+                .filter((suggestion) => !values.includes(suggestion))
+                .map((suggestion) => (
+                  <option key={suggestion} value={suggestion} />
+                ))}
+            </datalist>
+          )}
+          {values.length > 0 && (
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {values.map((value) => (
+                <li key={value}>
+                  <button
+                    type="button"
+                    aria-label={format(fields.removeItem, { item: value })}
+                    onClick={() => onChange(values.filter((other) => other !== value))}
+                    className="flex min-h-9 items-center gap-1.5 rounded-lg border border-field px-3 text-sm hover:border-ink"
+                  >
+                    {value}
+                    <X aria-hidden size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </Field>
+  );
+}

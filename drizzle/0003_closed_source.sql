@@ -1,0 +1,2 @@
+ALTER TABLE "games" ALTER COLUMN "repo_url" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "games" ADD CONSTRAINT "games_open_source_repo" CHECK ("games"."license_code" = 'PROPRIETARY' or "games"."repo_url" is not null);
