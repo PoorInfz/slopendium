@@ -226,7 +226,7 @@ export async function getComments(
       id: aiProposalComments.id,
       parentId: aiProposalComments.parentId,
       authorId: aiProposalComments.authorId,
-      author: users.username,
+      author: sql<string>`coalesce(${users.username}, '')`,
       authorX: users.xHandle,
       category: aiProposalComments.category,
       bodyMd: sql<string | null>`case when ${isVisible} then ${aiProposalComments.bodyMd} end`,
@@ -234,7 +234,7 @@ export async function getComments(
       isEdited: sql<boolean>`${aiProposalComments.updatedAt} > ${aiProposalComments.createdAt} + interval '1 minute'`,
     })
     .from(aiProposalComments)
-    .innerJoin(users, eq(users.id, aiProposalComments.authorId))
+    .leftJoin(users, eq(users.id, aiProposalComments.authorId))
     .where(
       inArray(
         aiProposalComments.id,

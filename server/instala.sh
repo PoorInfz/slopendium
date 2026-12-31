@@ -5,6 +5,7 @@
 #
 #   sudo bash instala.sh                  instala, o actualiza si ya estaba (si lo nuevo no arranca, vuelve a lo anterior)
 #   sudo bash instala.sh admin USUARIO    hace administradora esa cuenta
+#   sudo bash instala.sh clave USUARIO    da un enlace para que elija otra contraseña
 #   sudo bash instala.sh direccion URL    cambia la dirección pública
 #   sudo bash instala.sh estado           cómo va
 #   sudo bash instala.sh quita            lo para y lo quita del arranque; los datos se quedan
@@ -41,6 +42,9 @@ case "${1:-}" in
   admin)
     installed; [ -n "${2:-}" ] || fail 'Di qué usuario: sudo bash instala.sh admin tu_usuario'
     (set -a; . $CONF; cd $APP/app; as_app env DATABASE_URL="$DATABASE_URL" $APP/node/bin/node dist-scripts/make-admin.cjs "$2"); exit 0 ;;
+  clave)
+    installed; [ -n "${2:-}" ] || fail 'Di qué usuario: sudo bash instala.sh clave tu_usuario'
+    (set -a; . $CONF; cd $APP/app; as_app env DATABASE_URL="$DATABASE_URL" APP_URL="$APP_URL" $APP/node/bin/node dist-scripts/reset-link.cjs "$2"); exit 0 ;;
   direccion)
     installed; [[ "${2:-}" =~ ^https://[a-z0-9.-]+$ ]] || fail 'Pon la dirección entera, sin nada detrás: https://slopendium.com'
     sed -i "s|^APP_URL=.*|APP_URL=$2|" $CONF; systemctl restart $S; wait_ready 40 || fail "No arranca: journalctl -u $S"

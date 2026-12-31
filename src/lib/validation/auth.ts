@@ -42,15 +42,29 @@ export const usernameSchema = z
   .regex(USERNAME_PATTERN, key("usernameFormat"))
   .refine((value) => !RESERVED_USERNAMES.has(value.toLowerCase()), key("usernameReserved"));
 
+const newPasswordSchema = z.string().min(10, key("passwordShort")).max(128, key("passwordLong"));
+const currentPasswordSchema = z.string().min(1, key("required")).max(128, key("passwordLong"));
+
 export const registerSchema = z.object({
   username: usernameSchema,
   email: emailSchema,
-  password: z.string().min(10, key("passwordShort")).max(128, key("passwordLong")),
+  password: newPasswordSchema,
 });
 
 export const loginSchema = z.object({
   identifier: z.string().trim().min(1, key("required")).max(254, key("tooLong")).toLowerCase(),
-  password: z.string().min(1, key("required")).max(128, key("passwordLong")),
+  password: currentPasswordSchema,
+});
+
+export const resetSchema = z.object({ token: z.string().min(1).max(100), password: newPasswordSchema });
+
+// La contraseña actual falta en las cuentas que solo entran con un proveedor.
+// Las acciones comprueban si la cuenta tiene una.
+export const passwordSchema = z.object({ current: currentPasswordSchema.optional(), password: newPasswordSchema });
+
+export const deleteAccountSchema = z.object({
+  confirmation: z.string().trim().min(1, key("required")).max(254, key("tooLong")),
+  "confirmation-password": currentPasswordSchema.optional(),
 });
 
 export type FormState = {

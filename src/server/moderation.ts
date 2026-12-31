@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, ilike, inArray, max, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, isNotNull, max, or, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { aiProposalComments, aiProposals, gameFeedback, gameReviews, games, reports, users } from "@/db/schema";
 import type { ReportReason, ReportTarget } from "@/lib/catalog";
@@ -254,9 +254,11 @@ const selectGames = () =>
 
 export type AdminGame = Awaited<ReturnType<typeof selectGames>>[number];
 
+// % y _ son comodines de LIKE: escritos en el buscador, se buscan tal cual.
+const containing = (text: string) => `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+
 export async function getAdminGames(options: { pending: boolean; q?: string; page: number }) {
-  // % y _ son comodines de LIKE: escritos en el buscador, se buscan tal cual.
-  const pattern = options.q && `%${options.q.replace(/[\\%_]/g, "\\$&")}%`;
+  const pattern = options.q && containing(options.q);
   const where = and(
     options.pending ? eq(games.moderationStatus, "PENDING") : undefined,
     pattern ? or(ilike(games.title, pattern), ilike(users.username, pattern)) : undefined,
@@ -275,6 +277,41 @@ export async function getAdminGames(options: { pending: boolean; q?: string; pag
     .offset(offset);
   return { games: results, page, pages };
 }
+
+export async function getAdminUsers(options: { q?: string; page: number }) {
+  const pattern = options.q && containing(options.q);
+  const where = pattern ? or(ilike(users.username, pattern), ilike(users.email, pattern)) : undefined;
+  const [summary] = await getDb().select({ total: count() }).from(users).where(where);
+  const { page, pages, offset } = paginate(summary?.total ?? 0, options.page, PAGE_SIZE);
+  const results = await getDb()
+    .select({
+      id: users.id,
+      username: users.username,
+      email: users.email,
+      role: users.role,
+      createdAt: users.createdAt,
+    })
+    .from(users)
+    .where(where)
+    .orderBy(desc(users.createdAt), users.id)
+    .limit(PAGE_SIZE)
+    .offset(offset);
+  return { users: results, page, pages };
+}
+
+export async function getRole(userId: string) {
+  const [user] = await getDb().select({ role: users.role }).from(users).where(eq(users.id, userId));
+  return user?.role ?? null;
+}
+
+// A quién pedir ayuda si no puedes entrar: quienes administran y tienen puesta su cuenta de X.
+export const getAdminContacts = () =>
+  getDb()
+    .select({ username: users.username, xHandle: sql<string>`${users.xHandle}` })
+    .from(users)
+    .where(and(eq(users.role, "ADMIN"), isNotNull(users.xHandle)))
+    .orderBy(users.createdAt)
+    .limit(3);
 
 const HIDDEN = sql`(
   select 'GAME' as type, id, updated_at as at from games where moderation_status = 'HIDDEN'
@@ -305,5 +342,5 @@ export async function getAdminTotals() {
     db.select({ total: count() }).from(games).where(eq(games.moderationStatus, "PENDING")),
     db.execute<{ total: number }>(sql`select count(*)::int as total from ${HIDDEN}`),
   ]);
-  return { reports: open?.total ?? 0, pending: pending?.total ?? 0, games: 0, hidden: hidden?.total ?? 0 };
+  return { reports: open?.total ?? 0, pending: pending?.total ?? 0, games: 0, hidden: hidden?.total ?? 0, users: 0 };
 }

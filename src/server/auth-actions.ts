@@ -11,8 +11,16 @@ import { uniqueViolation } from "@/lib/db-errors";
 import { format } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
 import { clientIp, rateLimit, type RateLimitResult } from "@/lib/rate-limit";
-import { type FormState, loginSchema, registerSchema } from "@/lib/validation/auth";
+import {
+  deleteAccountSchema,
+  type FormState,
+  loginSchema,
+  passwordSchema,
+  registerSchema,
+  resetSchema,
+} from "@/lib/validation/auth";
 import { toFieldErrors } from "@/lib/validation/form";
+import { deleteAccount, getPasswordHash, isResetValid, resetPassword, setPassword } from "./account-security";
 
 const field = (data: FormData, name: string) => {
   const value = data.get(name);
@@ -85,4 +93,67 @@ export async function logoutAllAction(): Promise<void> {
   const user = await getCurrentUser();
   if (user) await destroyAllSessions(user.id);
   redirect("/login");
+}
+
+// --- Contraseña y baja -----------------------------------------------------
+
+export async function resetPasswordAction(_previous: FormState, data: FormData): Promise<FormState> {
+  const parsed = resetSchema.safeParse({ token: field(data, "token"), password: field(data, "password") });
+  if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error) };
+  const limit = await rateLimit(`reset:${await clientIp()}`, 20, 60);
+  if (!limit.allowed) return { message: await limitMessage(limit) };
+
+  const { token, password } = parsed.data;
+  // Cifrar la contraseña cuesta: antes se mira si el enlace sirve.
+  const userId = (await isResetValid(token)) && (await resetPassword(token, await hashPassword(password)));
+  if (!userId) return { message: (await getDictionary()).auth.resetInvalid };
+  await createSession(userId);
+  redirect("/settings?done=password");
+}
+
+// undefined si la cuenta no tiene contraseña: entonces no se pide.
+const optionalField = (data: FormData, name: string) => (data.has(name) ? field(data, name) : undefined);
+
+export async function changePasswordAction(_previous: FormState, data: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/settings");
+  const parsed = passwordSchema.safeParse({
+    current: optionalField(data, "current"),
+    password: field(data, "password"),
+  });
+  if (!parsed.success) return { fieldErrors: toFieldErrors(parsed.error) };
+  const limit = await rateLimit(`password:${user.id}`, 10, 60);
+  if (!limit.allowed) return { message: await limitMessage(limit) };
+
+  const { current = "", password } = parsed.data;
+  const storedHash = await getPasswordHash(user.id);
+  if (storedHash && !(await verifyPassword(storedHash, current))) return { fieldErrors: { current: "passwordWrong" } };
+  await setPassword(user.id, await hashPassword(password));
+  await createSession(user.id);
+  redirect("/settings?done=password");
+}
+
+export async function deleteAccountAction(_previous: FormState, data: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/settings");
+  const values = { confirmation: field(data, "confirmation") };
+  const parsed = deleteAccountSchema.safeParse({
+    ...values,
+    "confirmation-password": optionalField(data, "confirmation-password"),
+  });
+  if (!parsed.success) return { values, fieldErrors: toFieldErrors(parsed.error) };
+  const limit = await rateLimit(`password:${user.id}`, 10, 60);
+  if (!limit.allowed) return { values, message: await limitMessage(limit) };
+
+  const { confirmation, "confirmation-password": password = "" } = parsed.data;
+  if (confirmation.toLowerCase() !== user.username.toLowerCase()) {
+    return { values, fieldErrors: { confirmation: "usernameMismatch" } };
+  }
+  const storedHash = await getPasswordHash(user.id);
+  if (storedHash && !(await verifyPassword(storedHash, password))) {
+    return { values, fieldErrors: { "confirmation-password": "passwordWrong" } };
+  }
+  if (!(await deleteAccount(user.id))) return { values, message: (await getDictionary()).errors.lastAdmin };
+  await destroySession();
+  redirect("/login?done=deleted");
 }

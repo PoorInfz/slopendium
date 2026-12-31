@@ -9,11 +9,12 @@ type AuthPageProps = {
   title: string;
   next: string;
   error?: string;
+  notice?: string;
   switchTo: { question: string; label: string; path: "/login" | "/register" };
   children: ReactNode;
 };
 
-export function AuthPage({ title, next, error, switchTo, children }: AuthPageProps) {
+export function AuthPage({ title, next, error, notice, switchTo, children }: AuthPageProps) {
   const { auth, providers } = useDictionary();
   const enabled = enabledProviders();
   const query = `?next=${encodeURIComponent(next)}`;
@@ -30,6 +31,11 @@ export function AuthPage({ title, next, error, switchTo, children }: AuthPagePro
       {error && (
         <p role="alert" className="notice mt-6 notice-alert">
           {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="notice mt-6">
+          {notice}
         </p>
       )}
       <Plate className="mt-7 p-7">

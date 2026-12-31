@@ -1,6 +1,6 @@
 #!/bin/sh
 # start: aplica las migraciones y arranca la web.
-# seed, migrate, make-admin: ejecutan esa tarea y terminan.
+# seed, migrate, make-admin, reset-link: ejecutan esa tarea y terminan.
 set -e
 
 command="$1"
@@ -11,7 +11,7 @@ case "$command" in
     node dist-scripts/migrate.cjs
     exec node server.js
     ;;
-  migrate | seed | make-admin)
+  migrate | seed | make-admin | reset-link)
     exec node "dist-scripts/$command.cjs" "$@"
     ;;
   *)

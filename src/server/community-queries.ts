@@ -133,7 +133,7 @@ export async function getFeedback(
       id: gameFeedback.id,
       parentId: gameFeedback.parentId,
       authorId: gameFeedback.authorId,
-      author: users.username,
+      author: sql<string>`coalesce(${users.username}, '')`,
       authorX: users.xHandle,
       category: gameFeedback.category,
       status: gameFeedback.status,
@@ -146,7 +146,7 @@ export async function getFeedback(
       isEdited: sql<boolean>`${gameFeedback.updatedAt} > ${gameFeedback.createdAt} + interval '1 minute'`,
     })
     .from(gameFeedback)
-    .innerJoin(users, eq(users.id, gameFeedback.authorId))
+    .leftJoin(users, eq(users.id, gameFeedback.authorId))
     .where(
       inArray(
         gameFeedback.id,

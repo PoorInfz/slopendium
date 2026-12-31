@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthPage } from "@/components/auth/auth-page";
+import { ForgotPassword } from "@/components/auth/forgot-password";
 import { LoginForm } from "@/components/auth/login-form";
 import { safePath } from "@/lib/auth/safe-path";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -22,9 +23,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       title={auth.loginTitle}
       next={next}
       error={await queryError(params.error)}
+      notice={params.done === "deleted" ? auth.deleted : undefined}
       switchTo={{ question: auth.noAccount, label: auth.register, path: "/register" }}
     >
       <LoginForm next={next} />
+      <ForgotPassword />
     </AuthPage>
   );
 }

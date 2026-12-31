@@ -12,7 +12,8 @@ export function paginate(total: number, requested: number, size = COMMUNITY_PAGE
 export type ThreadEntryData = {
   id: string;
   parentId: string | null;
-  authorId: string;
+  // null si ya no existe la cuenta. En ese caso tampoco hay texto.
+  authorId: string | null;
   author: string;
   authorX: string | null;
   // null si se ha borrado o lo ha retirado la moderación.

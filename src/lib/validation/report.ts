@@ -19,7 +19,7 @@ export const reportSchema = z
   // "Otro motivo" no dice nada por sí solo.
   .refine(({ reason, details }) => reason !== "OTHER" || details, key("reportDetails"));
 
-export const ADMIN_TABS = ["reports", "pending", "games", "hidden"] as const;
+export const ADMIN_TABS = ["reports", "pending", "games", "hidden", "users"] as const;
 
 const viewSchema = z.object({
   tab: z.enum(ADMIN_TABS).default("reports").catch("reports"),

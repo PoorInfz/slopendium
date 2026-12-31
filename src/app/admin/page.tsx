@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GamesTab } from "@/components/admin/games-tab";
 import { HiddenTab, ReportsTab } from "@/components/admin/reports-tab";
+import { UsersTab } from "@/components/admin/users-tab";
 import { requireUser } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n";
 import { ADMIN_TABS, adminUrl, parseAdminView } from "@/lib/validation/report";
@@ -41,6 +42,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       {view.tab === "pending" && <GamesTab view={view} pending />}
       {view.tab === "games" && <GamesTab view={view} pending={false} />}
       {view.tab === "hidden" && <HiddenTab view={view} />}
+      {view.tab === "users" && <UsersTab view={view} />}
     </div>
   );
 }

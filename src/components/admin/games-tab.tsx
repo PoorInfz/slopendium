@@ -10,6 +10,7 @@ import { getDictionary } from "@/lib/i18n";
 import { type AdminView, adminUrl } from "@/lib/validation/report";
 import { setFeaturedAction, setHiddenAction } from "@/server/admin-actions";
 import { type AdminGame, getAdminGames } from "@/server/moderation";
+import { AdminSearch } from "./admin-search";
 
 const LEDS = { PUBLISHED: "led-on", PENDING: "led-busy", HIDDEN: "" };
 
@@ -77,16 +78,7 @@ export async function GamesTab({ view, pending }: { view: AdminView; pending: bo
       {pending ? (
         getEnv().MODERATION_MODE === "auto" && <p className="mb-5 text-muted">{admin.pendingAuto}</p>
       ) : (
-        <form action="/admin" className="mb-6 flex flex-wrap items-end gap-3">
-          <input type="hidden" name="tab" value="games" />
-          <label className="grid min-w-56 flex-1 gap-1.5 font-semibold">
-            {admin.search}
-            <input type="search" name="q" defaultValue={view.q} maxLength={100} className="input font-normal" />
-          </label>
-          <button type="submit" className="btn">
-            {admin.searchSubmit}
-          </button>
-        </form>
+        <AdminSearch view={view} label={admin.search} />
       )}
       {games.length === 0 ? (
         <p className="text-muted">{pending ? admin.emptyPending : admin.emptyGames}</p>

@@ -53,6 +53,19 @@ npm run make-admin -- nombre_de_usuario
 docker compose exec app ./docker-entrypoint.sh make-admin nombre_de_usuario
 ```
 
+## Si alguien olvida su contraseña
+
+La web no envía correos. En el panel, en **Cuentas**, el botón **Enlace de contraseña** crea uno que sirve una vez, durante 24 horas, y se lo mandas tú. Comprueba antes que lo pide la persona dueña de la cuenta: lo más seguro es enviarlo al correo con el que se registró.
+
+En la página de entrada se dice a quién pedirlo: salen las cuentas de X de quienes administran, si las tienen puestas en su perfil.
+
+Las cuentas que administran no reciben enlaces desde el panel. Para ellas:
+
+```sh
+npm run reset-link -- nombre_de_usuario
+docker compose exec app ./docker-entrypoint.sh reset-link nombre_de_usuario
+```
+
 ## Juegos con crypto
 
 Quien sube un juego dice si usa crypto y marca los hechos que se cumplen. El nivel de riesgo no lo elige: lo calcula `src/lib/crypto.ts` y sale en la caja, en el catálogo y encima del botón de jugar.

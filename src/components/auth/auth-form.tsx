@@ -11,12 +11,21 @@ type AuthFormProps = {
   next: string;
   submitLabel: string;
   pendingLabel: string;
+  submitClassName?: string;
   children: (form: { errors: FieldErrors; values: Record<string, string> }) => ReactNode;
 };
 
 // Valida en el navegador con el mismo esquema que usa el servidor. Sin
 // JavaScript el formulario también funciona: valida solo el servidor.
-export function AuthForm({ schema, action, next, submitLabel, pendingLabel, children }: AuthFormProps) {
+export function AuthForm({
+  schema,
+  action,
+  next,
+  submitLabel,
+  pendingLabel,
+  submitClassName = "btn btn-play",
+  children,
+}: AuthFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const [clientErrors, setClientErrors] = useState<FieldErrors | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -41,7 +50,7 @@ export function AuthForm({ schema, action, next, submitLabel, pendingLabel, chil
       <input type="hidden" name="next" value={next} />
       <div role="alert">{state.message && !clientErrors && <p className="notice notice-alert">{state.message}</p>}</div>
       {children({ errors, values: state.values ?? {} })}
-      <button type="submit" disabled={pending} className="btn btn-play">
+      <button type="submit" disabled={pending} className={submitClassName}>
         {pending ? pendingLabel : submitLabel}
       </button>
     </form>

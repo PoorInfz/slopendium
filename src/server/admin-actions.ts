@@ -3,9 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { CurrentUser } from "@/lib/auth/session";
+import { resetUrl } from "@/lib/auth/tokens";
+import { getEnv } from "@/lib/env";
 import { type Target, targetSchema } from "@/lib/validation/report";
+import { createPasswordReset } from "./account-security";
 import { type ActionResult, failure, withUser } from "./action-kit";
-import { closeReports, findItem, setFeatured, setHidden } from "./moderation";
+import { closeReports, findItem, getRole, setFeatured, setHidden } from "./moderation";
 
 // El panel no se enseña a quien no administra, pero las acciones se pueden
 // llamar sin él: el permiso se comprueba aquí en cada una.
@@ -40,4 +43,18 @@ export async function setFeaturedAction(gameId: string, isFeatured: boolean): Pr
     const isUpdated = await setFeatured(z.uuid().parse(gameId), z.boolean().parse(isFeatured));
     if (!isUpdated) return failure("featuredHidden");
   });
+}
+
+// El enlace no se guarda: solo se ve ahora, para enviárselo a quien lo ha pedido.
+export async function createResetLinkAction(userId: string): Promise<ActionResult & { url?: string }> {
+  let url: string | undefined;
+  const result = await withAdmin(async () => {
+    const id = z.uuid().parse(userId);
+    const role = await getRole(id);
+    if (!role) return failure("contentGone");
+    // Nadie del panel puede entrar en la cuenta de otra persona que también administra.
+    if (role === "ADMIN") return failure("forbidden");
+    url = resetUrl(getEnv().APP_URL, await createPasswordReset(id));
+  });
+  return { ...result, url };
 }

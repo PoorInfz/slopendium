@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -7,11 +6,10 @@ import { cache } from "react";
 import { getDb } from "@/db";
 import { sessions, users } from "@/db/schema";
 import { getEnv } from "@/lib/env";
+import { hashToken, newToken } from "./tokens";
 
 const COOKIE = "sl_session";
 const DURATION_MS = 30 * 24 * 60 * 60 * 1000;
-
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export function cookieOptions() {
   return {
@@ -27,7 +25,7 @@ export async function createSession(userId: string): Promise<void> {
   const db = getDb();
   const jar = await cookies();
   const previous = jar.get(COOKIE)?.value;
-  const token = randomBytes(32).toString("base64url");
+  const token = newToken();
   const expiresAt = new Date(Date.now() + DURATION_MS);
 
   await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));

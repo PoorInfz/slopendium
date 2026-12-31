@@ -119,6 +119,16 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_idx").on(t.userId), index("sessions_expires_idx").on(t.expiresAt)],
 );
 
+// Enlaces para elegir otra contraseña. Cada cuenta tiene uno vivo como mucho.
+export const passwordResets = pgTable("password_resets", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  // SHA-256 del token, igual que en las sesiones.
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: instant("expires_at").notNull(),
+});
+
 export const rateLimits = pgTable(
   "rate_limits",
   {
@@ -294,9 +304,8 @@ export const gameFeedback = pgTable(
     gameId: uuid("game_id")
       .notNull()
       .references(() => games.id, { onDelete: "cascade" }),
-    authorId: uuid("author_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    // Vacío si se borró la cuenta y el mensaje sostiene respuestas de otras personas.
+    authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
     parentId: uuid("parent_id"),
     category: feedbackCategory("category").notNull().default("GENERAL"),
     status: feedbackStatus("status").notNull().default("OPEN"),
@@ -451,9 +460,8 @@ export const aiProposalComments = pgTable(
     proposalId: uuid("proposal_id")
       .notNull()
       .references(() => aiProposals.id, { onDelete: "cascade" }),
-    authorId: uuid("author_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
+    // Vacío si se borró la cuenta y el mensaje sostiene respuestas de otras personas.
+    authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
     parentId: uuid("parent_id"),
     category: proposalCommentCategory("category").notNull(),
     bodyMd: text("body_md").notNull(),

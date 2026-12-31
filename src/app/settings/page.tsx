@@ -11,7 +11,10 @@ import { getDictionary } from "@/lib/i18n";
 import { longDate } from "@/lib/dates";
 import { queryError } from "@/lib/query-error";
 import { Corners } from "@/components/brand/corners";
+import { DeleteAccountForm } from "@/components/settings/delete-account-form";
+import { PasswordForm } from "@/components/settings/password-form";
 import { ProfileForm } from "@/components/profile/profile-form";
+import { getPasswordHash } from "@/server/account-security";
 import { logoutAllAction } from "@/server/auth-actions";
 import { getProfile } from "@/server/profile-queries";
 
@@ -33,6 +36,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   if (!profile) notFound();
   const error = await queryError(params.error);
   const justLinked = enabled.find((provider) => provider === params.linked && linked.has(provider));
+  const hasPassword = (await getPasswordHash(user.id)) !== null;
   const memberSince = longDate(user.createdAt, locale);
 
   return (
@@ -46,6 +50,12 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       {justLinked && (
         <p role="status" className="notice mt-6">
           {format(settings.linked, { provider: providers[justLinked] })}
+        </p>
+      )}
+
+      {params.done === "password" && (
+        <p role="status" className="notice mt-6">
+          {settings.passwordSaved}
         </p>
       )}
 
@@ -103,6 +113,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <Corners />
       </section>
 
+      <section aria-labelledby="clave" className="plate mt-8 p-7">
+        <h2 id="clave" className="text-3xl">
+          {settings.passwordTitle}
+        </h2>
+        <p className="mt-2 mb-6 text-muted">{hasPassword ? settings.passwordIntro : settings.passwordIntroNew}</p>
+        <PasswordForm hasPassword={hasPassword} />
+        <Corners />
+      </section>
+
       <section aria-labelledby="sesiones" className="plate mt-8 p-7">
         <h2 id="sesiones" className="text-3xl">
           {settings.sessions}
@@ -113,6 +132,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
             {settings.logoutAll}
           </button>
         </form>
+        <Corners />
+      </section>
+
+      <section aria-labelledby="baja" className="plate mt-8 p-7">
+        <h2 id="baja" className="text-3xl">
+          {settings.deleteTitle}
+        </h2>
+        <p className="mt-2 mb-6 text-muted">{settings.deleteIntro}</p>
+        <DeleteAccountForm username={user.username} hasPassword={hasPassword} />
         <Corners />
       </section>
     </div>
