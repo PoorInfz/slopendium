@@ -1,6 +1,6 @@
 {
   "name": "slopendium",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "imports": {
     "#dictionary": {
@@ -21,7 +21,8 @@
     "db:studio": "drizzle-kit studio",
     "make-admin": "tsx scripts/make-admin.ts",
     "reset-link": "tsx scripts/reset-link.ts",
-    "build:scripts": "esbuild scripts/migrate.ts scripts/seed.ts scripts/make-admin.ts scripts/reset-link.ts --bundle --platform=node --target=node22 --format=cjs --outdir=dist-scripts --out-extension:.js=.cjs --external:@node-rs/argon2",
+    "import-game": "tsx scripts/import-game.ts",
+    "build:scripts": "esbuild scripts/migrate.ts scripts/seed.ts scripts/make-admin.ts scripts/reset-link.ts scripts/import-game.ts --bundle --platform=node --target=node22 --format=cjs --outdir=dist-scripts --out-extension:.js=.cjs --external:@node-rs/argon2 --external:sharp",
     "seed:art": "tsx scripts/generate-seed-art.ts",
     "brand:icon": "tsx scripts/generate-icon.ts",
     "format": "prettier --write ."

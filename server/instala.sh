@@ -6,6 +6,7 @@
 #   sudo bash instala.sh                  instala, o actualiza si ya estaba (si lo nuevo no arranca, vuelve a lo anterior)
 #   sudo bash instala.sh admin USUARIO    hace administradora esa cuenta
 #   sudo bash instala.sh clave USUARIO    da un enlace para que elija otra contraseña
+#   sudo bash instala.sh juego CARPETA [USUARIO]   publica un juego preparado (game.json e imágenes)
 #   sudo bash instala.sh direccion URL    cambia la dirección pública
 #   sudo bash instala.sh contacto CORREO "NOMBRE"   quién responde de la web: sale en privacidad y contacto
 #   sudo bash instala.sh estado           cómo va
@@ -46,6 +47,11 @@ case "${1:-}" in
   clave)
     installed; [ -n "${2:-}" ] || fail 'Di qué usuario: sudo bash instala.sh clave tu_usuario'
     (set -a; . $CONF; cd $APP/app; as_app env DATABASE_URL="$DATABASE_URL" APP_URL="$APP_URL" $APP/node/bin/node dist-scripts/reset-link.cjs "$2"); exit 0 ;;
+  juego)
+    installed; [ -f "${2:-}/game.json" ] || fail 'Di la carpeta del juego, con su game.json: sudo bash instala.sh juego carpeta'
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; cp -r "$2/." "$tmp"; chown -R $S:$S "$tmp"
+    (set -a; . $CONF; cd $APP/app; as_app env DATABASE_URL="$DATABASE_URL" APP_URL="$APP_URL" UPLOADS_DIR="$UPLOADS_DIR" STORAGE_DRIVER="$STORAGE_DRIVER" MODERATION_MODE="$MODERATION_MODE" \
+      $APP/node/bin/node dist-scripts/import-game.cjs "$tmp" ${3:+"$3"}); exit ;;
   direccion)
     installed; [[ "${2:-}" =~ ^https://[a-z0-9.-]+$ ]] || fail 'Pon la dirección entera, sin nada detrás: https://slopendium.com'
     sed -i "s|^APP_URL=.*|APP_URL=$2|" $CONF; systemctl restart $S; wait_ready 40 || fail "No arranca: journalctl -u $S"

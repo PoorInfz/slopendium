@@ -53,6 +53,10 @@ npm run make-admin -- nombre_de_usuario
 docker compose exec app ./docker-entrypoint.sh make-admin nombre_de_usuario
 ```
 
+## Subir un juego desde el servidor
+
+Lo normal es subirlo desde la web. Si ya tienes la ficha preparada, `npm run import-game -- carpeta [usuario]` publica lo que haya en `carpeta/game.json`: los mismos campos que `gameSchema` (en `src/lib/validation/game.ts`), con los archivos de imagen en `thumbnail` y `gallery` en lugar de las direcciones. Sin usuario, sale a nombre de quien administra. Guarda las imágenes en `UPLOADS_DIR`, así que no sirve con S3.
+
 ## Privacidad, normas y contacto
 
 Los textos están en `messages/legal`, uno por idioma. Describen lo que hace este código tal y como se instala con [`server`](server/README.md): si cambias qué datos se guardan, dónde o cuánto tiempo, cámbialos también. No son asesoramiento legal: que los revise alguien que sepa antes de fiarte de ellos.

@@ -1,6 +1,7 @@
 import "server-only";
 import sharp from "sharp";
 import type { ErrorKey } from "./i18n";
+import { toWebp } from "./resize";
 import { IMAGE_TYPES, type UploadKind } from "./validation/upload";
 
 export class ImageError extends Error {
@@ -30,12 +31,7 @@ export async function processImage(file: File, { kind, fit }: Options): Promise<
   if (!type || type.mime !== file.type || !type.extensions.includes(extension)) throw new ImageError("imageType");
 
   try {
-    const upright = image.rotate();
-    const resized =
-      kind === "thumbnail"
-        ? upright.resize(1280, 720, { fit, position: "attention", background: "#1c1b20" })
-        : upright.resize(1600, 1600, { fit: "inside", withoutEnlargement: true });
-    return await resized.webp({ quality: 84 }).toBuffer();
+    return await toWebp(image, kind, fit);
   } catch {
     throw new ImageError("imageBroken");
   }
