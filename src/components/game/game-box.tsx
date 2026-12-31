@@ -12,6 +12,7 @@ import { BoxStage } from "./box-stage";
 import { Booklet, Cartridge, Tray } from "./cartridge";
 import { type BoxGame, Cover, Spine } from "./cover";
 import { CreatorLink } from "./creator-link";
+import { NetworkLogo } from "./network-logo";
 
 export function Rating({ average, count }: { average: number; count: number }) {
   const { card, locale } = useDictionary();
@@ -123,6 +124,11 @@ export function GameCard({ game, priority }: { game: GameCardData; priority?: bo
         {risk && (
           <>
             {" / "}
+            <NetworkLogo
+              network={game.cryptoNetwork}
+              alt={game.cryptoNetwork ? dictionary.crypto.networks[game.cryptoNetwork] : ""}
+              className="mr-1 inline size-4 rounded-sm align-[-0.2em]"
+            />
             <span
               className={risk.level === "HIGH" ? "text-alert" : risk.level === "MEDIUM" ? "text-lab-ink" : undefined}
             >

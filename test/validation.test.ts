@@ -99,6 +99,7 @@ test("el riesgo crypto sale de los hechos declarados", () => {
   const url = "https://example.org/contrato";
   const safest: CryptoInfo = {
     crypto: "OPTIONAL",
+    cryptoNetwork: "near",
     cryptoRealValue: true,
     cryptoFlags: [],
     cryptoContractUrl: url,

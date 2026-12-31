@@ -66,6 +66,7 @@ const toBoxGame = (game: Game): BoxGame => ({
   status: game.status,
   licenseCode: game.licenseCode,
   crypto: game.crypto,
+  cryptoNetwork: game.cryptoNetwork,
   cryptoRealValue: game.cryptoRealValue,
   cryptoFlags: game.cryptoFlags,
   cryptoContractUrl: game.cryptoContractUrl,

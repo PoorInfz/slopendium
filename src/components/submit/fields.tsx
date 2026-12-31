@@ -224,6 +224,37 @@ export function RadioCards<Value extends string>({ name, label, value, onChange,
   );
 }
 
+type KeysProps<Value extends string> = Omit<CardsProps<Value>, "options"> & {
+  options: (Option<Value> & { icon: ReactNode })[];
+};
+
+// Una sola respuesta entre muchas opciones cortas con su icono.
+export function RadioKeys<Value extends string>({ name, label, value, onChange, options, error }: KeysProps<Value>) {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={describe(id, undefined, error)} aria-invalid={error ? true : undefined}>
+      <legend className="mb-2 font-semibold">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <label key={option.value} className="key">
+            <input
+              type="radio"
+              name={name}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+            />
+            <span aria-hidden className="led" />
+            {option.icon}
+            {option.label}
+          </label>
+        ))}
+      </div>
+      <Messages id={id} error={error} />
+    </fieldset>
+  );
+}
+
 type ListProps = FieldProps & {
   values: string[];
   onChange: (values: string[]) => void;

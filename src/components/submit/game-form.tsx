@@ -5,6 +5,7 @@ import { BoxStage } from "@/components/game/box-stage";
 import type { BoxGame } from "@/components/game/cover";
 import { CryptoNotice } from "@/components/game/crypto-notice";
 import { Box } from "@/components/game/game-box";
+import { NetworkLogo } from "@/components/game/network-logo";
 import { GameCase } from "@/components/game/game-case";
 import { Markdown } from "@/components/ui/markdown";
 import {
@@ -35,7 +36,7 @@ import {
 } from "@/lib/validation/game";
 import { optionalXHandle } from "@/lib/validation/links";
 import { saveGameAction } from "@/server/game-actions";
-import { Choices, ListField, RadioCards, SelectField, TextArea, TextField } from "./fields";
+import { Choices, ListField, RadioCards, RadioKeys, SelectField, TextArea, TextField } from "./fields";
 import { GalleryField, ThumbnailField } from "./image-fields";
 import { StepForm, useDraft } from "./step-form";
 
@@ -257,25 +258,27 @@ function CryptoStep({ draft, errors, set, app }: StepProps & { app: string }) {
       />
       {draft.crypto !== "" && draft.crypto !== "NONE" && (
         <>
-          <div className="grid gap-6 sm:grid-cols-2">
-            <SelectField
-              label={fields.cryptoNetwork}
-              value={draft.cryptoNetwork}
-              empty={fields.choose}
-              options={toOptions(CRYPTO_NETWORKS, crypto.networks)}
-              onChange={(value) => set("cryptoNetwork", value)}
-              error={errors.cryptoNetwork}
-            />
-            <TextField
-              label={fields.cryptoToken}
-              optional
-              value={draft.cryptoToken}
-              maxLength={13}
-              onChange={(value) => set("cryptoToken", value)}
-              error={errors.cryptoToken}
-              hint={fields.cryptoTokenHint}
-            />
-          </div>
+          <RadioKeys
+            name="crypto-red"
+            label={fields.cryptoNetwork}
+            value={draft.cryptoNetwork}
+            options={CRYPTO_NETWORKS.map((network) => ({
+              value: network,
+              label: crypto.networks[network],
+              icon: <NetworkLogo network={network} className="size-6 rounded-md" />,
+            }))}
+            onChange={(value) => set("cryptoNetwork", value)}
+            error={errors.cryptoNetwork}
+          />
+          <TextField
+            label={fields.cryptoToken}
+            optional
+            value={draft.cryptoToken}
+            maxLength={13}
+            onChange={(value) => set("cryptoToken", value)}
+            error={errors.cryptoToken}
+            hint={fields.cryptoTokenHint}
+          />
           <TextArea
             label={fields.cryptoPurpose}
             value={draft.cryptoPurpose}
@@ -482,6 +485,7 @@ function Preview({ draft, author }: { draft: GameDraft; author: string }) {
     status: draft.status || "PROTOTYPE",
     licenseCode: draft.licenseCode || "OTHER",
     crypto: draft.crypto || "NONE",
+    cryptoNetwork: draft.cryptoNetwork || null,
     cryptoRealValue: draft.cryptoRealValue,
     cryptoFlags: draft.cryptoFlags,
     cryptoContractUrl: draft.cryptoContractUrl || null,

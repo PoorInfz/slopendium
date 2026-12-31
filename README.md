@@ -63,6 +63,8 @@ Quien sube un juego dice si usa crypto y marca los hechos que se cumplen. El niv
 | Medio | Uno o dos motivos menores: pagar da ventaja, token o NFT con precio, el equipo controla el contrato, wallet obligatoria, sin contrato o sin auditoría enlazados |
 | Menor | Ninguno de los anteriores, o solo red de pruebas |
 
+Los logos de las redes son de [web3icons](https://github.com/0xa3k5/web3icons), con licencia MIT; cada uno es marca de su red.
+
 Nadie verifica lo declarado, y la ficha lo avisa. Un administrador puede corregirlo editando el juego, y cualquiera puede reportarlo.
 
 ## Moderación

@@ -980,6 +980,9 @@
   /* Pegatina de los juegos con crypto: dice su riesgo antes de abrir la caja. */
   .cover-crypto {
     position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 1.8cqi;
     z-index: 1;
     top: 3.4cqi;
     left: 1.5cqi;
@@ -992,6 +995,12 @@
     font-weight: 800;
     line-height: 1.1;
     box-shadow: 0 0.5cqi 0.9cqi #00000073;
+  }
+
+  .cover-network {
+    width: 8.5cqi;
+    height: 8.5cqi;
+    border-radius: 1.6cqi;
   }
 
   .crypto-low {

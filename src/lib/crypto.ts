@@ -1,7 +1,8 @@
-import type { CryptoFlag, CryptoRisk, CryptoUse } from "./catalog";
+import type { CryptoFlag, CryptoNetwork, CryptoRisk, CryptoUse } from "./catalog";
 
 export type CryptoInfo = {
   crypto: CryptoUse;
+  cryptoNetwork: CryptoNetwork | null;
   cryptoRealValue: boolean;
   cryptoFlags: CryptoFlag[];
   cryptoContractUrl: string | null;

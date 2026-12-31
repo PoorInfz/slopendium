@@ -6,6 +6,7 @@ import { type CryptoInfo, cryptoRisk } from "@/lib/crypto";
 import type { GameCardData } from "@/server/game-queries";
 import { Corners } from "@/components/brand/corners";
 import { LicenseSeal } from "./license-seal";
+import { NetworkLogo } from "./network-logo";
 
 export type BoxGame = Pick<
   GameCardData,
@@ -39,6 +40,7 @@ export function Cover({ game, title = game.title, sizes, priority = false }: Cov
           />
           {risk && (
             <span className={`cover-crypto crypto-${risk.level.toLowerCase()}`}>
+              <NetworkLogo network={game.cryptoNetwork} className="cover-network" />
               {dictionary.crypto.badges[risk.level]}
             </span>
           )}

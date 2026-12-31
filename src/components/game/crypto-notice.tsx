@@ -1,14 +1,13 @@
 import { useDictionary } from "#dictionary";
 import { TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
+import { NetworkLogo } from "@/components/game/network-logo";
 import { EXTERNAL } from "@/components/game/tabs/tab-props";
-import type { CryptoNetwork } from "@/lib/catalog";
 import { type CryptoInfo, cryptoRisk } from "@/lib/crypto";
 import { format } from "@/lib/format";
 
 type CryptoNoticeProps = {
   game: CryptoInfo & {
-    cryptoNetwork: CryptoNetwork | null;
     cryptoToken: string | null;
     cryptoPurpose: string | null;
   };
@@ -25,9 +24,9 @@ export function CryptoNotice({ game, app, heading }: CryptoNoticeProps) {
   if (!risk || game.crypto === "NONE") return null;
 
   const facts = [
-    text.wallet[game.crypto],
     game.cryptoNetwork && text.networks[game.cryptoNetwork],
     game.cryptoToken && `$${game.cryptoToken}`,
+    text.wallet[game.crypto],
   ].filter(Boolean);
   const links = [
     { url: game.cryptoContractUrl, label: text.contract },
@@ -47,7 +46,10 @@ export function CryptoNotice({ game, app, heading }: CryptoNoticeProps) {
           {text.levels[risk.level]}
         </span>
       </div>
-      <p className="mt-2 font-semibold">{facts.join(" / ")}</p>
+      <p className="mt-3 flex items-center gap-3 font-semibold">
+        <NetworkLogo network={game.cryptoNetwork} className="size-9 rounded-lg" />
+        {facts.join(" / ")}
+      </p>
       {game.cryptoPurpose && <p className="mt-1 max-w-prose [overflow-wrap:anywhere]">{game.cryptoPurpose}</p>}
 
       {risk.reasons.length > 0 ? (

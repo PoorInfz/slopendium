@@ -52,6 +52,7 @@ const cardColumns = {
   websiteUrl: games.websiteUrl,
   contributionRoles: games.contributionRoles,
   crypto: games.crypto,
+  cryptoNetwork: games.cryptoNetwork,
   cryptoRealValue: games.cryptoRealValue,
   cryptoFlags: games.cryptoFlags,
   cryptoContractUrl: games.cryptoContractUrl,
