@@ -53,6 +53,18 @@ npm run make-admin -- nombre_de_usuario
 docker compose exec app ./docker-entrypoint.sh make-admin nombre_de_usuario
 ```
 
+## Juegos con crypto
+
+Quien sube un juego dice si usa crypto y marca los hechos que se cumplen. El nivel de riesgo no lo elige: lo calcula `src/lib/crypto.ts` y sale en la caja, en el catálogo y encima del botón de jugar.
+
+| Nivel | Cuándo |
+| --- | --- |
+| Alto | Hay que pagar para empezar, promete ganancias, tiene apuestas o guarda los fondos de la gente. También con tres motivos menores |
+| Medio | Uno o dos motivos menores: pagar da ventaja, token o NFT con precio, el equipo controla el contrato, wallet obligatoria, sin contrato o sin auditoría enlazados |
+| Menor | Ninguno de los anteriores, o solo red de pruebas |
+
+Nadie verifica lo declarado, y la ficha lo avisa. Un administrador puede corregirlo editando el juego, y cualquiera puede reportarlo.
+
 ## Moderación
 
 El panel está en `/admin` y solo existe para administradores.

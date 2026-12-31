@@ -2,6 +2,7 @@ import { useDictionary } from "#dictionary";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/brand/logo";
+import { type CryptoInfo, cryptoRisk } from "@/lib/crypto";
 import type { GameCardData } from "@/server/game-queries";
 import { Corners } from "@/components/brand/corners";
 import { LicenseSeal } from "./license-seal";
@@ -9,7 +10,8 @@ import { LicenseSeal } from "./license-seal";
 export type BoxGame = Pick<
   GameCardData,
   "title" | "thumbnailUrl" | "creatorX" | "author" | "genre" | "engine" | "platforms" | "status" | "licenseCode"
->;
+> &
+  CryptoInfo;
 
 type CoverProps = { game: BoxGame; title?: ReactNode; sizes: string; priority?: boolean };
 
@@ -17,6 +19,7 @@ type CoverProps = { game: BoxGame; title?: ReactNode; sizes: string; priority?: 
 // en cqi, así que escala entera con el ancho de la caja.
 export function Cover({ game, title = game.title, sizes, priority = false }: CoverProps) {
   const dictionary = useDictionary();
+  const risk = cryptoRisk(game);
   return (
     <div className="shell">
       <div className="cover">
@@ -34,6 +37,11 @@ export function Cover({ game, title = game.title, sizes, priority = false }: Cov
             sizes={sizes}
             className="object-cover"
           />
+          {risk && (
+            <span className={`cover-crypto crypto-${risk.level.toLowerCase()}`}>
+              {dictionary.crypto.badges[risk.level]}
+            </span>
+          )}
           <LicenseSeal code={game.licenseCode} />
         </div>
         <div className="cart-stripe" />

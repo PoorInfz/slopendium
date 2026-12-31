@@ -2,6 +2,9 @@ import { z } from "zod";
 import {
   CLOSED_SOURCE,
   CONTRIBUTION_ROLES,
+  CRYPTO_FLAGS,
+  CRYPTO_NETWORKS,
+  CRYPTO_USES,
   ENGINES,
   GAME_NETWORKS,
   GAME_STATUSES,
@@ -18,6 +21,7 @@ export const MAX_GALLERY = 6;
 export const MAX_TAGS = 8;
 export const MAX_VIBE_TOOLS = 10;
 export const MAX_SUMMARY = 160;
+export const MAX_CRYPTO_PURPOSE = 300;
 
 const unique = <Value>(values: Value[]) => [...new Set(values)];
 
@@ -40,6 +44,19 @@ const vibeTool = z
   .max(30, key("tag"))
   .regex(/^[\p{L}\p{N}][\p{L}\p{N} .+#/-]*$/u, key("tag"))
   .transform((value) => VIBE_TOOLS.find((tool) => tool.toLowerCase() === value.toLowerCase()) ?? value);
+
+// También se llama con el formulario a medias, cuando todavía no hay respuesta.
+const usesCrypto = (game: { crypto?: unknown }) => game.crypto === "OPTIONAL" || game.crypto === "REQUIRED";
+
+const NO_CRYPTO = {
+  cryptoNetwork: null,
+  cryptoToken: null,
+  cryptoPurpose: null,
+  cryptoRealValue: true,
+  cryptoFlags: [],
+  cryptoContractUrl: null,
+  cryptoAuditUrl: null,
+};
 
 export const gameSchema = z
   .object({
@@ -75,6 +92,20 @@ export const gameSchema = z
     seedPrompt: optionalText(10_000),
     remixOfProposalId: z.union([z.uuid(), z.literal("").transform(() => null)]),
 
+    crypto: z.enum(CRYPTO_USES, key("chooseOne")),
+    cryptoNetwork: z.union([z.enum(CRYPTO_NETWORKS), z.literal("").transform(() => null)]),
+    cryptoToken: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(/^\$/, ""))
+      .refine((value) => value === "" || /^[\p{L}\p{N}]{1,12}$/u.test(value), key("cryptoToken"))
+      .transform((value) => value || null),
+    cryptoPurpose: optionalText(MAX_CRYPTO_PURPOSE),
+    cryptoRealValue: z.boolean(),
+    cryptoFlags: z.array(z.enum(CRYPTO_FLAGS)).transform(unique),
+    cryptoContractUrl: optionalUrl,
+    cryptoAuditUrl: optionalUrl,
+
     seekingContributors: z.boolean(),
     contributionRoles: z.array(z.enum(CONTRIBUTION_ROLES)).transform(unique),
     issuesUrl: optionalUrl,
@@ -101,7 +132,20 @@ export const gameSchema = z
       when: isObject,
     },
   )
-  .transform((game) => (game.licenseCode === CLOSED_SOURCE ? { ...game, repoUrl: null, licenseAssets: null } : game));
+  .refine((game) => !usesCrypto(game) || game.cryptoNetwork !== null, {
+    path: ["cryptoNetwork"],
+    message: key("chooseOne"),
+    when: isObject,
+  })
+  .refine((game) => !usesCrypto(game) || (game.cryptoPurpose?.length ?? 0) >= 10, {
+    path: ["cryptoPurpose"],
+    message: key("cryptoPurpose"),
+    when: isObject,
+  })
+  .transform((game) => (game.licenseCode === CLOSED_SOURCE ? { ...game, repoUrl: null, licenseAssets: null } : game))
+  .transform((game) => (game.crypto === "NONE" ? { ...game, ...NO_CRYPTO } : game))
+  // En una red de pruebas no hay dinero que perder: esos avisos no aplican.
+  .transform((game) => (game.cryptoRealValue ? game : { ...game, cryptoFlags: [] }));
 
 export type GameInput = z.input<typeof gameSchema>;
 export type GameData = z.output<typeof gameSchema>;
@@ -111,6 +155,19 @@ export const GAME_STEPS = [
   { id: "code", fields: ["repoUrl", "licenseCode", "licenseAssets"] },
   { id: "box", fields: ["thumbnailUrl", "galleryUrls", "trailerUrl"] },
   { id: "links", fields: ["creatorX", "demoUrl", "downloadUrl", "websiteUrl", "socialLinks"] },
+  {
+    id: "crypto",
+    fields: [
+      "crypto",
+      "cryptoNetwork",
+      "cryptoToken",
+      "cryptoPurpose",
+      "cryptoRealValue",
+      "cryptoFlags",
+      "cryptoContractUrl",
+      "cryptoAuditUrl",
+    ],
+  },
   { id: "vibe", fields: ["vibeStack", "vibeLogMd", "seedPrompt", "remixOfProposalId"] },
   { id: "team", fields: ["seekingContributors", "contributionRoles", "issuesUrl", "contributingUrl", "localSetupMd"] },
 ] as const satisfies { id: string; fields: (keyof GameInput)[] }[];

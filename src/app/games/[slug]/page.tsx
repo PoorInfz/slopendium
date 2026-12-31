@@ -7,6 +7,7 @@ import { PadGlyph } from "@/components/brand/logo";
 import { MarkButtons } from "@/components/community/mark-buttons";
 import type { BoxGame } from "@/components/game/cover";
 import { CreatorLink, ProfileLink } from "@/components/game/creator-link";
+import { CryptoNotice } from "@/components/game/crypto-notice";
 import { Rating } from "@/components/game/game-box";
 import { GameCase } from "@/components/game/game-case";
 import { PlayButton } from "@/components/game/play-button";
@@ -64,6 +65,11 @@ const toBoxGame = (game: Game): BoxGame => ({
   platforms: game.platforms,
   status: game.status,
   licenseCode: game.licenseCode,
+  crypto: game.crypto,
+  cryptoRealValue: game.cryptoRealValue,
+  cryptoFlags: game.cryptoFlags,
+  cryptoContractUrl: game.cryptoContractUrl,
+  cryptoAuditUrl: game.cryptoAuditUrl,
 });
 
 function Origins({ connections }: { connections: Awaited<ReturnType<typeof getGameConnections>> }) {
@@ -158,6 +164,12 @@ export default async function GamePage({ params, searchParams }: PageProps<"/gam
       <GameCase game={toBoxGame(game)}>
         <Markdown>{game.descriptionMd}</Markdown>
       </GameCase>
+
+      {game.crypto !== "NONE" && (
+        <div className="mx-auto mt-6 max-w-3xl">
+          <CryptoNotice game={game} app={getEnv().APP_NAME} />
+        </div>
+      )}
 
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         {game.demoUrl && <PlayButton slug={game.slug} url={game.demoUrl} />}

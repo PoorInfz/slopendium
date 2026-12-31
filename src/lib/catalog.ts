@@ -55,6 +55,20 @@ export const VIBE_TOOLS = [
   "Windsurf", "Zed",
 ] as const;
 
+// Uso de crypto de un juego y hechos que declara quien lo sube. De ellos sale el
+// nivel de riesgo, en crypto.ts.
+export const CRYPTO_USES = ["NONE", "OPTIONAL", "REQUIRED"] as const;
+export type CryptoUse = (typeof CRYPTO_USES)[number];
+export const CRYPTO_NETWORKS = [
+  "solana", "near", "ethereum", "base", "arbitrum", "polygon", "bnb", "avalanche", "ton", "sui", "bitcoin", "other",
+] as const;
+export type CryptoNetwork = (typeof CRYPTO_NETWORKS)[number];
+export const CRYPTO_FLAGS = [
+  "PAY_TO_START", "EARNINGS", "GAMBLING", "CUSTODY", "PAY_TO_WIN", "TRADABLE", "ADMIN_KEYS",
+] as const;
+export type CryptoFlag = (typeof CRYPTO_FLAGS)[number];
+export type CryptoRisk = "LOW" | "MEDIUM" | "HIGH";
+
 export const USER_ROLES = ["USER", "ADMIN"] as const;
 export const OAUTH_PROVIDERS = ["github", "gitlab"] as const;
 export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
@@ -74,6 +88,6 @@ export const COLLABORATOR_ROLES = [
 ] as const;
 export const REPORT_TARGETS = ["GAME", "FEEDBACK", "REVIEW", "PROPOSAL", "COMMENT"] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
-export const REPORT_REASONS = ["SPAM", "LICENSE", "OFFENSIVE", "UNSAFE", "OTHER"] as const;
+export const REPORT_REASONS = ["SPAM", "LICENSE", "OFFENSIVE", "UNSAFE", "SCAM", "OTHER"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export const REPORT_STATUSES = ["OPEN", "RESOLVED", "DISMISSED"] as const;

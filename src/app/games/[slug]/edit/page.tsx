@@ -4,6 +4,7 @@ import { DeleteButton } from "@/components/submit/delete-button";
 import { type GameDraft, GameForm } from "@/components/submit/game-form";
 import { requireUser } from "@/lib/auth/session";
 import { CLOSED_SOURCE } from "@/lib/catalog";
+import { getEnv } from "@/lib/env";
 import { format } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
 import { deleteGameAction } from "@/server/game-actions";
@@ -37,6 +38,14 @@ function toDraft(game: Game): GameDraft {
     vibeLogMd: game.vibeLogMd ?? "",
     seedPrompt: game.seedPrompt ?? "",
     remixOfProposalId: game.remixOfProposalId ?? "",
+    crypto: game.crypto,
+    cryptoNetwork: game.cryptoNetwork ?? "",
+    cryptoToken: game.cryptoToken ?? "",
+    cryptoPurpose: game.cryptoPurpose ?? "",
+    cryptoRealValue: game.cryptoRealValue,
+    cryptoFlags: game.cryptoFlags,
+    cryptoContractUrl: game.cryptoContractUrl ?? "",
+    cryptoAuditUrl: game.cryptoAuditUrl ?? "",
     seekingContributors: game.seekingContributors,
     contributionRoles: game.contributionRoles,
     issuesUrl: game.issuesUrl ?? "",
@@ -57,7 +66,13 @@ export default async function EditGamePage({ params }: PageProps<"/games/[slug]/
       <h1 className="heading mb-10 text-5xl font-extrabold [overflow-wrap:anywhere]">
         {format(submit.editTitle, { title: game.title })}
       </h1>
-      <GameForm slug={game.slug} initial={toDraft(game)} proposals={await getRemixOptions()} author={game.author} />
+      <GameForm
+        slug={game.slug}
+        initial={toDraft(game)}
+        proposals={await getRemixOptions()}
+        author={game.author}
+        app={getEnv().APP_NAME}
+      />
       <div className="mt-16 border-t border-line pt-8">
         <DeleteButton
           label={submit.delete}

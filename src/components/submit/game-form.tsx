@@ -3,12 +3,15 @@
 import { useDictionary } from "#dictionary";
 import { BoxStage } from "@/components/game/box-stage";
 import type { BoxGame } from "@/components/game/cover";
+import { CryptoNotice } from "@/components/game/crypto-notice";
 import { Box } from "@/components/game/game-box";
 import { GameCase } from "@/components/game/game-case";
 import { Markdown } from "@/components/ui/markdown";
 import {
   CLOSED_SOURCE,
   CONTRIBUTION_ROLES,
+  CRYPTO_FLAGS,
+  CRYPTO_NETWORKS,
   ENGINES,
   GAME_NETWORKS,
   GAME_STATUSES,
@@ -24,6 +27,7 @@ import {
   GAME_STEPS,
   type GameInput,
   gameSchema,
+  MAX_CRYPTO_PURPOSE,
   MAX_SUMMARY,
   MAX_TAGS,
   MAX_VIBE_TOOLS,
@@ -31,15 +35,16 @@ import {
 } from "@/lib/validation/game";
 import { optionalXHandle } from "@/lib/validation/links";
 import { saveGameAction } from "@/server/game-actions";
-import { Choices, ListField, SelectField, TextArea, TextField } from "./fields";
+import { Choices, ListField, RadioCards, SelectField, TextArea, TextField } from "./fields";
 import { GalleryField, ThumbnailField } from "./image-fields";
 import { StepForm, useDraft } from "./step-form";
 
 // En el formulario, un desplegable puede estar todavía sin elegir.
-export type GameDraft = Omit<GameInput, "status" | "engine" | "licenseCode"> & {
+export type GameDraft = Omit<GameInput, "status" | "engine" | "licenseCode" | "crypto"> & {
   status: GameInput["status"] | "";
   engine: GameInput["engine"] | "";
   licenseCode: GameInput["licenseCode"] | "";
+  crypto: GameInput["crypto"] | "";
 };
 
 type StepProps = {
@@ -134,32 +139,16 @@ function CodeStep({ draft, errors, set }: StepProps) {
   const isClosed = draft.licenseCode === CLOSED_SOURCE;
   return (
     <>
-      <fieldset>
-        <legend className="mb-2 font-semibold">{fields.source}</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {[
-            { closed: false, label: fields.openSource, hint: fields.openSourceHint },
-            { closed: true, label: fields.closedSource, hint: fields.closedSourceHint },
-          ].map(({ closed, label, hint }) => (
-            <label
-              key={label}
-              className="flex cursor-pointer items-start gap-3 rounded-xl border border-field bg-raised p-4 has-checked:border-ink has-checked:outline-1 has-checked:outline-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-3"
-            >
-              <input
-                type="radio"
-                name="codigo"
-                checked={isClosed === closed}
-                onChange={() => set("licenseCode", closed ? CLOSED_SOURCE : "")}
-                className="mt-1 size-4 shrink-0 accent-ink"
-              />
-              <span>
-                <span className="block font-semibold">{label}</span>
-                <span className="mt-0.5 block text-sm text-muted">{hint}</span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <RadioCards
+        name="codigo"
+        label={fields.source}
+        value={isClosed ? "closed" : "open"}
+        options={[
+          { value: "open", label: fields.openSource, hint: fields.openSourceHint },
+          { value: "closed", label: fields.closedSource, hint: fields.closedSourceHint },
+        ]}
+        onChange={(value) => set("licenseCode", value === "closed" ? CLOSED_SOURCE : "")}
+      />
       {isClosed ? (
         <p className="notice">{fields.closedSourceNext}</p>
       ) : (
@@ -244,6 +233,132 @@ function LinksStep({ draft, errors, set }: StepProps) {
           ))}
         </div>
       </fieldset>
+    </>
+  );
+}
+
+function CryptoStep({ draft, errors, set, app }: StepProps & { app: string }) {
+  const dictionary = useDictionary();
+  const { crypto } = dictionary;
+  const { fields } = dictionary.submit;
+  return (
+    <>
+      <RadioCards
+        name="crypto"
+        label={fields.crypto}
+        value={draft.crypto}
+        options={[
+          { value: "NONE", label: fields.cryptoNone, hint: fields.cryptoNoneHint },
+          { value: "OPTIONAL", label: fields.cryptoOptional, hint: fields.cryptoOptionalHint },
+          { value: "REQUIRED", label: fields.cryptoRequired, hint: fields.cryptoRequiredHint },
+        ]}
+        onChange={(value) => set("crypto", value)}
+        error={errors.crypto}
+      />
+      {draft.crypto !== "" && draft.crypto !== "NONE" && (
+        <>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <SelectField
+              label={fields.cryptoNetwork}
+              value={draft.cryptoNetwork}
+              empty={fields.choose}
+              options={toOptions(CRYPTO_NETWORKS, crypto.networks)}
+              onChange={(value) => set("cryptoNetwork", value)}
+              error={errors.cryptoNetwork}
+            />
+            <TextField
+              label={fields.cryptoToken}
+              optional
+              value={draft.cryptoToken}
+              maxLength={13}
+              onChange={(value) => set("cryptoToken", value)}
+              error={errors.cryptoToken}
+              hint={fields.cryptoTokenHint}
+            />
+          </div>
+          <TextArea
+            label={fields.cryptoPurpose}
+            value={draft.cryptoPurpose}
+            rows={3}
+            maxLength={MAX_CRYPTO_PURPOSE}
+            onChange={(value) => set("cryptoPurpose", value)}
+            error={errors.cryptoPurpose}
+            hint={fields.cryptoPurposeHint}
+          />
+          <RadioCards
+            name="crypto-valor"
+            label={fields.cryptoValue}
+            value={draft.cryptoRealValue ? "real" : "test"}
+            options={[
+              { value: "real", label: fields.cryptoReal, hint: fields.cryptoRealHint },
+              { value: "test", label: fields.cryptoTest, hint: fields.cryptoTestHint },
+            ]}
+            onChange={(value) => set("cryptoRealValue", value === "real")}
+          />
+          {draft.cryptoRealValue && (
+            <fieldset>
+              <legend className="font-semibold">{fields.cryptoFlags}</legend>
+              <p className="mt-1 mb-2 text-sm text-muted">{fields.cryptoFlagsHint}</p>
+              {CRYPTO_FLAGS.map((flag) => (
+                <label key={flag} className="flex min-h-11 items-start gap-3 py-2">
+                  <input
+                    type="checkbox"
+                    checked={draft.cryptoFlags.includes(flag)}
+                    onChange={(event) =>
+                      set(
+                        "cryptoFlags",
+                        event.target.checked
+                          ? [...draft.cryptoFlags, flag]
+                          : draft.cryptoFlags.filter((other) => other !== flag),
+                      )
+                    }
+                    className="mt-0.5 size-5 shrink-0 accent-lab-ink"
+                  />
+                  {crypto.reasons[flag]}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          <TextField
+            type="url"
+            label={fields.cryptoContract}
+            optional
+            value={draft.cryptoContractUrl}
+            placeholder="https://"
+            onChange={(value) => set("cryptoContractUrl", value)}
+            error={errors.cryptoContractUrl}
+            hint={fields.cryptoContractHint}
+          />
+          <TextField
+            type="url"
+            label={fields.cryptoAudit}
+            optional
+            value={draft.cryptoAuditUrl}
+            placeholder="https://"
+            onChange={(value) => set("cryptoAuditUrl", value)}
+            error={errors.cryptoAuditUrl}
+            hint={fields.cryptoAuditHint}
+          />
+          <CryptoNotice
+            app={app}
+            heading={
+              <h3 id="crypto-titulo" className="font-display text-xl font-bold">
+                {fields.cryptoPreview}
+              </h3>
+            }
+            game={{
+              crypto: draft.crypto,
+              cryptoNetwork: draft.cryptoNetwork || null,
+              cryptoToken: draft.cryptoToken.trim().replace(/^\$/, "") || null,
+              cryptoPurpose: draft.cryptoPurpose.trim() || null,
+              cryptoRealValue: draft.cryptoRealValue,
+              cryptoFlags: draft.cryptoFlags,
+              cryptoContractUrl: draft.cryptoContractUrl.trim() || null,
+              cryptoAuditUrl: draft.cryptoAuditUrl.trim() || null,
+            }}
+          />
+        </>
+      )}
     </>
   );
 }
@@ -366,6 +481,11 @@ function Preview({ draft, author }: { draft: GameDraft; author: string }) {
     platforms: draft.platforms,
     status: draft.status || "PROTOTYPE",
     licenseCode: draft.licenseCode || "OTHER",
+    crypto: draft.crypto || "NONE",
+    cryptoRealValue: draft.cryptoRealValue,
+    cryptoFlags: draft.cryptoFlags,
+    cryptoContractUrl: draft.cryptoContractUrl || null,
+    cryptoAuditUrl: draft.cryptoAuditUrl || null,
   };
   return (
     <section aria-labelledby="vista-previa">
@@ -392,18 +512,20 @@ type GameFormProps = {
   initial: GameDraft;
   proposals: RemixOption[];
   author: string;
+  app: string;
   // Propuesta de The Lab que se convierte en este juego.
   fromProposal?: string;
 };
 
 // Lo que se elige en un campo puede resolver el error de otro.
 const RELATED = {
+  crypto: ["cryptoNetwork", "cryptoPurpose"],
   licenseCode: ["repoUrl", "demoUrl"],
   downloadUrl: ["demoUrl"],
   websiteUrl: ["demoUrl"],
 };
 
-export function GameForm({ slug, initial, proposals, author, fromProposal }: GameFormProps) {
+export function GameForm({ slug, initial, proposals, author, app, fromProposal }: GameFormProps) {
   const { submit } = useDictionary();
   const { draft, errors, setErrors, set, update, isDirty } = useDraft(initial, RELATED);
   const stepProps = { draft, errors, set };
@@ -452,6 +574,7 @@ export function GameForm({ slug, initial, proposals, author, fromProposal }: Gam
               </>
             )}
             {step === "links" && <LinksStep {...stepProps} />}
+            {step === "crypto" && <CryptoStep {...stepProps} app={app} />}
             {step === "vibe" && <VibeStep {...stepProps} proposals={proposals} />}
             {step === "team" && <TeamStep {...stepProps} />}
           </>

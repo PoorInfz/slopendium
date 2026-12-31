@@ -3,6 +3,7 @@ import { ChevronUp, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { PadGlyph } from "@/components/brand/logo";
 import { CLOSED_SOURCE } from "@/lib/catalog";
+import { cryptoRisk } from "@/lib/crypto";
 import { formatCount, formatScore } from "@/lib/dates";
 import { excerpt } from "@/lib/excerpt";
 import { format } from "@/lib/format";
@@ -97,6 +98,7 @@ function Activity({ votes, plays }: { votes: number; plays: number }) {
 
 export function GameCard({ game, priority }: { game: GameCardData; priority?: boolean }) {
   const dictionary = useDictionary();
+  const risk = cryptoRisk(game);
   return (
     <article>
       <BoxStage href={`/games/${game.slug}`} label={format(dictionary.card.viewGame, { title: game.title })}>
@@ -118,6 +120,16 @@ export function GameCard({ game, priority }: { game: GameCardData; priority?: bo
         <span className={game.licenseCode === CLOSED_SOURCE ? undefined : "text-play-ink"}>
           {dictionary.license[game.licenseCode]}
         </span>
+        {risk && (
+          <>
+            {" / "}
+            <span
+              className={risk.level === "HIGH" ? "text-alert" : risk.level === "MEDIUM" ? "text-lab-ink" : undefined}
+            >
+              {dictionary.crypto.badges[risk.level]}
+            </span>
+          </>
+        )}
       </p>
       <Activity votes={game.upvotesCount} plays={game.playsCount} />
     </article>

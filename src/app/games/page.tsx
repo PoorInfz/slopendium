@@ -26,6 +26,8 @@ async function activeFilters(filters: GameFilters) {
   if (filters.license) active.push({ name: "license", label: license[filters.license] });
   if (filters.platform) active.push({ name: "platform", label: platform[filters.platform] });
   if (filters.status) active.push({ name: "status", label: gameStatus[filters.status] });
+  if (filters.crypto)
+    active.push({ name: "crypto", label: filters.crypto === "no" ? catalog.cryptoNo : catalog.cryptoYes });
   if (filters.open) active.push({ name: "open", label: catalog.openOnly });
   if (filters.saved) active.push({ name: "saved", label: catalog.saved });
   if (filters.seeking) active.push({ name: "seeking", label: catalog.seeking });

@@ -51,6 +51,11 @@ const cardColumns = {
   repoUrl: games.repoUrl,
   websiteUrl: games.websiteUrl,
   contributionRoles: games.contributionRoles,
+  crypto: games.crypto,
+  cryptoRealValue: games.cryptoRealValue,
+  cryptoFlags: games.cryptoFlags,
+  cryptoContractUrl: games.cryptoContractUrl,
+  cryptoAuditUrl: games.cryptoAuditUrl,
   avgRating: games.avgRating,
   ratingsCount: games.ratingsCount,
   upvotesCount: games.upvotesCount,
@@ -122,6 +127,7 @@ export async function searchGames(filters: GameFilters, viewerId: string | undef
     filters.engine && eq(games.engine, filters.engine),
     filters.status && eq(games.status, filters.status),
     filters.open && ne(games.licenseCode, CLOSED_SOURCE),
+    filters.crypto && (filters.crypto === "no" ? eq : ne)(games.crypto, "NONE"),
     filters.saved && viewerId
       ? inArray(
           games.id,

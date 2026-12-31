@@ -133,7 +133,7 @@ function FilterFields({
   const { catalog } = dictionary;
   const stack = filters.stack && !tools.includes(filters.stack) ? [filters.stack, ...tools] : tools;
   return (
-    <div className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-3 lg:grid-cols-7">
       <FilterSelect
         name="genre"
         label={catalog.genre}
@@ -175,6 +175,16 @@ function FilterFields({
         value={filters.status}
         any={catalog.any}
         options={options(GAME_STATUSES, dictionary.gameStatus)}
+      />
+      <FilterSelect
+        name="crypto"
+        label={catalog.crypto}
+        value={filters.crypto}
+        any={catalog.any}
+        options={[
+          { value: "no", label: catalog.cryptoNo },
+          { value: "yes", label: catalog.cryptoYes },
+        ]}
       />
       <div className="col-span-full mt-1 flex flex-wrap gap-2.5">
         {(

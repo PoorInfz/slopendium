@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { type GameDraft, GameForm } from "@/components/submit/game-form";
 import { type CurrentUser, requireUser } from "@/lib/auth/session";
+import { getEnv } from "@/lib/env";
 import { codeIn, excerpt } from "@/lib/excerpt";
 import { getDictionary } from "@/lib/i18n";
 import { MAX_SUMMARY } from "@/lib/validation/game";
@@ -35,6 +36,14 @@ const EMPTY: GameDraft = {
   vibeLogMd: "",
   seedPrompt: "",
   remixOfProposalId: "",
+  crypto: "",
+  cryptoNetwork: "",
+  cryptoToken: "",
+  cryptoPurpose: "",
+  cryptoRealValue: true,
+  cryptoFlags: [],
+  cryptoContractUrl: "",
+  cryptoAuditUrl: "",
   seekingContributors: false,
   contributionRoles: [],
   issuesUrl: "",
@@ -91,6 +100,7 @@ export default async function SubmitPage({ searchParams }: PageProps<"/submit">)
         initial={initial}
         proposals={proposals}
         author={user.username}
+        app={getEnv().APP_NAME}
         fromProposal={source?.slug}
       />
     </div>

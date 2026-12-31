@@ -186,6 +186,44 @@ export function Choices<Value extends string>({
   );
 }
 
+type CardsProps<Value extends string> = Pick<FieldProps, "label" | "error"> & {
+  name: string;
+  value: Value | "";
+  onChange: (value: Value) => void;
+  options: (Option<Value> & { hint?: string })[];
+};
+
+// Una sola respuesta, con sitio para explicar cada una.
+export function RadioCards<Value extends string>({ name, label, value, onChange, options, error }: CardsProps<Value>) {
+  const id = useId();
+  return (
+    <fieldset aria-describedby={describe(id, undefined, error)} aria-invalid={error ? true : undefined}>
+      <legend className="mb-2 font-semibold">{label}</legend>
+      <div className={`grid gap-3 ${options.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-field bg-raised p-4 has-checked:border-ink has-checked:outline-1 has-checked:outline-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-3"
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="mt-1 size-4 shrink-0 accent-ink"
+            />
+            <span>
+              <span className="block font-semibold">{option.label}</span>
+              {option.hint && <span className="mt-0.5 block text-sm text-muted">{option.hint}</span>}
+            </span>
+          </label>
+        ))}
+      </div>
+      <Messages id={id} error={error} />
+    </fieldset>
+  );
+}
+
 type ListProps = FieldProps & {
   values: string[];
   onChange: (values: string[]) => void;

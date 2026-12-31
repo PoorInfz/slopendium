@@ -25,6 +25,8 @@ const filtersSchema = z.object({
   stack: z.string().trim().max(30).optional().catch(undefined),
   // Solo código abierto.
   open: z.literal("1").optional().catch(undefined),
+  // Con crypto o sin ella.
+  crypto: z.enum(["no", "yes"]).optional().catch(undefined),
   // Mis guardados. Solo tiene efecto con la sesión iniciada.
   saved: z.literal("1").optional().catch(undefined),
   seeking: z.literal("1").optional().catch(undefined),

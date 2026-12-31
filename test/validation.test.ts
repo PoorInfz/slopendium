@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { safePath } from "@/lib/auth/safe-path";
+import { type CryptoInfo, cryptoRisk } from "@/lib/crypto";
 import { codeIn, excerpt } from "@/lib/excerpt";
 import { catalogUrl, parseFilters } from "@/lib/validation/catalog";
 import { type GameInput, gameSchema, slugify } from "@/lib/validation/game";
@@ -33,6 +34,14 @@ const game: GameInput = {
   vibeLogMd: "",
   seedPrompt: "",
   remixOfProposalId: "",
+  crypto: "NONE",
+  cryptoNetwork: "",
+  cryptoToken: "",
+  cryptoPurpose: "",
+  cryptoRealValue: true,
+  cryptoFlags: [],
+  cryptoContractUrl: "",
+  cryptoAuditUrl: "",
   seekingContributors: false,
   contributionRoles: [],
   issuesUrl: "",
@@ -67,6 +76,45 @@ test("un juego abierto necesita repositorio y uno cerrado, algo que abrir", () =
 test("un juego no puede usar imágenes de fuera", () => {
   assert.ok(problems({ ...game, thumbnailUrl: "https://example.org/a.png" }).includes("thumbnailUrl"));
   assert.ok(problems({ ...game, thumbnailUrl: "/uploads/../../etc/passwd" }).includes("thumbnailUrl"));
+});
+
+test("un juego con crypto tiene que decir en qué red y para qué", () => {
+  const withCrypto: GameInput = { ...game, crypto: "OPTIONAL" };
+  assert.deepEqual(problems(withCrypto).sort(), ["cryptoNetwork", "cryptoPurpose"]);
+  const complete: GameInput = { ...withCrypto, cryptoNetwork: "near", cryptoPurpose: "Compra de aspectos." };
+  assert.deepEqual(problems(complete), []);
+  assert.equal(gameSchema.parse({ ...complete, cryptoToken: "$NRG" }).cryptoToken, "NRG");
+  assert.ok(problems({ ...complete, cryptoToken: "<b>" }).includes("cryptoToken"));
+  assert.ok(problems({ ...complete, cryptoContractUrl: "javascript:alert(1)" }).includes("cryptoContractUrl"));
+});
+
+test("al decir que no usa crypto se borra lo que se hubiera escrito", () => {
+  const saved = gameSchema.parse({ ...game, cryptoNetwork: "near", cryptoToken: "NRG", cryptoFlags: ["GAMBLING"] });
+  assert.equal(saved.cryptoNetwork, null);
+  assert.equal(saved.cryptoToken, null);
+  assert.deepEqual(saved.cryptoFlags, []);
+});
+
+test("el riesgo crypto sale de los hechos declarados", () => {
+  const url = "https://example.org/contrato";
+  const safest: CryptoInfo = {
+    crypto: "OPTIONAL",
+    cryptoRealValue: true,
+    cryptoFlags: [],
+    cryptoContractUrl: url,
+    cryptoAuditUrl: url,
+  };
+  assert.equal(cryptoRisk({ ...safest, crypto: "NONE" }), null);
+  assert.equal(cryptoRisk(safest)?.level, "LOW");
+  assert.equal(cryptoRisk({ ...safest, cryptoFlags: ["TRADABLE"] })?.level, "MEDIUM");
+  assert.equal(cryptoRisk({ ...safest, crypto: "REQUIRED" })?.level, "MEDIUM");
+  // Un solo hecho grave basta, y también que se junten varios menores.
+  assert.equal(cryptoRisk({ ...safest, cryptoFlags: ["GAMBLING"] })?.level, "HIGH");
+  const vague = cryptoRisk({ ...safest, cryptoFlags: ["TRADABLE"], cryptoContractUrl: null, cryptoAuditUrl: null });
+  assert.equal(vague?.level, "HIGH");
+  assert.deepEqual(vague?.reasons, ["TRADABLE", "NO_CONTRACT", "NO_AUDIT"]);
+  // Sin dinero real no hay nada que perder.
+  assert.equal(cryptoRisk({ ...safest, crypto: "REQUIRED", cryptoRealValue: false })?.level, "LOW");
 });
 
 test("el título se convierte en una dirección válida", () => {

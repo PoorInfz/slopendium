@@ -25,6 +25,9 @@ import {
   type AiFocus,
   COLLABORATOR_ROLES,
   type ContributionRole,
+  type CryptoFlag,
+  type CryptoNetwork,
+  type CryptoUse,
   type Engine,
   FEEDBACK_CATEGORIES,
   FEEDBACK_STATUSES,
@@ -165,6 +168,17 @@ export const games = pgTable(
     vibeStack: text("vibe_stack").array().notNull().default(emptyArray),
     vibeLogMd: text("vibe_log_md"),
     seedPrompt: text("seed_prompt"),
+    // Lo declara quien sube el juego. Con "NONE", el resto queda vacío.
+    crypto: text("crypto").$type<CryptoUse>().notNull().default("NONE"),
+    cryptoNetwork: text("crypto_network").$type<CryptoNetwork>(),
+    // Símbolo, sin $.
+    cryptoToken: text("crypto_token"),
+    cryptoPurpose: text("crypto_purpose"),
+    // Falso si solo funciona en una red de pruebas.
+    cryptoRealValue: boolean("crypto_real_value").notNull().default(true),
+    cryptoFlags: text("crypto_flags").array().$type<CryptoFlag[]>().notNull().default(emptyArray),
+    cryptoContractUrl: text("crypto_contract_url"),
+    cryptoAuditUrl: text("crypto_audit_url"),
     avgRating: numeric("avg_rating", { precision: 3, scale: 2, mode: "number" }).notNull().default(0),
     ratingsCount: integer("ratings_count").notNull().default(0),
     upvotesCount: integer("upvotes_count").notNull().default(0),
