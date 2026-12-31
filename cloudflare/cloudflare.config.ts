@@ -15,6 +15,9 @@ const BUCKET = "slopendium-images";
 const ACCOUNT_ID = "00000000000000000000000000000000";
 // auto: los juegos se publican al instante. manual: los revisas antes en /admin.
 const MODERATION_MODE = "auto";
+// Quién responde de la web y su correo: salen en privacidad y contacto.
+const LEGAL_NAME = "";
+const CONTACT_EMAIL = "";
 // Claves opcionales que vayas a usar. Las que pongas aquí tienen que estar
 // también en secrets.json: "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET",
 // "GITLAB_CLIENT_ID", "GITLAB_CLIENT_SECRET", "GITHUB_TOKEN", "GITLAB_TOKEN".
@@ -45,6 +48,8 @@ export default defineConfig({
       APP_NAME: bindings.text("Slopendium"),
       APP_URL: bindings.text(`https://${DOMAIN}`),
       MODERATION_MODE: bindings.text(MODERATION_MODE),
+      LEGAL_NAME: bindings.text(LEGAL_NAME),
+      CONTACT_EMAIL: bindings.text(CONTACT_EMAIL),
       S3_ENDPOINT: bindings.text(`https://${ACCOUNT_ID}.r2.cloudflarestorage.com`),
       S3_BUCKET: bindings.text(BUCKET),
       // Valores secretos: no van en este archivo. La guía explica cómo ponerlos.

@@ -7,6 +7,7 @@
 #   sudo bash instala.sh admin USUARIO    hace administradora esa cuenta
 #   sudo bash instala.sh clave USUARIO    da un enlace para que elija otra contraseña
 #   sudo bash instala.sh direccion URL    cambia la dirección pública
+#   sudo bash instala.sh contacto CORREO "NOMBRE"   quién responde de la web: sale en privacidad y contacto
 #   sudo bash instala.sh estado           cómo va
 #   sudo bash instala.sh quita            lo para y lo quita del arranque; los datos se quedan
 #
@@ -49,6 +50,13 @@ case "${1:-}" in
     installed; [[ "${2:-}" =~ ^https://[a-z0-9.-]+$ ]] || fail 'Pon la dirección entera, sin nada detrás: https://slopendium.com'
     sed -i "s|^APP_URL=.*|APP_URL=$2|" $CONF; systemctl restart $S; wait_ready 40 || fail "No arranca: journalctl -u $S"
     echo "Hecho: $2"; exit 0 ;;
+  contacto)
+    installed; [[ "${2:-}" =~ ^[^[:space:]@\"\'\\\$\`]+@[^[:space:]@\"\'\\\$\`]+\.[a-zA-Z]{2,}$ ]] || fail 'Pon un correo: sudo bash instala.sh contacto hola@slopendium.com "Tu nombre"'
+    [[ "${3:-}" != *[\"\\\$\`]* ]] || fail 'El nombre no puede llevar comillas dobles, $, ` ni \'
+    sed -i '/^LEGAL_NAME=/d; /^CONTACT_EMAIL=/d' $CONF; [ -z "$(tail -c1 $CONF)" ] || echo >> $CONF
+    printf 'CONTACT_EMAIL="%s"\nLEGAL_NAME="%s"\n' "$2" "${3:-}" >> $CONF
+    systemctl restart $S; wait_ready 40 || fail "No arranca: journalctl -u $S"
+    echo "Hecho: $2${3:+, $3}"; exit 0 ;;
   '') ;;
   *) fail "No conozco «$1». Mira las primeras líneas de este archivo." ;;
 esac

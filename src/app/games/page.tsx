@@ -83,7 +83,9 @@ export default async function CatalogPage({ searchParams }: PageProps<"/games">)
         {total === 1 ? catalog.countOne : format(catalog.count, { count: total })}
       </p>
       {total === 0 ? (
-        <p className="max-w-prose text-lg">{onlySaved ? catalog.savedEmpty : catalog.empty}</p>
+        <p className="max-w-prose text-lg">
+          {onlySaved ? catalog.savedEmpty : active.length > 0 ? catalog.empty : catalog.none}
+        </p>
       ) : (
         <GameShelf games={results} priority />
       )}

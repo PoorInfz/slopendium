@@ -15,7 +15,7 @@ type AuthPageProps = {
 };
 
 export function AuthPage({ title, next, error, notice, switchTo, children }: AuthPageProps) {
-  const { auth, providers } = useDictionary();
+  const { auth, providers, footer } = useDictionary();
   const enabled = enabledProviders();
   const query = `?next=${encodeURIComponent(next)}`;
 
@@ -55,6 +55,19 @@ export function AuthPage({ title, next, error, notice, switchTo, children }: Aut
           </>
         )}
       </Plate>
+      {(switchTo.path === "/login" || enabled.length > 0) && (
+        <p className="mt-5 text-sm text-muted">
+          {auth.accept.split(/\{(rules|privacy)\}/).map((part) =>
+            part === "rules" || part === "privacy" ? (
+              <Link key={part} href={`/${part}`} className="link font-semibold text-ink">
+                {footer[part]}
+              </Link>
+            ) : (
+              part
+            ),
+          )}
+        </p>
+      )}
     </div>
   );
 }

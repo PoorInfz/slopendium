@@ -2,9 +2,23 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const isDev = process.env.NODE_ENV === "development";
 
+// La web se abre desde una sola dirección: la sesión y el recuento de partidas
+// solo valen en ella. Quien entra con www. o por pages.dev va a la buena.
+function redirectToMain(request: NextRequest): NextResponse | null {
+  if (!process.env.APP_URL || !["GET", "HEAD"].includes(request.method)) return null;
+  const main = new URL(process.env.APP_URL);
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  if (host === main.host || !(host === `www.${main.host}` || host.endsWith(".pages.dev"))) return null;
+  const target = new URL(request.nextUrl.pathname + request.nextUrl.search, main);
+  // Una hora, y no para siempre, por si un día cambia el dominio.
+  return NextResponse.redirect(target, { status: 308, headers: { "Cache-Control": "max-age=3600" } });
+}
+
 // Cabeceras de seguridad. Next.js lee el nonce de la CSP de la petición y lo
 // añade a sus propios scripts; cualquier otro script en línea queda bloqueado.
 export function proxy(request: NextRequest) {
+  const redirection = redirectToMain(request);
+  if (redirection) return redirection;
   const nonce = btoa(crypto.randomUUID());
   const csp = [
     "default-src 'self'",

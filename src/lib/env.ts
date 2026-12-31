@@ -13,6 +13,9 @@ const envSchema = z
   .object({
     APP_NAME: z.string().trim().min(1).default("Slopendium"),
     APP_URL: url.default("http://localhost:3000"),
+    // Quién responde de la web y a qué correo escribirle. Salen en privacidad y contacto.
+    LEGAL_NAME: optional,
+    CONTACT_EMAIL: optional.pipe(z.email().optional()),
     DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "debe empezar por postgres://"),
     CLIENT_IP_HEADER: z.string().trim().min(1).default("x-forwarded-for"),
     MODERATION_MODE: z.enum(["auto", "manual"]).default("auto"),

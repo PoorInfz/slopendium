@@ -26,6 +26,10 @@ export const en = {
   },
   footer: {
     license: "This platform is free software under the MIT license. Each game has its own.",
+    nav: "About this site",
+    privacy: "Privacy",
+    rules: "Rules",
+    contact: "Contact",
   },
   home: {
     padPlay: "Play",
@@ -109,6 +113,7 @@ export const en = {
     remove: "Remove filter: {label}",
     count: "{count} games",
     countOne: "1 game",
+    none: "There are no games here yet. Be the first to upload yours.",
     empty: "No game matches that combination. Remove a filter or try another word.",
     sorts: {
       recent: "Recently added",
@@ -566,9 +571,9 @@ export const en = {
     haveAccount: "Already have an account?",
     or: "or",
     continueWith: "Continue with {provider}",
+    accept: "By creating an account you accept the {rules}. Here's what we do with your data: {privacy}.",
     forgot: "Forgot your password?",
     forgotHelp: "Ask whoever runs this site for a link to choose a new one. Tell them your username and the email you signed up with.",
-    forgotContact: "Message the person who runs this site on X and they'll give you a link to choose a new one. Tell them your username and the email you signed up with.",
     resetTitle: "Choose a new password",
     newPassword: "New password",
     resetSubmit: "Save and log in",

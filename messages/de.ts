@@ -22,7 +22,13 @@ export const de: Dictionary = {
     logout: "Abmelden",
   },
   theme: { toLight: "Zum hellen Modus wechseln", toDark: "Zum dunklen Modus wechseln" },
-  footer: { license: "Diese Plattform ist freie Software unter der MIT-Lizenz. Jedes Spiel hat seine eigene." },
+  footer: {
+    license: "Diese Plattform ist freie Software unter der MIT-Lizenz. Jedes Spiel hat seine eigene.",
+    nav: "Über diese Seite",
+    privacy: "Datenschutz",
+    rules: "Regeln",
+    contact: "Kontakt",
+  },
   home: {
     padPlay: "Spielen",
     padPlayHint: "Öffne eine Box",
@@ -105,6 +111,7 @@ export const de: Dictionary = {
     remove: "Filter entfernen: {label}",
     count: "{count} Spiele",
     countOne: "1 Spiel",
+    none: "Hier gibt es noch keine Spiele. Lade als Erstes deins hoch.",
     empty: "Kein Spiel passt zu dieser Kombination. Entferne einen Filter oder versuch ein anderes Wort.",
     sorts: {
       recent: "Neu dabei",
@@ -557,9 +564,9 @@ export const de: Dictionary = {
     haveAccount: "Schon ein Konto?",
     or: "oder",
     continueWith: "Weiter mit {provider}",
+    accept: "Mit dem Erstellen eines Kontos akzeptierst du die {rules}. Was wir mit deinen Daten tun, steht hier: {privacy}.",
     forgot: "Passwort vergessen?",
     forgotHelp: "Bitte die Person, die diese Seite betreibt, um einen Link für ein neues. Nenne deinen Benutzernamen und die E-Mail-Adresse, mit der du dich registriert hast.",
-    forgotContact: "Schreib der Person, die diese Seite betreibt, auf X. Sie gibt dir einen Link für ein neues. Nenne deinen Benutzernamen und die E-Mail-Adresse, mit der du dich registriert hast.",
     resetTitle: "Neues Passwort wählen",
     newPassword: "Neues Passwort",
     resetSubmit: "Speichern und anmelden",

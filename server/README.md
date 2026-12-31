@@ -23,6 +23,12 @@ Después crea tu cuenta en la web y hazla administradora:
 sudo bash slopendium-server/instala.sh admin TU_USUARIO
 ```
 
+Di quién responde de la web y a qué correo escribirle, para las páginas de privacidad y contacto:
+
+```sh
+sudo bash slopendium-server/instala.sh contacto TU_CORREO "TU NOMBRE"
+```
+
 Si olvidas tu propia contraseña, `sudo bash slopendium-server/instala.sh clave TU_USUARIO` te da un enlace para elegir otra. A los demás se lo das desde el panel, en **Cuentas**.
 
 Para actualizar se repite lo mismo. Antes guarda una copia de la base de datos y, si lo nuevo no arranca, vuelve a lo anterior. Las demás órdenes están al principio de `instala.sh`.

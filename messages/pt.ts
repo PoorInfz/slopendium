@@ -22,7 +22,13 @@ export const pt: Dictionary = {
     logout: "Sair",
   },
   theme: { toLight: "Mudar para o modo claro", toDark: "Mudar para o modo escuro" },
-  footer: { license: "Esta plataforma é software livre com licença MIT. Cada jogo tem a sua." },
+  footer: {
+    license: "Esta plataforma é software livre com licença MIT. Cada jogo tem a sua.",
+    nav: "Sobre este site",
+    privacy: "Privacidade",
+    rules: "Regras",
+    contact: "Contato",
+  },
   home: {
     padPlay: "Jogar",
     padPlayHint: "Abra uma caixa",
@@ -105,6 +111,7 @@ export const pt: Dictionary = {
     remove: "Remover filtro: {label}",
     count: "{count} jogos",
     countOne: "1 jogo",
+    none: "Ainda não há jogos. Estreie a estante com o seu.",
     empty: "Nenhum jogo combina com essa seleção. Remova um filtro ou tente outra palavra.",
     sorts: {
       recent: "Adicionados recentemente",
@@ -557,9 +564,9 @@ export const pt: Dictionary = {
     haveAccount: "Já tem conta?",
     or: "ou",
     continueWith: "Continuar com {provider}",
+    accept: "Ao criar uma conta, você aceita as {rules}. Aqui explicamos o que fazemos com seus dados: {privacy}.",
     forgot: "Esqueceu sua senha?",
     forgotHelp: "Peça a quem cuida deste site um link para escolher outra. Informe seu nome de usuário e o e-mail do cadastro.",
-    forgotContact: "Escreva pelo X para quem cuida deste site e você receberá um link para escolher outra. Informe seu nome de usuário e o e-mail do cadastro.",
     resetTitle: "Escolha outra senha",
     newPassword: "Nova senha",
     resetSubmit: "Salvar e entrar",

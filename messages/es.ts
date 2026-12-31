@@ -27,6 +27,10 @@ export const es: Dictionary = {
   },
   footer: {
     license: "Esta plataforma es software libre con licencia MIT. Cada juego tiene la suya.",
+    nav: "Sobre esta web",
+    privacy: "Privacidad",
+    rules: "Normas",
+    contact: "Contacto",
   },
   home: {
     padPlay: "Jugar",
@@ -110,6 +114,7 @@ export const es: Dictionary = {
     remove: "Quitar filtro: {label}",
     count: "{count} juegos",
     countOne: "1 juego",
+    none: "Todavía no hay juegos. Estrena la estantería con el tuyo.",
     empty: "Ningún juego encaja con esa combinación. Quita algún filtro o prueba con otra palabra.",
     sorts: {
       recent: "Añadidos recientemente",
@@ -567,9 +572,9 @@ export const es: Dictionary = {
     haveAccount: "¿Ya tienes cuenta?",
     or: "o",
     continueWith: "Continuar con {provider}",
+    accept: "Al crear una cuenta aceptas las {rules}. Aquí explicamos qué hacemos con tus datos: {privacy}.",
     forgot: "¿Has olvidado tu contraseña?",
     forgotHelp: "Pide a quien lleva esta web un enlace para elegir otra. Dile tu nombre de usuario y el correo con el que te registraste.",
-    forgotContact: "Escribe por X a quien lleva esta web y te dará un enlace para elegir otra. Dile tu nombre de usuario y el correo con el que te registraste.",
     resetTitle: "Elige otra contraseña",
     newPassword: "Contraseña nueva",
     resetSubmit: "Guardar y entrar",
