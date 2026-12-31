@@ -1,15 +1,13 @@
 import { defaultDictionary } from "@/lib/i18n";
 import { PADS } from "@/lib/brand";
-import { getEnv } from "@/lib/env";
 import { OG_SIZE, OgBrand, renderOg } from "@/lib/og";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
 export const dynamic = "force-dynamic";
 
-export function generateImageMetadata() {
-  return [{ id: "portada", size, contentType, alt: getEnv().APP_NAME }];
-}
+// Texto fijo: al compilar no hay .env, así que aquí no se puede leer APP_NAME.
+export const alt = defaultDictionary.site.slogan;
 
 export default function SiteImage() {
   return renderOg(
