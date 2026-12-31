@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/ai-lab/[slug]">):
   const { slug } = await params;
   const proposal = await getPublishedProposal(slug);
   if (!proposal) return { robots: { index: false } };
+  const { APP_NAME, SITE_X } = getEnv();
   return {
     title: proposal.title,
     description: proposal.pitch,
@@ -43,10 +44,11 @@ export async function generateMetadata({ params }: PageProps<"/ai-lab/[slug]">):
       title: proposal.title,
       description: proposal.pitch,
       url: `/ai-lab/${slug}`,
-      siteName: getEnv().APP_NAME,
+      siteName: APP_NAME,
     },
     twitter: {
       card: "summary_large_image",
+      site: SITE_X && `@${SITE_X}`,
       title: proposal.title,
       description: proposal.pitch,
       creator: proposal.authorX ? `@${proposal.authorX}` : undefined,

@@ -9,6 +9,7 @@
 #   sudo bash instala.sh juego CARPETA [USUARIO]   publica un juego preparado (game.json e imágenes)
 #   sudo bash instala.sh direccion URL    cambia la dirección pública
 #   sudo bash instala.sh contacto CORREO "NOMBRE"   quién responde de la web: sale en privacidad y contacto
+#   sudo bash instala.sh x CUENTA         la cuenta de X de la web; sin cuenta, la quita
 #   sudo bash instala.sh estado           cómo va
 #   sudo bash instala.sh quita            lo para y lo quita del arranque; los datos se quedan
 #
@@ -63,6 +64,13 @@ case "${1:-}" in
     printf 'CONTACT_EMAIL="%s"\nLEGAL_NAME="%s"\n' "$2" "${3:-}" >> $CONF
     systemctl restart $S; wait_ready 40 || fail "No arranca: journalctl -u $S"
     echo "Hecho: $2${3:+, $3}"; exit 0 ;;
+  x)
+    installed; account="${2:-}"; account="${account#@}"
+    [[ "$account" =~ ^[A-Za-z0-9_]{0,15}$ ]] || fail 'Pon solo el nombre de la cuenta: sudo bash instala.sh x slopendium'
+    sed -i '/^SITE_X=/d' $CONF; [ -z "$(tail -c1 $CONF)" ] || echo >> $CONF
+    [ -z "$account" ] || echo "SITE_X=$account" >> $CONF
+    systemctl restart $S; wait_ready 40 || fail "No arranca: journalctl -u $S"
+    echo "Hecho: ${account:+@}${account:-sin cuenta de X}"; exit 0 ;;
   '') ;;
   *) fail "No conozco «$1». Mira las primeras líneas de este archivo." ;;
 esac

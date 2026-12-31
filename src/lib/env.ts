@@ -16,6 +16,14 @@ const envSchema = z
     // Quién responde de la web y a qué correo escribirle. Salen en privacidad y contacto.
     LEGAL_NAME: optional,
     CONTACT_EMAIL: optional.pipe(z.email().optional()),
+    // La cuenta de X de la web, con o sin arroba. Sale en la cabecera, el pie y contacto.
+    SITE_X: optional.pipe(
+      z
+        .string()
+        .regex(/^@?\w{1,15}$/, "pon solo el nombre de la cuenta")
+        .transform((value) => value.replace("@", ""))
+        .optional(),
+    ),
     DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "debe empezar por postgres://"),
     CLIENT_IP_HEADER: z.string().trim().min(1).default("x-forwarded-for"),
     MODERATION_MODE: z.enum(["auto", "manual"]).default("auto"),

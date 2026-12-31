@@ -19,6 +19,7 @@ export const en = {
     profile: "{username}'s profile",
     admin: "Admin",
     logout: "Log out",
+    onX: "{app} on X",
   },
   theme: {
     toLight: "Switch to light mode",

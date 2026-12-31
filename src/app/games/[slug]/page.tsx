@@ -40,13 +40,15 @@ export async function generateMetadata({ params }: PageProps<"/games/[slug]">): 
   const { slug } = await params;
   const game = await getPublishedGame(slug);
   if (!game) return { robots: { index: false } };
+  const { APP_NAME, SITE_X } = getEnv();
   return {
     title: game.title,
     description: game.summary,
     alternates: { canonical: `/games/${slug}` },
-    openGraph: { title: game.title, description: game.summary, url: `/games/${slug}`, siteName: getEnv().APP_NAME },
+    openGraph: { title: game.title, description: game.summary, url: `/games/${slug}`, siteName: APP_NAME },
     twitter: {
       card: "summary_large_image",
+      site: SITE_X && `@${SITE_X}`,
       title: game.title,
       description: game.summary,
       creator: game.creatorX ? `@${game.creatorX}` : undefined,

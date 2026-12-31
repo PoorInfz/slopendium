@@ -6,7 +6,8 @@ import { getAdminContacts } from "@/server/moderation";
 // La web no envía correos: el enlace para elegir otra contraseña lo da quien administra.
 export async function ForgotPassword() {
   const { auth, footer } = await getDictionary();
-  const canContact = Boolean(getEnv().CONTACT_EMAIL) || (await getAdminContacts()).length > 0;
+  const { CONTACT_EMAIL, SITE_X } = getEnv();
+  const canContact = Boolean(CONTACT_EMAIL ?? SITE_X) || (await getAdminContacts()).length > 0;
   return (
     <details className="mt-5">
       <summary className="link inline-block cursor-pointer py-1">{auth.forgot}</summary>

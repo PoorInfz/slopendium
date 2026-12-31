@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
   const { profile: text } = await getDictionary();
   const user = await findProfile((await params).username);
   if (!user) return { robots: { index: false } };
-  const { APP_NAME } = getEnv();
+  const { APP_NAME, SITE_X } = getEnv();
   const description = user.bio ?? format(text.metaDescription, { username: user.username, app: APP_NAME });
   const url = `/u/${user.username}`;
   return {
@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
     openGraph: { type: "profile", username: user.username, title: user.username, description, url, siteName: APP_NAME },
     twitter: {
       card: "summary_large_image",
+      site: SITE_X && `@${SITE_X}`,
       title: user.username,
       description,
       creator: user.xHandle ? `@${user.xHandle}` : undefined,

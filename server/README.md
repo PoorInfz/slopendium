@@ -29,6 +29,12 @@ Di quién responde de la web y a qué correo escribirle, para las páginas de pr
 sudo bash slopendium-server/instala.sh contacto TU_CORREO "TU NOMBRE"
 ```
 
+Si la web tiene cuenta de X, ponla para que salga arriba, en el pie y en contacto. Sin nombre, la quita:
+
+```sh
+sudo bash slopendium-server/instala.sh x TU_CUENTA
+```
+
 Si olvidas tu propia contraseña, `sudo bash slopendium-server/instala.sh clave TU_USUARIO` te da un enlace para elegir otra. A los demás se lo das desde el panel, en **Cuentas**.
 
 Para actualizar se repite lo mismo. Antes guarda una copia de la base de datos y, si lo nuevo no arranca, vuelve a lo anterior. Las demás órdenes están al principio de `instala.sh`.

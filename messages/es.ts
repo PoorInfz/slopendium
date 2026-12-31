@@ -20,6 +20,7 @@ export const es: Dictionary = {
     profile: "Perfil de {username}",
     admin: "Panel",
     logout: "Salir",
+    onX: "{app} en X",
   },
   theme: {
     toLight: "Cambiar a modo claro",

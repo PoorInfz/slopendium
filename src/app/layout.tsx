@@ -17,13 +17,13 @@ import { parseTheme, THEME_COOKIE } from "@/lib/theme";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { APP_NAME, APP_URL } = getEnv();
+  const { APP_NAME, APP_URL, SITE_X } = getEnv();
   return {
     metadataBase: new URL(APP_URL),
     title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
     description: (await getDictionary()).site.description,
     openGraph: { siteName: APP_NAME, locale: LOCALES[await getLocale()].openGraph, type: "website" },
-    twitter: { card: "summary_large_image" },
+    twitter: { card: "summary_large_image", site: SITE_X && `@${SITE_X}` },
   };
 }
 

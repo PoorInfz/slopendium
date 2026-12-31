@@ -61,13 +61,13 @@ Lo normal es subirlo desde la web. Si ya tienes la ficha preparada, `npm run imp
 
 Los textos están en `messages/legal`, uno por idioma. Describen lo que hace este código tal y como se instala con [`server`](server/README.md): si cambias qué datos se guardan, dónde o cuánto tiempo, cámbialos también. No son asesoramiento legal: que los revise alguien que sepa antes de fiarte de ellos.
 
-`LEGAL_NAME` y `CONTACT_EMAIL` dicen quién responde de la web y a qué correo escribirle.
+`LEGAL_NAME` y `CONTACT_EMAIL` dicen quién responde de la web y a qué correo escribirle. `SITE_X` es la cuenta de X de la web: sale en la cabecera, el pie y contacto.
 
 ## Si alguien olvida su contraseña
 
 La web no envía correos. En el panel, en **Cuentas**, el botón **Enlace de contraseña** crea uno que sirve una vez, durante 24 horas, y se lo mandas tú. Comprueba antes que lo pide la persona dueña de la cuenta: lo más seguro es enviarlo al correo con el que se registró.
 
-En la página de entrada se dice que lo pidan por la página de contacto. Ahí salen `CONTACT_EMAIL` y las cuentas de X de quienes administran, si las tienen puestas en su perfil.
+En la página de entrada se dice que lo pidan por la página de contacto. Ahí salen `CONTACT_EMAIL`, `SITE_X` y las cuentas de X de quienes administran, si las tienen puestas en su perfil.
 
 Las cuentas que administran no reciben enlaces desde el panel. Para ellas:
 

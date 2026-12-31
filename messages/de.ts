@@ -20,6 +20,7 @@ export const de: Dictionary = {
     profile: "Profil von {username}",
     admin: "Admin",
     logout: "Abmelden",
+    onX: "{app} auf X",
   },
   theme: { toLight: "Zum hellen Modus wechseln", toDark: "Zum dunklen Modus wechseln" },
   footer: {

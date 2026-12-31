@@ -12,8 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactPage() {
   const { contact } = await getLegalTexts();
-  const { CONTACT_EMAIL } = getEnv();
+  const { CONTACT_EMAIL, SITE_X } = getEnv();
   const admins = await getAdminContacts();
+  // Primero la cuenta de la web y después las de quienes la administran.
+  const accounts = [
+    ...(SITE_X ? [{ xHandle: SITE_X }] : []),
+    ...admins.filter(({ xHandle }) => xHandle.toLowerCase() !== SITE_X?.toLowerCase()),
+  ];
   return (
     <div className="mx-auto max-w-2xl px-4 pt-12 sm:px-6">
       <h1 className="heading text-5xl">{contact.title}</h1>
@@ -27,13 +32,13 @@ export default async function ContactPage() {
             </a>
           </div>
         )}
-        {admins.length > 0 && (
+        {accounts.length > 0 && (
           <div>
             <h2 className="text-2xl">{contact.x}</h2>
-            <XAccounts accounts={admins} />
+            <XAccounts accounts={accounts} />
           </div>
         )}
-        {!CONTACT_EMAIL && admins.length === 0 && <p>{contact.none}</p>}
+        {!CONTACT_EMAIL && accounts.length === 0 && <p>{contact.none}</p>}
       </Plate>
       <h2 className="mt-10 text-2xl">{contact.reportTitle}</h2>
       <p className="mt-2">{contact.report}</p>
