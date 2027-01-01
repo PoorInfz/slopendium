@@ -16,6 +16,7 @@ describe("moderation and limits", { skip: !url && "set TEST_DATABASE_URL to run 
   const { closeReports, createReport, getOpenReports, setFeatured, setHidden } = await import("@/server/moderation");
   const { lockGame, recalculateRating } = await import("@/server/ratings");
   const { getPublishedGame } = await import("@/server/game-queries");
+  const { getHomeReviews, getLatestReviews } = await import("@/server/community-queries");
   const { rateLimit } = await import("@/lib/rate-limit");
 
   const tag = randomBytes(4).toString("hex");
@@ -68,19 +69,25 @@ describe("moderation and limits", { skip: !url && "set TEST_DATABASE_URL to run 
       const rows = await tx
         .insert(gameReviews)
         .values([
-          { gameId, userId: player!(), scoreOverall: 5 },
-          { gameId, userId: other!(), scoreOverall: 1 },
+          { gameId, userId: player!(), scoreOverall: 5, bodyMd: "Lovely." },
+          { gameId, userId: other!(), scoreOverall: 1, bodyMd: "Awful." },
         ])
         .returning({ id: gameReviews.id });
       await recalculateRating(tx, gameId);
       return rows;
     });
     assert.equal((await readGame()).avgRating, 3);
+    const onHome = async () =>
+      (await getHomeReviews(50)).filter((review) => review.slug === slug).map((review) => review.body);
+    const onPage = async () => (await getLatestReviews(gameId)).map((review) => review.bodyMd);
+    assert.deepEqual((await onHome()).sort(), ["Awful.", "Lovely."]);
+    assert.deepEqual((await onPage()).sort(), ["Awful.", "Lovely."]);
 
     const target = { type: "REVIEW" as const, id: saved[1]?.id ?? "" };
     await setHidden(target, true);
     const hidden = await readGame();
     assert.deepEqual([hidden.avgRating, hidden.ratingsCount], [5, 1]);
+    assert.deepEqual([await onHome(), await onPage()], [["Lovely."], ["Lovely."]]);
     await setHidden(target, false);
     assert.equal((await readGame()).ratingsCount, 2);
   });
@@ -105,6 +112,7 @@ describe("moderation and limits", { skip: !url && "set TEST_DATABASE_URL to run 
     assert.equal(await setFeatured(gameId, true), true);
     await setHidden({ type: "GAME", id: gameId }, true);
     assert.equal(await getPublishedGame(slug), null);
+    assert.ok((await getHomeReviews(50)).every((review) => review.slug !== slug));
     assert.equal((await readGame()).isFeatured, false);
     assert.equal(await setFeatured(gameId, true), false);
     assert.equal(

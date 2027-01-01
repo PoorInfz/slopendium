@@ -3,17 +3,20 @@ import { Users } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PadGlyph } from "@/components/brand/logo";
-import { CreatorLink } from "@/components/game/creator-link";
+import { CreatorLink, ProfileLink } from "@/components/game/creator-link";
+import { ScoreMeter } from "@/components/community/score-meter";
 import { GameShelf } from "@/components/game/game-box";
 import { RankingPanel } from "@/components/game/ranking-panel";
 import { ProposalList } from "@/components/lab/proposal-list";
 import { Plate } from "@/components/ui/plate";
 import { formatCount, timeAgo } from "@/lib/dates";
+import { excerpt } from "@/lib/excerpt";
 import { format } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
 import { catalogUrl } from "@/lib/validation/catalog";
 import { gameUrl } from "@/lib/validation/community";
 import { contributionUrl, type GameCardData, getHomeGames, getSiteTotals, type HomeGames } from "@/server/game-queries";
+import { getHomeReviews, type HomeReview } from "@/server/community-queries";
 import { MIN_PLAYERS } from "@/server/rankings";
 import { getTrendingProposals } from "@/server/proposal-queries";
 
@@ -197,9 +200,39 @@ function Rankings({ games }: { games: HomeGames }) {
   );
 }
 
+function Reviews({ reviews }: { reviews: HomeReview[] }) {
+  const { locale } = useDictionary();
+  return (
+    <ul className="grid gap-6 lg:grid-cols-3">
+      {reviews.map((review) => (
+        <li key={review.id}>
+          <Plate className="flex h-full flex-col gap-4 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <Link href={gameUrl(review.slug, { tab: "reviews" })} className="link text-lg font-semibold">
+                {review.title}
+              </Link>
+              <ScoreMeter score={review.score} />
+            </div>
+            <p className="[overflow-wrap:anywhere]">{excerpt(review.body, 220)}</p>
+            <p className="mt-auto flex flex-wrap items-center gap-x-3 text-sm text-muted">
+              <ProfileLink author={review.author} />
+              {timeAgo(review.at, locale)}
+            </p>
+          </Plate>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function HomePage() {
   const { site, home, lab } = await getDictionary();
-  const [games, proposals, totals] = await Promise.all([getHomeGames(), getTrendingProposals(), getSiteTotals()]);
+  const [games, proposals, totals, reviews] = await Promise.all([
+    getHomeGames(),
+    getTrendingProposals(),
+    getSiteTotals(),
+    getHomeReviews(),
+  ]);
   const { trending, featured, recent, seeking } = games;
   const allGames = { href: "/games", label: home.seeAll };
 
@@ -232,6 +265,11 @@ export default async function HomePage() {
       <Section id="leaderboards" title={home.rankings}>
         <Rankings games={games} />
       </Section>
+      {reviews.length > 0 && (
+        <Section id="reviews" title={home.reviews} intro={home.reviewsIntro}>
+          <Reviews reviews={reviews} />
+        </Section>
+      )}
       {recent.length > 0 && (
         <Section id="recent" title={home.recent} more={allGames}>
           <GameShelf games={recent} />

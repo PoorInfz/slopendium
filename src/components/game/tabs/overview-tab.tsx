@@ -1,4 +1,5 @@
 import { useDictionary } from "#dictionary";
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PadGlyph } from "@/components/brand/logo";
@@ -9,8 +10,12 @@ import { Plate } from "@/components/ui/plate";
 import { CLOSED_SOURCE } from "@/lib/catalog";
 import { longDate } from "@/lib/dates";
 import { format } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n";
+import { gameUrl } from "@/lib/validation/community";
 import { catalogUrl } from "@/lib/validation/catalog";
+import { getLatestReviews } from "@/server/community-queries";
 import type { Game, getGameConnections } from "@/server/game-queries";
+import { ReviewItem } from "../review-item";
 import type { TabProps } from "./tab-props";
 
 function Details({ game }: { game: Game }) {
@@ -48,6 +53,29 @@ function Details({ game }: { game: Game }) {
   );
 }
 
+async function LatestReviews({ game, viewer }: Pick<TabProps, "game" | "viewer">) {
+  const [{ reviews: text }, reviews] = await Promise.all([getDictionary(), getLatestReviews(game.id)]);
+  const isOwn = viewer?.id === game.authorId;
+  return (
+    <Panel id="reviews" title={text.title}>
+      {reviews.length === 0 ? (
+        <p className="mb-4 text-muted">{isOwn ? text.ownGame : text.empty}</p>
+      ) : (
+        <ul className="-mt-4 mb-2 divide-y divide-line">
+          {reviews.map((review) => (
+            <ReviewItem key={review.id} review={review} canReport={viewer !== null && viewer.id !== review.userId} />
+          ))}
+        </ul>
+      )}
+      {(reviews.length > 0 || !isOwn) && (
+        <Link href={gameUrl(game.slug, { tab: "reviews" })} scroll={false} className="btn">
+          {reviews.length > 0 ? text.seeAll : text.write}
+        </Link>
+      )}
+    </Panel>
+  );
+}
+
 function Remixes({ slug, remixes }: { slug: string; remixes: { id: string; slug: string; title: string }[] }) {
   const { game: text, lab } = useDictionary();
   return (
@@ -73,12 +101,16 @@ function Remixes({ slug, remixes }: { slug: string; remixes: { id: string; slug:
 
 type OverviewTabProps = TabProps & { connections: Awaited<ReturnType<typeof getGameConnections>> };
 
-export function OverviewTab({ game, connections }: OverviewTabProps) {
+export function OverviewTab({ game, viewer, connections }: OverviewTabProps) {
   const { game: text } = useDictionary();
 
   return (
     <>
       <Details game={game} />
+
+      <Suspense fallback={null}>
+        <LatestReviews game={game} viewer={viewer} />
+      </Suspense>
 
       {game.galleryUrls.length > 0 && (
         <Panel id="screenshots" title={text.gallery}>

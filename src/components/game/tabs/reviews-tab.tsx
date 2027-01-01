@@ -1,59 +1,37 @@
-import { useDictionary } from "#dictionary";
 import { Pagination } from "@/components/ui/pagination";
-import { Markdown } from "@/components/ui/markdown";
 import { Plate } from "@/components/ui/plate";
 import { LoginHint } from "@/components/community/login-hint";
 import { ReviewForm } from "@/components/community/review-form";
-import { ReportButton } from "@/components/moderation/report-button";
 import { ScoreMeter } from "@/components/community/score-meter";
-import { formatScore, timeAgo } from "@/lib/dates";
+import { formatScore } from "@/lib/dates";
 import { getDictionary } from "@/lib/i18n";
 import { gameUrl, REVIEW_CRITERIA } from "@/lib/validation/community";
-import { getReviews, type Review } from "@/server/community-queries";
-import { Signature } from "../creator-link";
+import { getReviews } from "@/server/community-queries";
+import { ReviewItem } from "../review-item";
 import type { TabProps } from "./tab-props";
-
-function ReviewItem({ review, canReport }: { review: Review; canReport: boolean }) {
-  const { reviews, community, locale } = useDictionary();
-  const isEdited = review.updatedAt.getTime() - review.createdAt.getTime() > 60_000;
-  const details = REVIEW_CRITERIA.filter((criterion) => review[criterion] !== null);
-  return (
-    <li className="py-6">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <ScoreMeter score={review.scoreOverall} />
-        <Signature handle={review.authorX} author={review.author} />
-        <span className="text-sm text-muted">
-          {timeAgo(review.updatedAt, locale)}
-          {isEdited && ` (${community.edited})`}
-        </span>
-      </div>
-      {review.bodyMd && (
-        <div className="mt-3 max-w-prose">
-          <Markdown>{review.bodyMd}</Markdown>
-        </div>
-      )}
-      {details.length > 0 && (
-        <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
-          {details.map((criterion) => (
-            <div key={criterion} className="flex gap-1.5">
-              <dt>{reviews.criteria[criterion]}</dt>
-              <dd className="font-mono text-ink">{review[criterion]}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {canReport && (
-        <div className="mt-2 text-sm">
-          <ReportButton target={{ type: "REVIEW", id: review.id }} title={review.author} className="min-h-10" />
-        </div>
-      )}
-    </li>
-  );
-}
 
 export async function ReviewsTab({ game, viewer, view }: TabProps) {
   const { reviews: text, locale } = await getDictionary();
   const { averages, reviews, mine, page, pages } = await getReviews(game.id, view.page, viewer?.id);
+
+  const takePart = (
+    <Plate className="p-7">
+      {!viewer ? (
+        <LoginHint returnTo={gameUrl(game.slug, view)}>{text.loginHint}</LoginHint>
+      ) : viewer.id === game.authorId ? (
+        <p>{text.ownGame}</p>
+      ) : mine?.isHidden ? (
+        <p>{text.hidden}</p>
+      ) : (
+        <ReviewForm
+          // After publishing or deleting, the form is rebuilt from what was saved.
+          key={mine?.updatedAt.getTime() ?? "new"}
+          slug={game.slug}
+          mine={mine && { ...mine, bodyMd: mine.bodyMd ?? "" }}
+        />
+      )}
+    </Plate>
+  );
 
   return (
     <div className="grid gap-10">
@@ -77,22 +55,7 @@ export async function ReviewsTab({ game, viewer, view }: TabProps) {
         </Plate>
       )}
 
-      <Plate className="p-7">
-        {!viewer ? (
-          <LoginHint returnTo={gameUrl(game.slug, view)}>{text.loginHint}</LoginHint>
-        ) : viewer.id === game.authorId ? (
-          <p>{text.ownGame}</p>
-        ) : mine?.isHidden ? (
-          <p>{text.hidden}</p>
-        ) : (
-          <ReviewForm
-            // After publishing or deleting, the form is rebuilt from what was saved.
-            key={mine?.updatedAt.getTime() ?? "new"}
-            slug={game.slug}
-            mine={mine && { ...mine, bodyMd: mine.bodyMd ?? "" }}
-          />
-        )}
-      </Plate>
+      {viewer && takePart}
 
       {reviews.length === 0 ? (
         <p className="text-muted">{text.empty}</p>
@@ -104,6 +67,8 @@ export async function ReviewsTab({ game, viewer, view }: TabProps) {
         </ul>
       )}
       <Pagination page={page} pages={pages} href={(target) => gameUrl(game.slug, { ...view, page: target })} />
+      {/* Without an account, what others say comes first. */}
+      {!viewer && takePart}
     </div>
   );
 }

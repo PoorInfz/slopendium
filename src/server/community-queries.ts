@@ -1,7 +1,7 @@
 import "server-only";
-import { and, avg, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, avg, count, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { gameFavorites, gameFeedback, gameFeedbackVotes, gameReviews, gameUpvotes, users } from "@/db/schema";
+import { gameFavorites, gameFeedback, gameFeedbackVotes, gameReviews, games, gameUpvotes, users } from "@/db/schema";
 import type { feedbackCategory } from "@/db/schema";
 import { buildThreads, COMMUNITY_PAGE_SIZE, paginate, type ThreadEntryData, type ThreadNode } from "./threads";
 
@@ -71,6 +71,35 @@ export async function getReviews(gameId: string, requestedPage: number, viewerId
   ]);
   return { averages: summary, reviews, mine: mine ?? null, page, pages };
 }
+
+// Latest reviews of a game, for its overview.
+export const getLatestReviews = (gameId: string, limit = 3) =>
+  selectReviews()
+    .where(and(eq(gameReviews.gameId, gameId), eq(gameReviews.isHidden, false)))
+    .orderBy(desc(gameReviews.updatedAt), gameReviews.id)
+    .limit(limit);
+
+// Latest reviews of any published game, for the home page. Scores without text don't say
+// much there.
+export const getHomeReviews = (limit = 3) =>
+  getDb()
+    .select({
+      id: gameReviews.id,
+      author: users.username,
+      score: gameReviews.scoreOverall,
+      body: sql<string>`${gameReviews.bodyMd}`,
+      at: gameReviews.updatedAt,
+      slug: games.slug,
+      title: games.title,
+    })
+    .from(gameReviews)
+    .innerJoin(games, eq(games.id, gameReviews.gameId))
+    .innerJoin(users, eq(users.id, gameReviews.userId))
+    .where(and(eq(games.moderationStatus, "PUBLISHED"), eq(gameReviews.isHidden, false), isNotNull(gameReviews.bodyMd)))
+    .orderBy(desc(gameReviews.updatedAt), gameReviews.id)
+    .limit(limit);
+
+export type HomeReview = Awaited<ReturnType<typeof getHomeReviews>>[number];
 
 // --- Feedback --------------------------------------------------------------
 
