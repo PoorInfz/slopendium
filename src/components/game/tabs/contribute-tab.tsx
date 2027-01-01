@@ -5,6 +5,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { Markdown } from "@/components/ui/markdown";
 import { Panel } from "@/components/ui/panel";
 import { Plate } from "@/components/ui/plate";
+import { Readings } from "@/components/ui/readings";
 import { formatCount, timeAgo } from "@/lib/dates";
 import { getDictionary } from "@/lib/i18n";
 import { codeIn } from "@/lib/excerpt";
@@ -19,21 +20,16 @@ async function RepoActivity({ repoUrl }: { repoUrl: string }) {
   const { contribute, locale } = await getDictionary();
   const stats = await getRepoStats(repoUrl);
   if (!stats) return null;
-  const readings = [
+  const readings: [string, string][] = [
     [contribute.stars, formatCount(stats.stars, locale)],
     [contribute.openIssues, formatCount(stats.openIssues, locale)],
-    ...(stats.lastActivityAt ? [[contribute.lastActivity, timeAgo(new Date(stats.lastActivityAt), locale)]] : []),
+    ...(stats.lastActivityAt
+      ? [[contribute.lastActivity, timeAgo(new Date(stats.lastActivityAt), locale)] satisfies [string, string]]
+      : []),
   ];
   return (
     <>
-      <dl className="screen mt-7 flex flex-wrap gap-x-12 gap-y-4 px-6 py-5">
-        {readings.map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse">
-            <dt className="font-mono text-sm">{label}</dt>
-            <dd className="font-mono text-2xl font-bold">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <Readings values={readings} className="mt-7" />
       {stats.starterIssues.length > 0 && (
         <div className="mt-7">
           <h3 className="mb-3 text-lg font-bold">{contribute.starterIssues}</h3>

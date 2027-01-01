@@ -21,6 +21,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { RepoStats } from "../lib/repo-stats";
+import type { RobloxStats } from "../lib/roblox";
 import {
   type AiFocus,
   COLLABORATOR_ROLES,
@@ -348,11 +349,13 @@ export const gameFeedbackVotes = pgTable(
   ],
 );
 
-// Latest GitHub or GitLab response for each repository.
+// Latest answer from GitHub, GitLab or Codeberg for each repository, and from Roblox for
+// each game.
 export const repoStats = pgTable("repo_stats", {
+  // Address of the repository or, on Roblox, of the game.
   repoUrl: text("repo_url").primaryKey(),
   // Empty if it hasn't been read yet.
-  data: jsonb("data").$type<RepoStats>(),
+  data: jsonb("data").$type<RepoStats | RobloxStats>(),
   // A copy of data.lastActivityAt, to be able to sort by it.
   lastActivityAt: instant("last_activity_at"),
   checkedAt: instant("checked_at").notNull(),

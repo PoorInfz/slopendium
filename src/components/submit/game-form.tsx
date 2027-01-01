@@ -108,7 +108,10 @@ function BasicsStep({ draft, errors, set, slug }: StepProps & { slug: string | n
           value={draft.engine}
           empty={fields.choose}
           options={toOptions(ENGINES, dictionary.engine)}
-          onChange={(value) => set("engine", value)}
+          onChange={(value) => {
+            set("engine", value);
+            if (value === "roblox" && draft.platforms.length === 0) set("platforms", ["roblox"]);
+          }}
           error={errors.engine}
         />
         <SelectField
@@ -200,9 +203,18 @@ function LinksStep({ draft, errors, set }: StepProps) {
         error={errors.creatorX}
         hint={draft.creatorX.trim() ? fields.creatorXHint : `${fields.creatorXHint} ${fields.creatorXMissing}`}
       />
+      <TextField
+        type="url"
+        optional={draft.engine !== "roblox"}
+        label={draft.engine === "roblox" ? fields.robloxUrl : fields.demo}
+        value={draft.demoUrl}
+        placeholder={draft.engine === "roblox" ? "https://www.roblox.com/games/" : "https://"}
+        onChange={(value) => set("demoUrl", value)}
+        error={errors.demoUrl}
+        hint={draft.engine === "roblox" ? fields.robloxUrlHint : undefined}
+      />
       {(
         [
-          ["demoUrl", fields.demo],
           ["downloadUrl", fields.download],
           ["websiteUrl", fields.website],
         ] as const
@@ -523,6 +535,7 @@ type GameFormProps = {
 
 // A choice in one field can fix the error in another.
 const RELATED = {
+  engine: ["demoUrl"],
   crypto: ["cryptoNetwork", "cryptoPurpose"],
   licenseCode: ["repoUrl", "demoUrl"],
   downloadUrl: ["demoUrl"],

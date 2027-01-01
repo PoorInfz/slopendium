@@ -35,9 +35,13 @@ export const trendingScore = sql<number>`(
   ))
 )`.mapWith(Number);
 
-const repoActivityAt = sql`(select s.last_activity_at from repo_stats s where s.repo_url = "games"."repo_url")`;
+// On Roblox there's usually no repository: the game's own updates count.
+const repoActivityAt = sql`(
+  select max(s.last_activity_at) from repo_stats s
+  where s.repo_url in ("games"."repo_url", "games"."demo_url")
+)`;
 
-// Latest change, on the page or in the repository. greatest() ignores nulls.
+// Latest change, on the page, in the repository or on Roblox. greatest() ignores nulls.
 export const lastChangeAt = sql<Date>`greatest("games"."updated_at", ${repoActivityAt})`.mapWith(
   (value: string) => new Date(value),
 );

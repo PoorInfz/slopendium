@@ -170,6 +170,15 @@ export const pt: Dictionary = {
     pending: "Este jogo está aguardando revisão. Por enquanto, só você e quem administra o site podem vê-lo.",
     hidden: "Este jogo está oculto. Só você e quem administra o site podem vê-lo.",
   },
+  roblox: {
+    title: "Agora no Roblox",
+    playing: "Jogando",
+    visits: "Visitas",
+    liked: "Curtiram",
+    updated: "Atualizado",
+    play: "Jogar no Roblox",
+    playNew: "Jogar no Roblox (abre em outra aba)",
+  },
   share: {
     action: "Partilhar",
     title: "Partilhar {title}",
@@ -401,6 +410,8 @@ export const pt: Dictionary = {
       creatorXHint: "Aparece na caixa e na página para que encontrem você. Se o jogo é de outra pessoa, coloque a dela.",
       creatorXMissing: "Sem conta do X, a caixa sai sem assinatura.",
       demo: "Jogar no navegador",
+      robloxUrl: "Seu jogo no Roblox",
+      robloxUrlHint: "Abra a página do seu jogo no navegador e copie o endereço de cima. Os links de compartilhar não funcionam aqui.",
       download: "Downloads",
       website: "Site oficial",
       networks: "Mais lugares do jogo",
@@ -714,6 +725,7 @@ export const pt: Dictionary = {
     summaryLength: "Escreva entre 10 e 160 caracteres.",
     descriptionLength: "Conte um pouco mais: pelo menos 20 caracteres.",
     playable: "Um jogo de código fechado precisa de pelo menos uma demo, um download ou um site.",
+    robloxUrl: "Cole o endereço do seu jogo no Roblox, como https://www.roblox.com/games/1234567890.",
     cryptoPurpose: "Conte para que serve com pelo menos 10 caracteres.",
     cryptoToken: "Use só letras e números, no máximo 12.",
     chooseOne: "Escolha uma opção.",
@@ -769,7 +781,7 @@ export const pt: Dictionary = {
     github: "GitHub", gitlab: "GitLab", codeberg: "Codeberg", discord: "Discord", x: "X", bluesky: "Bluesky",
     mastodon: "Mastodon", youtube: "YouTube", twitch: "Twitch", itch: "itch.io", website: "Site",
   },
-  platform: { web: "Web", windows: "Windows", linux: "Linux", macos: "macOS", android: "Android", ios: "iOS" },
+  platform: { web: "Web", windows: "Windows", linux: "Linux", macos: "macOS", android: "Android", ios: "iOS", roblox: "Roblox" },
   providers: { github: "GitHub", gitlab: "GitLab" },
   userRole: { USER: "Usuário", ADMIN: "Administrador" },
   genre: {
@@ -780,7 +792,8 @@ export const pt: Dictionary = {
   },
   engine: {
     godot: "Godot", phaser: "Phaser", threejs: "Three.js", bevy: "Bevy", unity: "Unity",
-    unreal: "Unreal", pygame: "Pygame", renpy: "Ren'Py", love2d: "LÖVE", html5: "HTML5/JS", other: "Outro motor",
+    unreal: "Unreal", pygame: "Pygame", renpy: "Ren'Py", love2d: "LÖVE", html5: "HTML5/JS", roblox: "Roblox Studio",
+    other: "Outro motor",
   },
   license: {
     MIT: "MIT", "GPL-3.0": "GPLv3", "AGPL-3.0": "AGPLv3", "Apache-2.0": "Apache 2.0",

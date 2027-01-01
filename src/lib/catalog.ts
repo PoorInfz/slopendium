@@ -18,11 +18,11 @@ export type License = (typeof LICENSES)[number];
 
 export const ENGINES = [
   "godot", "phaser", "threejs", "bevy", "unity", "unreal", "pygame", "renpy",
-  "love2d", "html5", "other",
+  "love2d", "html5", "roblox", "other",
 ] as const;
 export type Engine = (typeof ENGINES)[number];
 
-export const PLATFORMS = ["web", "windows", "linux", "macos", "android", "ios"] as const;
+export const PLATFORMS = ["web", "windows", "linux", "macos", "android", "ios", "roblox"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
 export const CONTRIBUTION_ROLES = [
@@ -51,7 +51,7 @@ export type SocialLinks = Partial<Record<SocialNetwork, string>>;
 // Suggestions for the Vibe Stack. Any other tool is accepted.
 export const VIBE_TOOLS = [
   "Aseprite", "Blender", "Bolt", "ChatGPT", "Claude Code", "Cline", "Codex", "Cursor", "ElevenLabs", "Gemini",
-  "GitHub Copilot", "llama.cpp", "Lovable", "Midjourney", "Ollama", "Replit", "Stable Diffusion", "Suno", "v0",
+  "GitHub Copilot", "llama.cpp", "Lovable", "Midjourney", "Ollama", "Replit", "Roblox Assistant", "Stable Diffusion", "Suno", "v0",
   "Windsurf", "Zed",
 ] as const;
 

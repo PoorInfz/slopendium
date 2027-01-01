@@ -3,6 +3,7 @@ import { Download, GitBranch } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { PadGlyph } from "@/components/brand/logo";
 import { MarkButtons } from "@/components/community/mark-buttons";
 import type { BoxGame } from "@/components/game/cover";
@@ -16,6 +17,7 @@ import { FeedbackTab } from "@/components/game/tabs/feedback-tab";
 import { OverviewTab } from "@/components/game/tabs/overview-tab";
 import { ReviewsTab } from "@/components/game/tabs/reviews-tab";
 import { EXTERNAL } from "@/components/game/tabs/tab-props";
+import { RobloxActivity } from "@/components/game/roblox-activity";
 import { ShareButton } from "@/components/game/share-button";
 import { ReportButton } from "@/components/moderation/report-button";
 import { Markdown } from "@/components/ui/markdown";
@@ -25,6 +27,7 @@ import { formatCount } from "@/lib/dates";
 import { getEnv } from "@/lib/env";
 import { format } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n";
+import { robloxPlaceId } from "@/lib/roblox";
 import { gameStructuredData } from "@/lib/structured-data";
 import { type GameTab, gameUrl, parseGameView } from "@/lib/validation/community";
 import { countFeedback, getViewerMarks } from "@/server/community-queries";
@@ -199,6 +202,11 @@ export default async function GamePage({ params, searchParams }: PageProps<"/gam
           <ShareButton game={{ slug: game.slug, title: game.title, creatorX: game.creatorX }} site={shareSite()} />
         )}
       </div>
+      {game.demoUrl && robloxPlaceId(game.demoUrl) && (
+        <Suspense fallback={null}>
+          <RobloxActivity url={game.demoUrl} />
+        </Suspense>
+      )}
       {game.playsCount > 0 && (
         <p className="mt-5 text-center">
           <span className="screen inline-block px-4 py-1.5 font-mono text-sm">

@@ -14,6 +14,7 @@ import {
   PLATFORMS,
   VIBE_TOOLS,
 } from "@/lib/catalog";
+import { cleanGameUrl, robloxPlaceId } from "@/lib/roblox";
 import { key } from "./form";
 import { optionalText, optionalUrl, optionalXHandle } from "./links";
 
@@ -78,7 +79,7 @@ export const gameSchema = z
     trailerUrl: optionalUrl,
 
     creatorX: optionalXHandle,
-    demoUrl: optionalUrl,
+    demoUrl: optionalUrl.transform(cleanGameUrl),
     downloadUrl: optionalUrl,
     websiteUrl: optionalUrl,
     socialLinks: z
@@ -132,6 +133,12 @@ export const gameSchema = z
       when: isObject,
     },
   )
+  // A game made with Roblox Studio can only be played there.
+  .refine((game) => game.engine !== "roblox" || robloxPlaceId(game.demoUrl) !== null, {
+    path: ["demoUrl"],
+    message: key("robloxUrl"),
+    when: isObject,
+  })
   .refine((game) => !usesCrypto(game) || game.cryptoNetwork !== null, {
     path: ["cryptoNetwork"],
     message: key("chooseOne"),

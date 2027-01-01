@@ -172,6 +172,15 @@ export const en = {
     pending: "This game is waiting for review. For now, only you and the site's admins can see it.",
     hidden: "This game is hidden. Only you and the site's admins can see it.",
   },
+  roblox: {
+    title: "On Roblox right now",
+    playing: "Playing",
+    visits: "Visits",
+    liked: "Liked",
+    updated: "Updated",
+    play: "Play on Roblox",
+    playNew: "Play on Roblox (opens in a new tab)",
+  },
   share: {
     action: "Share",
     title: "Share {title}",
@@ -408,6 +417,8 @@ export const en = {
       creatorXHint: "It goes on the box and the page so people can find you. If the game is someone else's, use theirs.",
       creatorXMissing: "Without an X account, the box will be unsigned.",
       demo: "Play in the browser",
+      robloxUrl: "Your game on Roblox",
+      robloxUrlHint: "Open your game's page in the browser and copy the address at the top. Share links don't work here.",
       download: "Downloads",
       website: "Official website",
       networks: "More places for the game",
@@ -721,6 +732,7 @@ export const en = {
     summaryLength: "Write between 10 and 160 characters.",
     descriptionLength: "Tell us a bit more: at least 20 characters.",
     playable: "A closed source game needs at least a demo, a download or a website.",
+    robloxUrl: "Paste the address of your game on Roblox, like https://www.roblox.com/games/1234567890.",
     cryptoPurpose: "Say what it's used for in at least 10 characters.",
     cryptoToken: "Use only letters and numbers, up to 12.",
     chooseOne: "Choose an option.",
@@ -776,7 +788,7 @@ export const en = {
     github: "GitHub", gitlab: "GitLab", codeberg: "Codeberg", discord: "Discord", x: "X", bluesky: "Bluesky",
     mastodon: "Mastodon", youtube: "YouTube", twitch: "Twitch", itch: "itch.io", website: "Website",
   },
-  platform: { web: "Web", windows: "Windows", linux: "Linux", macos: "macOS", android: "Android", ios: "iOS" },
+  platform: { web: "Web", windows: "Windows", linux: "Linux", macos: "macOS", android: "Android", ios: "iOS", roblox: "Roblox" },
   providers: { github: "GitHub", gitlab: "GitLab" },
   userRole: { USER: "User", ADMIN: "Admin" },
   genre: {
@@ -787,7 +799,8 @@ export const en = {
   },
   engine: {
     godot: "Godot", phaser: "Phaser", threejs: "Three.js", bevy: "Bevy", unity: "Unity",
-    unreal: "Unreal", pygame: "Pygame", renpy: "Ren'Py", love2d: "LÖVE", html5: "HTML5/JS", other: "Other engine",
+    unreal: "Unreal", pygame: "Pygame", renpy: "Ren'Py", love2d: "LÖVE", html5: "HTML5/JS", roblox: "Roblox Studio",
+    other: "Other engine",
   },
   license: {
     MIT: "MIT", "GPL-3.0": "GPLv3", "AGPL-3.0": "AGPLv3", "Apache-2.0": "Apache 2.0",

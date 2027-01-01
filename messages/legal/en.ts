@@ -59,6 +59,7 @@ You can browse without an account. In that case we only count the play, not who 
         body: `- **Cloudflare** delivers the site and protects it, so all traffic goes through it, including your IP address. It's a US company and may process data outside the European Economic Area under its data processing agreement.
 - **The server's hosting provider**, where the database and images are kept.
 - **GitHub and GitLab**, only if you use them to log in. We also ask them for public details of the repositories linked here, without sending anything about you.
+- **Roblox**, for games here that are played there. Our server asks it for their public figures, without sending anything about you.
 - **Other websites:** some descriptions and profile pictures load images from other servers, which will see your IP address. Games open on their creators' own sites, with their own rules.
 
 We'll also hand over data if the law requires it.`,

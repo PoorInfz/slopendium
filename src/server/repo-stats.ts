@@ -5,22 +5,12 @@ import { getDb } from "@/db";
 import { games, repoStats } from "@/db/schema";
 import { getEnv } from "@/lib/env";
 import type { RepoStats } from "@/lib/repo-stats";
+import { readJson, readThrough, watch } from "./external-stats";
 
-const TTL_MINUTES = 20;
 const STARTER_LABEL = "good first issue";
 const MAX_STARTER_ISSUES = 5;
 
 const safeLink = z.url({ protocol: /^https?$/ });
-
-async function readJson<T>(url: string, schema: z.ZodType<T>, headers: Record<string, string>): Promise<T> {
-  const response = await fetch(url, {
-    headers: { "User-Agent": "slopendium", ...headers },
-    cache: "no-store",
-    signal: AbortSignal.timeout(4_000),
-  });
-  if (!response.ok) throw new Error(`${new URL(url).host} responded with ${response.status}`);
-  return schema.parse(await response.json());
-}
 
 const githubRepo = z.object({
   stargazers_count: z.number(),
@@ -118,41 +108,11 @@ function getReader(repoUrl: string): (() => Promise<RepoStats>) | null {
   return null;
 }
 
-// Returns what's stored while it's recent. If the service fails, the last good data is
-// still shown and, if there never was any, null.
 export async function getRepoStats(repoUrl: string | null): Promise<RepoStats | null> {
   const read = repoUrl && getReader(repoUrl);
-  if (!repoUrl || !read) return null;
-  const db = getDb();
-
-  // Only the request that manages to update the date queries the API: the rest use what's
-  // stored, even if they all arrive at once.
-  const [claimed] = await db
-    .insert(repoStats)
-    .values({ repoUrl, checkedAt: new Date() })
-    .onConflictDoUpdate({
-      target: repoStats.repoUrl,
-      set: { checkedAt: new Date() },
-      setWhere: sql`${repoStats.checkedAt} < now() - make_interval(mins => ${TTL_MINUTES})`,
-    })
-    .returning({ data: repoStats.data });
-
-  if (!claimed) {
-    const [saved] = await db.select({ data: repoStats.data }).from(repoStats).where(eq(repoStats.repoUrl, repoUrl));
-    return saved?.data ?? null;
-  }
-  try {
-    const data = await read();
-    const lastActivityAt = data.lastActivityAt ? new Date(data.lastActivityAt) : null;
-    await db.update(repoStats).set({ data, lastActivityAt }).where(eq(repoStats.repoUrl, repoUrl));
-    return data;
-  } catch (error) {
-    console.warn(`Could not read the data of ${repoUrl}:`, error instanceof Error ? error.message : error);
-    return claimed.data;
-  }
+  return repoUrl && read ? readThrough(repoUrl, read) : null;
 }
 
-const WATCH_EVERY_MINUTES = 10;
 const RECHECK_AFTER_HOURS = 1;
 
 // Checks the repositories of published games that have gone longest without a look. Without
@@ -182,9 +142,4 @@ async function checkDueRepos(): Promise<void> {
   for (const { repoUrl } of due) await getRepoStats(repoUrl);
 }
 
-export function watchRepos(): void {
-  const check = () =>
-    checkDueRepos().catch((error: unknown) => console.warn("Could not check the repositories:", error));
-  setTimeout(check, 15_000).unref();
-  setInterval(check, WATCH_EVERY_MINUTES * 60_000).unref();
-}
+export const watchRepos = () => watch("the repositories", checkDueRepos);

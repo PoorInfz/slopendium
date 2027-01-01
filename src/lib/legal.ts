@@ -11,7 +11,7 @@ import { getDictionary, getLocale } from "./i18n";
 import type { Locale } from "./locales";
 
 // Change it when the substance of the texts changes, not when fixing a typo.
-const UPDATED = new Date("2026-12-31");
+const UPDATED = new Date("2027-01-01");
 
 export const legalTexts: Record<Locale, LegalTexts> = { en, es, pt, fr, de };
 

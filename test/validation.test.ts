@@ -78,6 +78,32 @@ test("a game can't use images from elsewhere", () => {
   assert.ok(problems({ ...game, thumbnailUrl: "/uploads/../../etc/passwd" }).includes("thumbnailUrl"));
 });
 
+test("a Roblox game is saved with its clean address, and has to have one", () => {
+  const roblox: GameInput = { ...game, engine: "roblox", platforms: ["roblox"] };
+  const clean = "https://www.roblox.com/games/920587237";
+  for (const address of [
+    clean,
+    "https://www.roblox.com/games/920587237/Adopt-Me?privateServerLinkCode=123",
+    "https://roblox.com/es/games/920587237/Adopt-Me",
+    "https://web.roblox.com/games/start?placeId=920587237",
+  ]) {
+    assert.equal(gameSchema.parse({ ...roblox, demoUrl: address }).demoUrl, clean, address);
+  }
+  for (const address of [
+    "",
+    "https://www.roblox.com/share?code=abc&type=ExperienceDetails",
+    "https://notroblox.com/games/920587237",
+    "https://www.roblox.com/games/abc",
+  ]) {
+    assert.deepEqual(problems({ ...roblox, demoUrl: address }), ["demoUrl"], address);
+  }
+  // Games made with other engines keep the address as it was written.
+  assert.equal(
+    gameSchema.parse({ ...game, demoUrl: "https://example.org/play?x=1" }).demoUrl,
+    "https://example.org/play?x=1",
+  );
+});
+
 test("a game with crypto has to say which network and what for", () => {
   const withCrypto: GameInput = { ...game, crypto: "OPTIONAL" };
   assert.deepEqual(problems(withCrypto).sort(), ["cryptoNetwork", "cryptoPurpose"]);

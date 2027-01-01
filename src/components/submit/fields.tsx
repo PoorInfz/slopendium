@@ -30,7 +30,7 @@ function Messages({ id, hint, error }: { id: string } & Pick<FieldProps, "hint" 
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 font-semibold text-alert">
+        <p id={`${id}-error`} className="mt-1.5 font-semibold text-alert [overflow-wrap:anywhere]">
           {errors[error]}
         </p>
       )}

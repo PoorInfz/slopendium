@@ -1,12 +1,14 @@
 "use client";
 
 import { PadGlyph } from "@/components/brand/logo";
+import { robloxPlaceId } from "@/lib/roblox";
 import { useDictionary } from "#dictionary";
 
 // sendBeacon finishes sending even if the page changes, so counting the play doesn't delay
 // opening the game.
 export function PlayButton({ slug, url }: { slug: string; url: string }) {
-  const { game, community } = useDictionary();
+  const { game, community, roblox } = useDictionary();
+  const isRoblox = robloxPlaceId(url) !== null;
   const countPlay = () => {
     navigator.sendBeacon(`/api/games/${slug}/plays`);
   };
@@ -15,7 +17,7 @@ export function PlayButton({ slug, url }: { slug: string; url: string }) {
       href={url}
       target="_blank"
       rel="noopener nofollow ugc"
-      aria-label={community.playNew}
+      aria-label={isRoblox ? roblox.playNew : community.playNew}
       onClick={countPlay}
       onAuxClick={(event) => {
         if (event.button === 1) countPlay();
@@ -23,7 +25,7 @@ export function PlayButton({ slug, url }: { slug: string; url: string }) {
       className="btn btn-play"
     >
       <PadGlyph id="play" className="size-3.5" />
-      {game.play}
+      {isRoblox ? roblox.play : game.play}
     </a>
   );
 }

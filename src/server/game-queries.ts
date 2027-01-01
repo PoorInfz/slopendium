@@ -193,6 +193,7 @@ export async function getHomeGames() {
     thumbnailUrl: games.thumbnailUrl,
     upvotesCount: games.upvotesCount,
     lastChangeAt,
+    engine: games.engine,
     changedInRepo,
     retentionRate,
   };
