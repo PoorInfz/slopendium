@@ -5,7 +5,7 @@ import * as schema from "../src/db/schema";
 
 export function openDatabase() {
   const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("Falta DATABASE_URL. Copia .env.example como .env.");
+  if (!url) throw new Error("DATABASE_URL is missing. Copy .env.example to .env.");
   const client = postgres(url, { max: 1, onnotice: () => undefined });
   return { db: drizzle(client, { schema }), close: () => client.end() };
 }

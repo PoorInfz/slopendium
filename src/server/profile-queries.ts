@@ -35,7 +35,7 @@ export const getProfile = cache(async (username: string) => {
 
 export type Profile = NonNullable<Awaited<ReturnType<typeof getProfile>>>;
 
-// Todo lo público de una persona. Solo cuenta lo que se puede ver en el sitio.
+// Everything public about a person. Only what's visible on the site counts.
 export async function getProfileActivity(userId: string) {
   const db = getDb();
   const gameIsPublic = eq(games.moderationStatus, "PUBLISHED");
@@ -106,7 +106,7 @@ export async function getProfileActivity(userId: string) {
       .limit(RECENT),
   ]);
 
-  // Feedback de juegos y aportaciones de The Lab, en una sola lista.
+  // Game feedback and contributions to The Lab, in a single list.
   const messages = [
     ...feedback.map((entry) => ({ ...entry, href: `/games/${entry.slug}?tab=feedback` })),
     ...comments.map((entry) => ({ ...entry, href: `/ai-lab/${entry.slug}?tab=comments` })),

@@ -81,7 +81,7 @@ export function OverviewTab({ game, connections }: OverviewTabProps) {
       <Details game={game} />
 
       {game.galleryUrls.length > 0 && (
-        <Panel id="capturas" title={text.gallery}>
+        <Panel id="screenshots" title={text.gallery}>
           <ul className="grid gap-4 sm:grid-cols-2">
             {game.galleryUrls.map((url, index) => (
               <li key={url}>

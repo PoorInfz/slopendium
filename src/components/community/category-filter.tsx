@@ -13,7 +13,7 @@ export function CategoryFilter({ options, current, href }: CategoryFilterProps) 
     <nav aria-label={thread.category} className="flex flex-wrap gap-2">
       {[{ value: undefined, label: thread.all }, ...options].map(({ value, label }) => (
         <Link
-          key={value ?? "todo"}
+          key={value ?? "all"}
           href={href(value)}
           scroll={false}
           aria-current={current === value ? "true" : undefined}

@@ -12,7 +12,7 @@ import { type ActionResult, failure, invalid, type Limit, withUser } from "./act
 import { canEditGame, canViewGame, type Game, getGame } from "./game-queries";
 import { lockGame, recalculateRating } from "./ratings";
 
-// Comprobaciones comunes: sesión, límite de acciones y juego visible.
+// Shared checks: session, action limit and visible game.
 async function onGame(
   slug: string,
   limit: Limit,
@@ -53,7 +53,7 @@ export async function toggleFavoriteAction(slug: string): Promise<ActionResult> 
   });
 }
 
-// --- Valoraciones ----------------------------------------------------------
+// --- Ratings ---------------------------------------------------------------
 
 export async function saveReviewAction(slug: string, input: ReviewInput): Promise<ActionResult> {
   const parsed = reviewSchema.safeParse(input);
@@ -79,8 +79,8 @@ export async function deleteReviewAction(slug: string): Promise<ActionResult> {
   return onGame(slug, { name: "review", perHour: 30 }, async (game, user) => {
     const removed = await getDb().transaction(async (tx) => {
       await lockGame(tx, game.id);
-      // Una valoración retirada no se puede borrar: bastaría con volver a
-      // escribirla para saltarse la moderación.
+      // A rating taken down can't be deleted: writing it again would be enough to get around
+      // moderation.
       const rows = await tx
         .delete(gameReviews)
         .where(and(eq(gameReviews.gameId, game.id), eq(gameReviews.userId, user.id), eq(gameReviews.isHidden, false)))
@@ -118,7 +118,7 @@ export async function replyFeedbackAction(slug: string, parentId: string, body: 
   return onGame(slug, { name: "feedback", perHour: 30 }, async (game, user) => {
     const parent = await findFeedback(game.id, parentId);
     if (!parent) return failure("commentGone");
-    // Una respuesta hereda la categoría de su hilo.
+    // A reply inherits its thread's category.
     const { category } = parent;
     await getDb()
       .insert(gameFeedback)
@@ -140,14 +140,14 @@ export async function editFeedbackAction(slug: string, id: string, body: string)
   });
 }
 
-// Si tiene respuestas, se vacía el texto y queda el hueco para no romper el
-// hilo. Si no, se borra del todo.
+// If it has replies, the text is cleared and the gap stays so the thread isn't broken.
+// Otherwise it's deleted completely.
 export async function deleteFeedbackAction(slug: string, id: string): Promise<ActionResult> {
   return onGame(slug, { name: "feedback", perHour: 60 }, async (game, user) => {
     const entry = await findFeedback(game.id, id);
     if (!entry || (entry.authorId !== user.id && user.role !== "ADMIN")) return failure("forbidden");
     await getDb().transaction(async (tx) => {
-      // El bloqueo impide que entre una respuesta entre la comprobación y el borrado.
+      // The lock stops a reply from arriving between the check and the deletion.
       await tx.select({ id: gameFeedback.id }).from(gameFeedback).where(eq(gameFeedback.id, id)).for("update");
       const [reply] = await tx
         .select({ id: gameFeedback.id })

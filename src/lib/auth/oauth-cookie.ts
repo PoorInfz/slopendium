@@ -11,7 +11,7 @@ const attemptSchema = z.object({
   state: z.string().min(20),
   verifier: z.string().min(43),
   next: z.string(),
-  // Presente cuando se conecta el proveedor a una cuenta ya abierta.
+  // Present when connecting the provider to an account that's already signed in.
   linkUserId: z.uuid().optional(),
 });
 
@@ -21,7 +21,7 @@ export async function saveAttempt(attempt: OAuthAttempt): Promise<void> {
   (await cookies()).set(COOKIE, JSON.stringify(attempt), { ...cookieOptions(), path: "/api/auth", maxAge: 600 });
 }
 
-// Cada intento sirve una sola vez.
+// Each attempt works only once.
 export async function takeAttempt(): Promise<OAuthAttempt | null> {
   const jar = await cookies();
   const raw = jar.get(COOKIE)?.value;

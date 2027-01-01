@@ -45,7 +45,7 @@ export async function registerAction(_previous: FormState, data: FormData): Prom
       .insert(users)
       .values({ username, email, passwordHash: await hashPassword(password) })
       .returning({ id: users.id });
-    if (!created) throw new Error("El alta no devolvió ningún usuario");
+    if (!created) throw new Error("Signing up didn't return a user");
     userId = created.id;
   } catch (error) {
     const constraint = uniqueViolation(error);
@@ -63,8 +63,8 @@ export async function loginAction(_previous: FormState, data: FormData): Promise
   const parsed = loginSchema.safeParse({ ...values, password: field(data, "password") });
   if (!parsed.success) return { values, fieldErrors: toFieldErrors(parsed.error) };
 
-  // Un límite estricto por IP y cuenta, y otro más amplio por cuenta que frena
-  // los ataques repartidos entre muchas IP.
+  // A strict limit per IP and account, and a wider one per account that slows down attacks
+  // spread across many IPs.
   const { identifier, password } = parsed.data;
   const byIp = await rateLimit(`login:${await clientIp()}:${identifier}`, 8, 15);
   if (!byIp.allowed) return { values, message: await limitMessage(byIp) };
@@ -95,7 +95,7 @@ export async function logoutAllAction(): Promise<void> {
   redirect("/login");
 }
 
-// --- Contraseña y baja -----------------------------------------------------
+// --- Password and leaving --------------------------------------------------
 
 export async function resetPasswordAction(_previous: FormState, data: FormData): Promise<FormState> {
   const parsed = resetSchema.safeParse({ token: field(data, "token"), password: field(data, "password") });
@@ -104,14 +104,14 @@ export async function resetPasswordAction(_previous: FormState, data: FormData):
   if (!limit.allowed) return { message: await limitMessage(limit) };
 
   const { token, password } = parsed.data;
-  // Cifrar la contraseña cuesta: antes se mira si el enlace sirve.
+  // Hashing the password is expensive: first check whether the link works.
   const userId = (await isResetValid(token)) && (await resetPassword(token, await hashPassword(password)));
   if (!userId) return { message: (await getDictionary()).auth.resetInvalid };
   await createSession(userId);
   redirect("/settings?done=password");
 }
 
-// undefined si la cuenta no tiene contraseña: entonces no se pide.
+// undefined if the account has no password: then it isn't asked for.
 const optionalField = (data: FormData, name: string) => (data.has(name) ? field(data, name) : undefined);
 
 export async function changePasswordAction(_previous: FormState, data: FormData): Promise<FormState> {

@@ -38,7 +38,7 @@ const cardColumns = {
   title: games.title,
   summary: games.summary,
   thumbnailUrl: games.thumbnailUrl,
-  // Basta para la primera página del librillo.
+  // Enough for the first page of the booklet.
   descriptionStart: sql<string>`left(${games.descriptionMd}, 900)`,
   platforms: games.platforms,
   genre: games.genre,
@@ -78,9 +78,9 @@ export type GameCardData = Awaited<ReturnType<typeof selectCards>>[number];
 
 const simplify = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-// Busca por el principio de cada palabra ("plat" encuentra "plataformas"). Los
-// géneros y motores se guardan con un código, así que además se compara con su
-// nombre visible en cualquiera de los idiomas del sitio.
+// Searches by the beginning of each word ("plat" finds "platformer"). Genres and engines
+// are stored as a code, so it's also compared with their visible name in any of the site's
+// languages.
 function matchesSearch(text: string): SQL | undefined {
   const words = simplify(text).match(/[\p{L}\p{N}]+/gu);
   if (!words) return undefined;
@@ -140,7 +140,7 @@ export async function searchGames(filters: GameFilters, viewerId: string | undef
   const [summary] = await getDb().select({ total: count() }).from(games).where(where);
   const total = summary?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  // Un enlace antiguo puede apuntar a una página que ya no existe.
+  // An old link can point to a page that no longer exists.
   const page = Math.min(filters.page, pages);
   const results = await selectCards()
     .where(where)
@@ -152,8 +152,8 @@ export async function searchGames(filters: GameFilters, viewerId: string | undef
 
 type ContributionLinks = Pick<Game, "issuesUrl" | "contributingUrl" | "repoUrl" | "creatorX" | "websiteUrl">;
 
-// Adónde ir para sumarse: a las tareas, a la guía o al código y, si no hay nada
-// de eso, a hablar con quien lo ha creado.
+// Where to go to join in: the issues, the guide or the code and, if there's none of that,
+// to talk to whoever created it.
 export const contributionUrl = (game: ContributionLinks): string | null =>
   game.issuesUrl ??
   game.contributingUrl ??
@@ -161,7 +161,7 @@ export const contributionUrl = (game: ContributionLinks): string | null =>
   (game.creatorX && `https://x.com/${game.creatorX}`) ??
   game.websiteUrl;
 
-// Herramientas que usa algún juego publicado, de más a menos frecuente.
+// Tools used by any published game, from most to least common.
 export async function getVibeTools(): Promise<string[]> {
   const rows = await getDb().execute<{ tool: string }>(sql`
     select tool from ${games}, unnest(${games.vibeStack}) as tool
@@ -169,7 +169,7 @@ export async function getVibeTools(): Promise<string[]> {
   return rows.map((row) => row.tool);
 }
 
-// Lo que enseña la pantalla de la portada.
+// What the home page screen shows.
 export async function getSiteTotals() {
   const [[totals], [ideas]] = await Promise.all([
     getDb()
@@ -234,8 +234,8 @@ export async function getHomeGames() {
 export type HomeGames = Awaited<ReturnType<typeof getHomeGames>>;
 export type RankedGame = HomeGames["updated"][number];
 
-// Devuelve también los juegos pendientes u ocultos: quien llama decide quién
-// puede verlos con canViewGame().
+// It also returns pending and hidden games: the caller decides who can see them with
+// canViewGame().
 export const getGame = cache(async (slug: string) => {
   const [row] = await getDb()
     .select({ game: games, author: users.username })

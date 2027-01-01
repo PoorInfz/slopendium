@@ -1,71 +1,71 @@
-# Slopendium gratis en pages.dev, con tu propio servidor
+# Slopendium for free on pages.dev, with your own server
 
-La web completa en `https://slopendium.pages.dev`, sin dominio, sin abrir puertos y sin el plan de pago de Cloudflare. Hace falta un servidor Ubuntu o Debian encendido, aunque ya lo uses para otra cosa.
+The whole site at `https://slopendium.pages.dev`, with no domain, no open ports and no paid Cloudflare plan. You need an Ubuntu or Debian server that stays on, even if you already use it for something else.
 
 ```text
-visita → slopendium.pages.dev (cloudflare/free/pages.ts) → slopendium-gate (cloudflare/free/gate.ts) → túnel → 127.0.0.1:47317
+visit → slopendium.pages.dev (cloudflare/free/pages.ts) → slopendium-gate (cloudflare/free/gate.ts) → tunnel → 127.0.0.1:47317
 ```
 
-## Instalar o actualizar
+## Install or update
 
-Con PostgreSQL ya instalado, en el servidor:
+With PostgreSQL already installed, on the server:
 
 ```sh
 curl -fsSL https://github.com/PoorInfz/slopendium/raw/server/slopendium-server.tar.gz | tar xz
-sudo bash slopendium-server/instala.sh
+sudo bash slopendium-server/install.sh
 ```
 
-El paquete está en la rama `server`, que solo contiene ese archivo.
+The package is on the `server` branch, which only holds downloadable files.
 
-Después crea tu cuenta en la web y hazla administradora:
+Then create your account on the site and make it an administrator:
 
 ```sh
-sudo bash slopendium-server/instala.sh admin TU_USUARIO
+sudo bash slopendium-server/install.sh admin YOUR_USERNAME
 ```
 
-Di quién responde de la web y a qué correo escribirle, para las páginas de privacidad y contacto:
+Say who is responsible for the site and which address to write to, for the privacy and contact pages:
 
 ```sh
-sudo bash slopendium-server/instala.sh contacto TU_CORREO "TU NOMBRE"
+sudo bash slopendium-server/install.sh contact YOUR_EMAIL "YOUR NAME"
 ```
 
-Si la web tiene cuenta de X, ponla para que salga arriba, en el pie y en contacto. Sin nombre, la quita:
+If the site has an X account, add it so it's shown at the top, in the footer and in contact. Without a name, it's removed:
 
 ```sh
-sudo bash slopendium-server/instala.sh x TU_CUENTA
+sudo bash slopendium-server/install.sh x YOUR_ACCOUNT
 ```
 
-Si olvidas tu propia contraseña, `sudo bash slopendium-server/instala.sh clave TU_USUARIO` te da un enlace para elegir otra. A los demás se lo das desde el panel, en **Cuentas**.
+If you forget your own password, `sudo bash slopendium-server/install.sh password YOUR_USERNAME` gives you a link to choose a new one. For everyone else, do it from the panel, under **Accounts**.
 
-Para actualizar se repite lo mismo. Antes guarda una copia de la base de datos y, si lo nuevo no arranca, vuelve a lo anterior. Las demás órdenes están al principio de `instala.sh`.
+To update, repeat the first step. It backs up the database first and, if the new version doesn't start, goes back to the previous one. The other commands are listed at the top of `install.sh`.
 
-Los ajustes están en `/etc/slopendium/slopendium.env`; las imágenes y 14 copias diarias de la base de datos, en `/var/lib/slopendium`. Las copias no incluyen las imágenes.
+The settings are in `/etc/slopendium/slopendium.env`; the images and 14 daily database backups, in `/var/lib/slopendium`. The backups don't include the images.
 
-## Preparar el paquete
+## Build the package
 
 ```sh
 npm ci
-bash server/empaqueta.sh
+bash server/package.sh
 ```
 
-Compilar pide unos 1500 MB de memoria, por eso se hace en otro ordenador. El paquete vale para x64 y arm64.
+Building takes about 1500 MB of memory, which is why it's done on another computer. The package works on x64 and arm64.
 
-## La parte de Cloudflare
+## The Cloudflare side
 
-1. **Túnel:** Networking → Tunnels. Vale uno que ya tengas en ese servidor, sin añadirle rutas.
-2. **Servicio VPC:** tipo HTTP, con ese túnel, host `127.0.0.1` y puerto `47317`.
-3. **Worker `slopendium-gate`:** `cloudflare/free/gate.ts`, con el servicio enlazado como `SERVER` y sin dirección `workers.dev`.
-4. **Proyecto de Pages `slopendium`:** `cloudflare/free/pages.ts` como `_worker.js`, con el Worker enlazado como `GATE`.
+1. **Tunnel:** Networking → Tunnels. One you already have on that server will do, without adding routes to it.
+2. **VPC service:** HTTP type, with that tunnel, host `127.0.0.1` and port `47317`.
+3. **`slopendium-gate` Worker:** `cloudflare/free/gate.ts`, with the service bound as `SERVER` and no `workers.dev` address.
+4. **`slopendium` Pages project:** `cloudflare/free/pages.ts` as `_worker.js`, with the Worker bound as `GATE`.
 
-Para compilar los dos archivos:
+To compile the two files:
 
 ```sh
 npx esbuild cloudflare/free/pages.ts --bundle --format=esm --outfile=_worker.js
 npx esbuild cloudflare/free/gate.ts --bundle --format=esm --outfile=gate.js
 ```
 
-El plan gratuito admite 100.000 peticiones al día **entre todos los proyectos de la cuenta**, y cada página gasta varias. Si se agotan, dejan de responder todos hasta medianoche (UTC). Workers VPC está en beta.
+The free plan allows 100,000 requests a day **across all the projects in the account**, and each page uses several. If they run out, all of them stop responding until midnight (UTC). Workers VPC is in beta.
 
-## Cambiar a un dominio propio
+## Move to your own domain
 
-Añade el dominio al proyecto de Pages y ejecuta `sudo bash slopendium-server/instala.sh direccion https://tu-dominio.com`.
+Add the domain to the Pages project and run `sudo bash slopendium-server/install.sh address https://your-domain.com`.

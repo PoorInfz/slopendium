@@ -36,13 +36,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="flex min-h-dvh flex-col antialiased">
         <DictionaryProvider dictionary={dictionary}>
           <a
-            href="#contenido"
+            href="#content"
             className="sr-only rounded-lg bg-raised px-4 py-3 font-semibold text-ink focus:not-sr-only focus:absolute focus:z-10"
           >
             {dictionary.site.skipToContent}
           </a>
           <SiteHeader theme={theme} />
-          <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
+          <main id="content" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
           <SiteFooter />

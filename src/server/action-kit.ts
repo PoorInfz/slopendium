@@ -14,11 +14,11 @@ export const failure = async (key: ErrorKey, values: Record<string, string | num
   message: format((await getDictionary()).errors[key], values),
 });
 
-// Los esquemas usan claves de messages/*.errors como mensaje.
+// The schemas use keys of messages/*.errors as their message.
 export const invalid = (error: { issues: { message: string }[] }): Promise<ActionResult> =>
   failure((error.issues[0]?.message ?? "invalid") as ErrorKey);
 
-// Sesión iniciada y dentro del límite de acciones por hora.
+// Signed in and within the hourly limit of actions.
 export async function withUser(
   limit: Limit,
   action: (user: CurrentUser) => Promise<ActionResult | void>,

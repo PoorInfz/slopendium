@@ -1,7 +1,7 @@
 import { use } from "react";
 import { type Dictionary, getDictionary } from "@/lib/i18n";
 
-// Versión de servidor de useDictionary(). package.json elige entre esta y la de
-// dictionary-provider.tsx según dónde se dibuje el componente: así el mismo
-// casete o la misma caja sirven en una página y en la vista previa de un formulario.
+// Server version of useDictionary(). package.json picks this one or the one in
+// dictionary-provider.tsx depending on where the component renders, so the same cassette or
+// box works both on a page and in a form preview.
 export const useDictionary = (): Dictionary => use(getDictionary());

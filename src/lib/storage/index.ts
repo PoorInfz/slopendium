@@ -16,8 +16,8 @@ export function getStorage(): Storage {
   return storage;
 }
 
-// Los nombres los genera el servidor. Validarlos también al leer impide salir
-// de la carpeta con rutas como ../../etc/passwd.
+// The server generates the names. Checking them on read too prevents leaving the folder
+// with paths such as ../../etc/passwd.
 export const FILE_NAME = /^[a-f0-9]{32}\.webp$/;
 export const fileUrl = (name: string) => `/uploads/${name}`;
 export const fileName = (url: string) => url.replace(/^\/uploads\//, "");

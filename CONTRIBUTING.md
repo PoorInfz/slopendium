@@ -1,52 +1,54 @@
-# Contribuir a Slopendium
+# Contributing to Slopendium
 
-Gracias por echar una mano. Vale igual un arreglo de una línea que una función nueva.
+Thanks for lending a hand. A one-line fix is as welcome as a new feature.
 
-## Antes de escribir código
+## Before writing code
 
-- **Fallos:** abre una incidencia con lo que hiciste, lo que esperabas y lo que pasó. Si es de seguridad, no la publiques: escribe en privado a quien mantiene el repositorio.
-- **Ideas grandes:** cuéntalas antes en una incidencia, para no trabajar en balde.
+- **Bugs:** open an issue with what you did, what you expected and what happened. If it's a security problem, don't make it public: write privately to whoever maintains the repository.
+- **Big ideas:** tell us about them in an issue first, so nobody works for nothing.
 
-## Preparar el entorno
+## Set up your environment
 
-Sigue «Arrancar en local» del [README](README.md). Para los tests con base de datos, crea una aparte con «test» en el nombre:
+Follow "Start locally" in the [README](README.md). For the tests that use a database, create a separate one with "test" in its name:
 
 ```sh
 docker compose exec db createdb -U slopendium slopendium_test
-export TEST_DATABASE_URL="postgres://slopendium:cambiaestaclave@localhost:5432/slopendium_test"
+export TEST_DATABASE_URL="postgres://slopendium:changethispassword@localhost:5432/slopendium_test"
 DATABASE_URL="$TEST_DATABASE_URL" npm run db:migrate
 npm test
 ```
 
-Sin `TEST_DATABASE_URL` se ejecutan solo los que no la necesitan.
+Without `TEST_DATABASE_URL`, only the tests that don't need it are run.
 
-## Antes de enviar el cambio
+## Before sending your change
 
 ```sh
 npm run format && npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-## Dónde está cada cosa
+## Where things are
 
-| Carpeta                        | Contenido                                                 |
-| ------------------------------ | --------------------------------------------------------- |
-| `src/app`                      | Páginas y rutas                                           |
-| `src/components`               | Interfaz, por zonas del sitio                             |
-| `src/server`                   | Consultas y acciones. Aquí se comprueban los permisos     |
-| `src/lib/validation`           | Esquemas Zod, compartidos por el formulario y el servidor |
-| `src/db/schema.ts` y `drizzle` | Tablas y migraciones                                      |
-| `messages`                     | Todos los textos visibles                                 |
-| `cloudflare`                   | Publicación en Cloudflare                                 |
-| `test`                         | Tests                                                     |
+| Folder                           | Contents                                          |
+| -------------------------------- | ------------------------------------------------- |
+| `src/app`                        | Pages and routes                                  |
+| `src/components`                 | Interface, by area of the site                    |
+| `src/server`                     | Queries and actions. Permissions are checked here |
+| `src/lib/validation`             | Zod schemas, shared by the form and the server    |
+| `src/db/schema.ts` and `drizzle` | Tables and migrations                             |
+| `messages`                       | Every visible text                                |
+| `cloudflare`                     | Publishing on Cloudflare                          |
+| `server`                         | Installer for your own server                     |
+| `test`                           | Tests                                             |
 
-## Reglas de la casa
+## House rules
 
-- **Textos:** van en `messages`, nunca en los componentes, y en todos los idiomas. `messages/en.ts` es la referencia. En componentes normales usa `useDictionary()` de `#dictionary`; en los `async`, `await getDictionary()`. Las fechas y los números llevan siempre el `locale`. Si no dominas un idioma, dilo en el cambio y alguien lo repasará.
-- **Permisos y límites:** toda acción que escriba pasa por `withUser` (o comprueba sesión, permiso y `rateLimit`). Ocultar un botón no protege nada.
-- **Datos de usuarios:** se validan con Zod en el servidor. Los enlaces pasan por `optionalUrl` y el Markdown, por el componente `Markdown`.
-- **Contadores:** se recalculan dentro de una transacción que bloquea la fila, no se suman a mano.
-- **Base de datos:** cambia `src/db/schema.ts` y ejecuta `npm run db:generate -- --name lo_que_hace`. No edites una migración ya publicada.
-- **Accesibilidad:** todo se puede usar con teclado, con lector de pantalla y con el movimiento reducido.
-- **Dibujos:** las cajas, cartuchos y casetes son diseños propios. No añadas logos ni personajes ajenos.
+- **Language:** code, comments, documentation and commit messages are in English.
+- **Texts:** they go in `messages`, never in the components, and in every language. `messages/en.ts` is the reference. In normal components use `useDictionary()` from `#dictionary`; in `async` ones, `await getDictionary()`. Dates and numbers always take the `locale`. If you aren't fluent in a language, say so in your change and someone will review it.
+- **Permissions and limits:** every action that writes goes through `withUser` (or checks session, permission and `rateLimit`). Hiding a button protects nothing.
+- **User data:** it's validated with Zod on the server. Links go through `optionalUrl` and Markdown through the `Markdown` component.
+- **Counters:** they're recalculated inside a transaction that locks the row, never added up by hand.
+- **Database:** change `src/db/schema.ts` and run `npm run db:generate -- --name what_it_does`. Don't change what an already published migration does.
+- **Accessibility:** everything can be used with a keyboard, with a screen reader and with reduced motion.
+- **Artwork:** the boxes, cartridges and cassettes are original designs. Don't add other people's logos or characters.
 
-Al enviar un cambio aceptas que se publique con la [licencia MIT](LICENSE).
+By sending a change you agree to it being published under the [MIT license](LICENSE).

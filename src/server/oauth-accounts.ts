@@ -37,7 +37,7 @@ function usernameCandidates(login: string): string[] {
     .replace(/^[-_]+/, "")
     .slice(0, 24);
   const usable = base.length >= 3 && !RESERVED_USERNAMES.has(base.toLowerCase());
-  const stem = usable ? base : "jugador";
+  const stem = usable ? base : "player";
   const suffixed = Array.from({ length: 5 }, () => `${stem.slice(0, 18)}-${randomInt(1000, 99999)}`);
   return usable ? [stem, ...suffixed] : suffixed;
 }
@@ -49,9 +49,9 @@ export async function signInWithProfile(provider: OAuthProvider, profile: OAuthP
   const email = emailSchema.safeParse(profile.email ?? "");
   if (!email.success) return { ok: false, error: "oauthNoEmail" };
 
-  // No se conecta sola con una cuenta que tenga el mismo correo: aquí no se
-  // verifica el correo al registrarse, así que esa cuenta podría ser de otra
-  // persona. La conexión se hace desde /settings, con la sesión iniciada.
+  // It isn't connected automatically to an account with the same email: addresses aren't
+  // verified on sign-up here, so that account could belong to someone else. The connection is
+  // made from /settings, while signed in.
   const [existing] = await getDb()
     .select({ id: users.id })
     .from(users)
@@ -65,7 +65,7 @@ export async function signInWithProfile(provider: OAuthProvider, profile: OAuthP
           .insert(users)
           .values({ username, email: email.data, avatarUrl: profile.avatarUrl })
           .returning({ id: users.id });
-        if (!created) throw new Error("El alta no devolvió ningún usuario");
+        if (!created) throw new Error("Signing up didn't return a user");
         await tx.insert(accounts).values({ provider, providerAccountId: profile.id, userId: created.id });
         return created.id;
       });

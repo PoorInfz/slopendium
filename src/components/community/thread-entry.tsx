@@ -25,10 +25,10 @@ type ThreadEntryProps = {
     votedHelpful?: boolean;
     status?: string;
   };
-  // Solo se ofrecen las acciones que puede hacer quien mira.
+  // Only the actions this viewer can take are offered.
   permissions: { signedIn: boolean; edit: boolean; delete: boolean };
   actions: ThreadActions;
-  // Cabecera y texto llegan ya montados desde el servidor.
+  // The header and the text arrive already rendered from the server.
   header: ReactNode;
   report?: ReactNode;
   children: ReactNode;

@@ -86,8 +86,8 @@ export async function ReviewsTab({ game, viewer, view }: TabProps) {
           <p>{text.hidden}</p>
         ) : (
           <ReviewForm
-            // Al publicar o borrar, el formulario se rehace con lo guardado.
-            key={mine?.updatedAt.getTime() ?? "nueva"}
+            // After publishing or deleting, the form is rebuilt from what was saved.
+            key={mine?.updatedAt.getTime() ?? "new"}
             slug={game.slug}
             mine={mine && { ...mine, bodyMd: mine.bodyMd ?? "" }}
           />

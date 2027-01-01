@@ -6,7 +6,7 @@ import { FormField } from "@/components/auth/form-field";
 import { passwordSchema } from "@/lib/validation/auth";
 import { changePasswordAction } from "@/server/auth-actions";
 
-// Quien entró con un proveedor no tiene contraseña que confirmar: aquí la crea.
+// Whoever signed up with a provider has no password to confirm: they create it here.
 export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   const { auth, settings } = useDictionary();
   return (

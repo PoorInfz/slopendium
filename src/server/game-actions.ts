@@ -28,7 +28,8 @@ async function findEditableGame(slug: string, user: { id: string; role: string }
 
 type EditableGame = NonNullable<Awaited<ReturnType<typeof findEditableGame>>>;
 
-// Comprueba lo que el esquema no puede saber: imágenes propias y propuesta visible.
+// Checks what the schema can't know: that the images are theirs and the proposal is
+// visible.
 async function checkReferences(data: GameData, userId: string, current: EditableGame | null): Promise<FieldErrors> {
   const known = new Set(current ? imagesOf(current) : []);
   const isAllowed = (urls: string[]) =>
@@ -68,7 +69,7 @@ async function insertGame(data: GameData, authorId: string, proposalId: string |
           .insert(games)
           .values({ ...data, slug, authorId, moderationStatus, sourceProposalId: proposalId })
           .returning({ id: games.id });
-        if (!created) throw new Error("La inserción no devolvió ningún juego");
+        if (!created) throw new Error("The insert didn't return a game");
         const claim = claimUploads(created.id, imagesOf(data));
         await tx.update(uploads).set(claim.set).where(claim.where);
         if (proposalId) await linkProposal(tx, proposalId, created.id);
@@ -78,10 +79,10 @@ async function insertGame(data: GameData, authorId: string, proposalId: string |
       if (uniqueViolation(error) !== "games_slug_unique") throw error;
     }
   }
-  throw new Error(`No se encontró una dirección libre para "${base}"`);
+  throw new Error(`No free address found for "${base}"`);
 }
 
-// fromProposal: propuesta de The Lab que se convierte en este juego.
+// fromProposal: the proposal from The Lab that becomes this game.
 export async function saveGameAction(
   slug: string | null,
   input: GameInput,
@@ -109,13 +110,13 @@ export async function saveGameAction(
     if (fromProposal && !proposal) return { message: errors.forbidden };
     if (proposal?.linkedGameId) return { message: errors.proposalLinked };
     const created = await insertGame(data, user.id, proposal?.id ?? null);
-    // Primera lectura del repositorio, sin hacer esperar a quien publica.
+    // First read of the repository, without keeping whoever publishes it waiting.
     after(() => getRepoStats(data.repoUrl));
     redirect(`/games/${created}`);
   }
 
-  // Guardar sin cambios no cuenta como actualizar: si no, bastaría con eso para
-  // subir al ranking de actualizados.
+  // Saving without changes doesn't count as updating: otherwise that would be enough to climb
+  // the updated ranking.
   const hasChanged = Object.entries(data).some(
     ([name, value]) => !isDeepStrictEqual(value, current[name as keyof GameData]),
   );
@@ -136,11 +137,11 @@ export async function deleteGameAction(slug: string): Promise<void> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const game = await findEditableGame(slug, user);
-  if (!game) throw new Error("No tienes permiso para borrar este juego");
-  if (!(await rateLimit(`delete:${user.id}`, 30, 60)).allowed) throw new Error("Demasiados borrados seguidos");
+  if (!game) throw new Error("You don't have permission to delete this game");
+  if (!(await rateLimit(`delete:${user.id}`, 30, 60)).allowed) throw new Error("Too many deletions in a row");
 
   await getDb().transaction(async (tx) => {
-    // Su propuesta deja de figurar como publicada en el catálogo.
+    // Its proposal no longer appears as published in the catalogue.
     await tx
       .update(aiProposals)
       .set({ status: "IN_DEVELOPMENT" })

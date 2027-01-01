@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: PageProps<"/ai-lab/[slug]">):
 
 const EXTERNAL = { rel: "noopener nofollow ugc" };
 
-// Solo para quien publicó la idea: pasarla al catálogo cuando ya se pueda jugar.
+// Only for whoever posted the idea: move it to the catalogue once it can be played.
 async function Graduate({ proposal, user }: { proposal: Proposal; user: CurrentUser }) {
   const { proposal: text } = await getDictionary();
   const games = await getLinkableGames(user);

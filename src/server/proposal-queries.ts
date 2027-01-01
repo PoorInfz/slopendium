@@ -17,7 +17,7 @@ import { buildThreads, COMMUNITY_PAGE_SIZE, paginate, type ThreadEntryData } fro
 
 const published = eq(aiProposals.moderationStatus, "PUBLISHED");
 
-// Votos de los últimos 14 días. Es el criterio de "Tendencia".
+// Votes from the last 14 days. This is what "Trending" is based on.
 const recentVotes = sql`(
   select count(*) from ai_proposal_votes v
   where v.proposal_id = "ai_proposals"."id" and v.created_at > now() - interval '14 days'
@@ -86,7 +86,7 @@ export async function searchProposals(filters: LabFilters) {
   return { proposals, page, pages };
 }
 
-// Incluye las ocultas: quien llama decide quién puede verlas con canViewProposal().
+// Includes hidden ones: the caller decides who can see them with canViewProposal().
 export const getProposal = cache(async (slug: string) => {
   const [row] = await getDb()
     .select({ proposal: aiProposals, author: users.username, authorX: users.xHandle })

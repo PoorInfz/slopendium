@@ -40,7 +40,7 @@ import { Choices, ListField, RadioCards, RadioKeys, SelectField, TextArea, TextF
 import { GalleryField, ThumbnailField } from "./image-fields";
 import { StepForm, useDraft } from "./step-form";
 
-// En el formulario, un desplegable puede estar todavía sin elegir.
+// In the form, a dropdown may still have nothing chosen.
 export type GameDraft = Omit<GameInput, "status" | "engine" | "licenseCode" | "crypto"> & {
   status: GameInput["status"] | "";
   engine: GameInput["engine"] | "";
@@ -141,7 +141,7 @@ function CodeStep({ draft, errors, set }: StepProps) {
   return (
     <>
       <RadioCards
-        name="codigo"
+        name="source"
         label={fields.source}
         value={isClosed ? "closed" : "open"}
         options={[
@@ -259,7 +259,7 @@ function CryptoStep({ draft, errors, set, app }: StepProps & { app: string }) {
       {draft.crypto !== "" && draft.crypto !== "NONE" && (
         <>
           <RadioKeys
-            name="crypto-red"
+            name="crypto-network"
             label={fields.cryptoNetwork}
             value={draft.cryptoNetwork}
             options={CRYPTO_NETWORKS.map((network) => ({
@@ -289,7 +289,7 @@ function CryptoStep({ draft, errors, set, app }: StepProps & { app: string }) {
             hint={fields.cryptoPurposeHint}
           />
           <RadioCards
-            name="crypto-valor"
+            name="crypto-value"
             label={fields.cryptoValue}
             value={draft.cryptoRealValue ? "real" : "test"}
             options={[
@@ -345,7 +345,7 @@ function CryptoStep({ draft, errors, set, app }: StepProps & { app: string }) {
           <CryptoNotice
             app={app}
             heading={
-              <h3 id="crypto-titulo" className="font-display text-xl font-bold">
+              <h3 id="crypto-title" className="font-display text-xl font-bold">
                 {fields.cryptoPreview}
               </h3>
             }
@@ -492,8 +492,8 @@ function Preview({ draft, author }: { draft: GameDraft; author: string }) {
     cryptoAuditUrl: draft.cryptoAuditUrl || null,
   };
   return (
-    <section aria-labelledby="vista-previa">
-      <h2 id="vista-previa" className="mb-4 text-2xl">
+    <section aria-labelledby="preview">
+      <h2 id="preview" className="mb-4 text-2xl">
         {submit.preview}
       </h2>
       <p className="mb-2 text-sm text-muted">{submit.previewBox}</p>
@@ -517,11 +517,11 @@ type GameFormProps = {
   proposals: RemixOption[];
   author: string;
   app: string;
-  // Propuesta de The Lab que se convierte en este juego.
+  // The proposal from The Lab that becomes this game.
   fromProposal?: string;
 };
 
-// Lo que se elige en un campo puede resolver el error de otro.
+// A choice in one field can fix the error in another.
 const RELATED = {
   crypto: ["cryptoNetwork", "cryptoPurpose"],
   licenseCode: ["repoUrl", "demoUrl"],

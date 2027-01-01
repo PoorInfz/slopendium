@@ -16,7 +16,7 @@ export const reportSchema = z
       .max(MAX_REPORT_DETAILS, key("tooLong"))
       .transform((value) => value || null),
   })
-  // "Otro motivo" no dice nada por sí solo.
+  // "Another reason" says nothing on its own.
   .refine(({ reason, details }) => reason !== "OTHER" || details, key("reportDetails"));
 
 export const ADMIN_TABS = ["reports", "pending", "games", "hidden", "users"] as const;

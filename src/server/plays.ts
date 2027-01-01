@@ -24,7 +24,7 @@ export async function recordPlay(gameId: string, userId: string | undefined): Pr
       .onConflictDoUpdate({
         target: [gamePlayers.gameId, gamePlayers.userId],
         set: { lastDay: today, daysPlayed: sql`${gamePlayers.daysPlayed} + 1` },
-        // Varias partidas el mismo día cuentan como un solo día.
+        // Several plays on the same day count as a single day.
         setWhere: sql`${gamePlayers.lastDay} < current_date`,
       });
   });

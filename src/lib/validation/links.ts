@@ -4,7 +4,7 @@ import { key } from "./form";
 const isSafeUrl = (value: string) => {
   try {
     const url = new URL(value);
-    // Fuera javascript: y data:, credenciales en la URL y nombres sin dominio.
+    // No javascript: or data:, credentials in the URL or names without a domain.
     return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password && url.hostname.includes(".");
   } catch {
     return false;
@@ -25,7 +25,7 @@ export const optionalUrl = z
   .refine((value) => value === "" || isSafeUrl(value), key("url"))
   .transform((value) => value || null);
 
-// Acepta usuario, @usuario o el enlace al perfil, y guarda solo el usuario.
+// Accepts a username, @username or the profile link, and saves only the username.
 export const optionalXHandle = z
   .string()
   .trim()

@@ -4,24 +4,24 @@ import { getEnv } from "@/lib/env";
 import { OgBrand, renderOg } from "@/lib/og";
 import { type Game, getPublishedGame } from "@/server/game-queries";
 
-// Vertical, 4:5: es lo que más sitio ocupa en el móvil sin que X lo recorte.
+// Portrait, 4:5: the largest size X shows on a phone without cropping.
 const SIZE = { width: 1080, height: 1350 };
 const BOX_WIDTH = 720;
-// Altura a la que empieza la balda y donde apoya la caja.
+// Where the shelf starts and where the box stands.
 const SHELF_TOP = 960;
 const SHELF_EDGE = 1142;
 const BOX_BOTTOM = 1098;
 
-// Dibujarla cuesta unos segundos de procesador: se guardan las últimas, unos
-// 800 KB cada una. Se guarda la promesa para que dos visitas a la vez compartan
-// el mismo dibujo, y al editar el juego cambia la clave.
+// Drawing one takes a few seconds of CPU, so the latest are kept, about 800 KB each. The
+// promise is stored so that two simultaneous visits share the same drawing, and editing the
+// game changes the key.
 const MAX_IMAGES = 30;
 const images = new Map<string, Promise<ArrayBuffer>>();
 
 function getImage(game: Game): Promise<ArrayBuffer> {
   const key = `${game.id} ${game.updatedAt.getTime()}`;
   const image = images.get(key) ?? drawBox(game).then((response) => response.arrayBuffer());
-  // Al volver a ponerla queda la última: la primera es siempre la menos usada.
+  // Putting it back makes it the last one: the first is always the least used.
   images.delete(key);
   images.set(key, image);
   image.catch(() => images.delete(key));
@@ -38,7 +38,7 @@ export async function GET(_request: Request, context: RouteContext<"/api/games/[
   });
 }
 
-// La caja del juego sobre una balda, para compartirla.
+// The game's box on a shelf, ready to share.
 async function drawBox(game: Game) {
   const box = boxSize(BOX_WIDTH);
 

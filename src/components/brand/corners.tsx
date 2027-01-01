@@ -1,5 +1,5 @@
-// Cantoneras metálicas. Vista de frente, la caja repite el logo: cada esquina
-// lleva el color de su pad.
+// Metal corner caps. Seen from the front, the box repeats the logo: each corner has the
+// colour of its pad.
 export function Corners() {
   return (
     <>

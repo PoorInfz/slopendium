@@ -20,7 +20,7 @@ export function CopyButton({ text }: { text: string }) {
       type="button"
       className="btn shrink-0"
       onClick={() =>
-        // clipboard no existe si la web se sirve sin HTTPS.
+        // clipboard doesn't exist if the site is served without HTTPS.
         Promise.resolve()
           .then(() => navigator.clipboard.writeText(text))
           .then(

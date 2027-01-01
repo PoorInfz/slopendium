@@ -1,7 +1,7 @@
 import { type ErrorKey, getDictionary } from "./i18n";
 
-// Mensajes que se pueden mostrar a partir de ?error=. Cualquier otro valor se
-// ignora, para que un enlace no pueda poner texto arbitrario en la página.
+// Messages that can be shown from ?error=. Any other value is ignored, so a link can't put
+// arbitrary text on the page.
 const ALLOWED: readonly ErrorKey[] = [
   "oauthUnavailable",
   "oauthCancelled",

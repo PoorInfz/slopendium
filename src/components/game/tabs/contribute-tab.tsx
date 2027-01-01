@@ -14,7 +14,7 @@ import { contributionUrl } from "@/server/game-queries";
 import { getRepoStats } from "@/server/repo-stats";
 import { EXTERNAL, type TabProps } from "./tab-props";
 
-// Se carga aparte: si GitHub tarda o falla, el resto de la pestaña no espera.
+// Loaded separately: if GitHub is slow or fails, the rest of the tab doesn't wait.
 async function RepoActivity({ repoUrl }: { repoUrl: string }) {
   const { contribute, locale } = await getDictionary();
   const stats = await getRepoStats(repoUrl);
@@ -114,7 +114,7 @@ export function ContributeTab({ game }: TabProps) {
         )}
       </Plate>
       {game.localSetupMd && (
-        <Panel id="en-local" title={text.localSetup}>
+        <Panel id="run-locally" title={text.localSetup}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-muted">{contribute.copyCommands}</p>
             <CopyButton text={codeIn(game.localSetupMd)} />

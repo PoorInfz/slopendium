@@ -6,7 +6,7 @@ import { getPublishedGame } from "@/server/game-queries";
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const escapeXml = (text: string) =>
-  // Los caracteres de control no son válidos en XML y romperían la imagen.
+  // Control characters aren't valid in XML and would break the image.
   text.replace(/\p{Cc}/gu, "").replace(/[&<>"']/g, (character) => ESCAPES[character] ?? "");
 
 const shorten = (text: string, max: number) => {
@@ -14,8 +14,8 @@ const shorten = (text: string, max: number) => {
   return characters.length > max ? `${characters.slice(0, max - 1).join("")}…` : text;
 };
 
-// El SVG se muestra en otras webs con la fuente que haya: textLength fija el
-// ancho calculado para que el texto no se salga nunca.
+// The SVG is shown on other sites with whatever font they have: textLength fixes the
+// calculated width so the text never overflows.
 const CHARACTER_WIDTH = 7.2;
 
 export async function GET(_request: Request, context: RouteContext<"/api/games/[slug]/badge.svg">) {

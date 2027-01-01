@@ -12,10 +12,9 @@ export class ImageError extends Error {
 
 type Options = { kind: UploadKind; fit: "cover" | "contain" };
 
-// El tipo se decide por el contenido del archivo. La extensión y el tipo que
-// declara el navegador tienen que coincidir con él. Al volver a codificar la
-// imagen se descartan los metadatos (incluida la ubicación GPS) y cualquier dato
-// oculto en el archivo.
+// The type is decided by the file's content. The extension and the type declared by the
+// browser have to match it. Re-encoding the image drops its metadata (including GPS
+// location) and any data hidden in the file.
 export async function processImage(file: File, { kind, fit }: Options): Promise<Buffer> {
   const input = Buffer.from(await file.arrayBuffer());
   const image = sharp(input, { limitInputPixels: 40_000_000, failOn: "error" });

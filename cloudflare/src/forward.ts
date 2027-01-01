@@ -1,5 +1,5 @@
-// Petición que recibe el contenedor. Dentro de Cloudflare viaja por http y sin
-// el dominio: la web los necesita para comprobar el origen de los formularios.
+// The request the container receives. Inside Cloudflare it travels over http and without
+// the domain: the site needs them to check where forms come from.
 export function toContainer(request: Request): Request {
   const url = new URL(request.url);
   const { host, protocol } = url;
@@ -10,13 +10,13 @@ export function toContainer(request: Request): Request {
   forwarded.headers.delete("host");
   forwarded.headers.set("X-Forwarded-Host", host);
   forwarded.headers.set("X-Forwarded-Proto", protocol.replace(":", ""));
-  // Se sustituye entera: lo que mande el visitante en esta cabecera no vale, y
-  // los límites de uso dependen de ella.
+  // Replaced entirely: whatever the visitor sends in this header is worthless, and the usage
+  // limits depend on it.
   forwarded.headers.set("X-Forwarded-For", request.headers.get("CF-Connecting-IP") ?? "unknown");
   return forwarded;
 }
 
-// Archivos cuyo nombre cambia si cambia su contenido.
+// Files whose name changes if their content changes.
 const IMMUTABLE = ["/_next/static/", "/uploads/"];
 
 export const isCacheable = (request: Request) =>

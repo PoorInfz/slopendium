@@ -1,5 +1,5 @@
-// Idiomas del sitio, con su nombre escrito en ese idioma. Para añadir otro:
-// ponlo aquí, crea messages/xx.ts y regístralo en src/lib/i18n.ts.
+// The site's languages, each named in its own language. To add another one: put it here,
+// create messages/xx.ts and register it in src/lib/i18n.ts.
 export const LOCALES = {
   en: { name: "English", openGraph: "en_US" },
   es: { name: "Español", openGraph: "es_ES" },

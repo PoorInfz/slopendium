@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 
-// En la base de datos solo se guarda la huella: quien la lea no puede usarla.
+// The database only stores the hash: whoever reads it can't use it.
 export const newToken = () => randomBytes(32).toString("base64url");
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 

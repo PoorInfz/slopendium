@@ -26,16 +26,16 @@ export async function TeamTab({ proposal, viewer }: { proposal: Proposal; viewer
           <p>{text.teamOwner}</p>
         ) : (
           <JoinForm
-            // Al apuntarse o salir, el formulario se rehace con lo guardado.
-            key={mine ? "dentro" : "fuera"}
+            // After joining or leaving, the form is rebuilt from what was saved.
+            key={mine ? "member" : "visitor"}
             mine={mine && { role: mine.role, note: mine.note }}
             join={joinTeamAction.bind(null, slug)}
             leave={leaveTeamAction.bind(null, slug, viewer.id)}
           />
         )}
       </Plate>
-      <section aria-labelledby="equipo-titulo">
-        <h2 id="equipo-titulo" className="heading mb-5 text-3xl">
+      <section aria-labelledby="team-title">
+        <h2 id="team-title" className="heading mb-5 text-3xl">
           {text.teamTitle}
         </h2>
         {team.length === 0 ? (

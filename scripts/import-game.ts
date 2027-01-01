@@ -8,18 +8,18 @@ import { toWebp } from "../src/lib/resize";
 import { gameSchema, slugify } from "../src/lib/validation/game";
 import { openDatabase, run } from "./client";
 
-// Publica un juego preparado en una carpeta: game.json, con los mismos campos que
-// el formulario, y las imágenes que nombra en thumbnail y gallery.
+// Publishes a game prepared in a folder: game.json, with the same fields as the form, and
+// the images it names in thumbnail and gallery.
 run(async () => {
   const [folder, name] = process.argv.slice(2);
-  if (!folder) throw new Error("Indica la carpeta: npm run import-game -- carpeta [usuario]");
-  if (process.env.STORAGE_DRIVER === "s3") throw new Error("Solo funciona con STORAGE_DRIVER=local.");
+  if (!folder) throw new Error("Name the folder: npm run import-game -- folder [username]");
+  if (process.env.STORAGE_DRIVER === "s3") throw new Error("It only works with STORAGE_DRIVER=local.");
   const directory = path.resolve(process.env.UPLOADS_DIR || "./uploads");
 
   const { db, close } = openDatabase();
   const written: string[] = [];
   try {
-    // Sin usuario, a nombre de quien administra, si solo hay una persona.
+    // Without a username, it goes under the administrator's name, if there's only one.
     const lower = name?.toLowerCase();
     const authors = await db
       .select({ id: users.id, username: users.username, xHandle: users.xHandle })
@@ -31,8 +31,10 @@ run(async () => {
       );
     const [author] = authors;
     if (!author)
-      throw new Error(name ? `No existe el usuario "${name}".` : "Nadie administra la web. Di a nombre de quién.");
-    if (authors.length > 1) throw new Error("Administra más de una persona. Di a nombre de quién.");
+      throw new Error(
+        name ? `The user "${name}" doesn't exist.` : "The site has no administrator. Say whose name it goes under.",
+      );
+    if (authors.length > 1) throw new Error("There's more than one administrator. Say whose name it goes under.");
 
     const { thumbnail, gallery = [], ...fields } = JSON.parse(await readFile(path.join(folder, "game.json"), "utf8"));
     const save = async (file: string, kind: "thumbnail" | "gallery") => {
@@ -45,7 +47,7 @@ run(async () => {
     };
     const slug = slugify(String(fields.title));
     const [taken] = await db.select({ id: games.id }).from(games).where(eq(games.slug, slug));
-    if (taken) throw new Error(`Ya hay un juego en /games/${slug}. No he cambiado nada.`);
+    if (taken) throw new Error(`There's already a game at /games/${slug}. Nothing was changed.`);
 
     const thumbnailUrl = await save(thumbnail, "thumbnail");
     const galleryUrls: string[] = [];
@@ -58,13 +60,13 @@ run(async () => {
         .insert(games)
         .values({ ...data, slug, authorId: author.id, moderationStatus })
         .returning({ id: games.id });
-      if (!game) throw new Error("La inserción no devolvió ningún juego");
+      if (!game) throw new Error("The insert didn't return a game");
       await tx
         .insert(uploads)
         .values([thumbnailUrl, ...galleryUrls].map((url) => ({ url, userId: author.id, gameId: game.id })));
     });
     const appUrl = (process.env.APP_URL || "http://localhost:3000").replace(/\/+$/, "");
-    console.log(`Publicado a nombre de ${author.username}: ${appUrl}/games/${slug}`);
+    console.log(`Published under ${author.username}: ${appUrl}/games/${slug}`);
   } catch (error) {
     await Promise.all(written.map((file) => rm(path.join(directory, file), { force: true })));
     throw error;

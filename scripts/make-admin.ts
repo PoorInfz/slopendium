@@ -4,7 +4,7 @@ import { openDatabase, run } from "./client";
 
 run(async () => {
   const username = process.argv[2];
-  if (!username) throw new Error("Indica el usuario: npm run make-admin -- nombre");
+  if (!username) throw new Error("Name the user: npm run make-admin -- username");
 
   const { db, close } = openDatabase();
   try {
@@ -13,8 +13,8 @@ run(async () => {
       .set({ role: "ADMIN" })
       .where(sql`lower(${users.username}) = ${username.toLowerCase()}`)
       .returning({ username: users.username });
-    if (!updated[0]) throw new Error(`No existe el usuario "${username}".`);
-    console.log(`${updated[0].username} ya es administrador.`);
+    if (!updated[0]) throw new Error(`The user "${username}" doesn't exist.`);
+    console.log(`${updated[0].username} is now an administrator.`);
   } finally {
     await close();
   }

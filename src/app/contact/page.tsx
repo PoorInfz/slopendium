@@ -14,7 +14,7 @@ export default async function ContactPage() {
   const { contact } = await getLegalTexts();
   const { CONTACT_EMAIL, SITE_X } = getEnv();
   const admins = await getAdminContacts();
-  // Primero la cuenta de la web y después las de quienes la administran.
+  // The site's account first, then those of the people who run it.
   const accounts = [
     ...(SITE_X ? [{ xHandle: SITE_X }] : []),
     ...admins.filter(({ xHandle }) => xHandle.toLowerCase() !== SITE_X?.toLowerCase()),

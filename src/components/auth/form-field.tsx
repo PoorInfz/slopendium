@@ -8,7 +8,7 @@ type FormFieldProps = {
   label: string;
   type?: "text" | "email" | "password" | "url";
   autoComplete: string;
-  // Con filas, el campo admite varias líneas.
+  // With rows, the field accepts several lines.
   rows?: number;
   maxLength?: number;
   placeholder?: string;
@@ -19,7 +19,7 @@ type FormFieldProps = {
 
 export function FormField({ name, label, type = "text", rows, hint, error, ...input }: FormFieldProps) {
   const { errors } = useDictionary();
-  const describedBy = [hint && `${name}-ayuda`, error && `${name}-error`].filter(Boolean).join(" ");
+  const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(" ");
   const control = {
     id: name,
     name,
@@ -38,7 +38,7 @@ export function FormField({ name, label, type = "text", rows, hint, error, ...in
         <input {...input} {...control} type={type} autoCapitalize="none" spellCheck={false} />
       )}
       {hint && (
-        <p id={`${name}-ayuda`} className="mt-1.5 text-sm text-muted">
+        <p id={`${name}-hint`} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       )}

@@ -20,14 +20,14 @@ import {
   users,
 } from "@/db/schema";
 
-// Pruebas con PostgreSQL de verdad. Sin TEST_DATABASE_URL se omiten.
+// Tests against a real PostgreSQL. Skipped without TEST_DATABASE_URL.
 const url = process.env.TEST_DATABASE_URL;
 if (url && !/test/i.test(new URL(url).pathname)) {
-  throw new Error("TEST_DATABASE_URL debe apuntar a una base con «test» en el nombre, para no tocar datos reales.");
+  throw new Error("TEST_DATABASE_URL must point to a database with 'test' in its name, so real data is never touched.");
 }
 if (url) process.env.DATABASE_URL = url;
 
-describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ejecutarlas" }, async () => {
+describe("password and account deletion", { skip: !url && "set TEST_DATABASE_URL to run them" }, async () => {
   process.env.UPLOADS_DIR = await mkdtemp(join(tmpdir(), "slopendium-"));
   const { getDb } = await import("@/db");
   const account = await import("@/server/account-security");
@@ -40,7 +40,7 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
     for (const name of ["leaver", "other", "third"] as const) {
       const [user] = await getDb()
         .insert(users)
-        .values({ username: `${name}_${tag}`, email: `${name}@${tag}.test`, passwordHash: "antigua" })
+        .values({ username: `${name}_${tag}`, email: `${name}@${tag}.test`, passwordHash: "old" })
         .returning({ id: users.id });
       ids[name] = user?.id ?? "";
     }
@@ -53,7 +53,7 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
     await getDb().$client.end();
   });
 
-  test("un enlace sirve una vez, cierra las sesiones y lo anula uno nuevo", async () => {
+  test("a link works once, closes sessions and is cancelled by a new one", async () => {
     const user = ids.other;
     await getDb()
       .insert(sessions)
@@ -63,23 +63,23 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
     assert.equal(await account.isResetValid(old), false);
     assert.equal(await account.isResetValid(token), true);
 
-    const attempts = await Promise.all([account.resetPassword(token, "nueva"), account.resetPassword(token, "nueva")]);
+    const attempts = await Promise.all([account.resetPassword(token, "new"), account.resetPassword(token, "new")]);
     assert.deepEqual(attempts.filter(Boolean), [user]);
-    assert.equal(await account.getPasswordHash(user), "nueva");
+    assert.equal(await account.getPasswordHash(user), "new");
     assert.equal((await getDb().select().from(sessions).where(eq(sessions.userId, user))).length, 0);
   });
 
-  test("un enlace caducado no sirve", async () => {
+  test("an expired link doesn't work", async () => {
     const token = await account.createPasswordReset(ids.other);
     await getDb()
       .update(passwordResets)
       .set({ expiresAt: new Date(Date.now() - 1000) })
       .where(eq(passwordResets.userId, ids.other));
     assert.equal(await account.isResetValid(token), false);
-    assert.equal(await account.resetPassword(token, "otra"), null);
+    assert.equal(await account.resetPassword(token, "another"), null);
   });
 
-  test("borrar la cuenta quita lo suyo y respeta lo de los demás", async () => {
+  test("deleting the account removes what's theirs and respects everyone else's", async () => {
     const db = getDb();
     const { leaver, other, third } = ids;
     const makeGame = async (authorId: string, slug: string) => {
@@ -88,16 +88,16 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
         .values({
           slug: `${slug}-${tag}`,
           authorId,
-          title: "Juego de prueba",
-          summary: "Sirve para las pruebas.",
-          descriptionMd: "Nada que contar por aquí.",
+          title: "Test game",
+          summary: "Used by the tests.",
+          descriptionMd: "Nothing to tell here.",
           genre: ["puzzle"],
           platforms: ["web"],
           licenseCode: "MIT",
           engine: "html5",
           status: "BETA",
           repoUrl: "https://example.org/repo",
-          thumbnailUrl: "/seed/faro-de-sal.webp",
+          thumbnailUrl: "/seed/salt-lighthouse.webp",
           upvotesCount: 2,
           ratingsCount: 2,
           avgRating: 3,
@@ -105,8 +105,8 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
         .returning({ id: games.id });
       return game?.id ?? "";
     };
-    const mine = await makeGame(leaver, "suyo");
-    const theirs = await makeGame(other, "ajeno");
+    const mine = await makeGame(leaver, "own");
+    const theirs = await makeGame(other, "foreign");
     await db.insert(gameUpvotes).values([leaver, third].map((userId) => ({ userId, gameId: theirs })));
     await db.insert(gameReviews).values([
       { gameId: theirs, userId: leaver, scoreOverall: 1 },
@@ -120,9 +120,9 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
         .returning({ id: gameFeedback.id });
       return row?.id ?? "";
     };
-    const thread = await say(leaver, "Con respuesta");
-    const reply = await say(third, "La respuesta", thread);
-    const alone = await say(leaver, "Sin respuesta");
+    const thread = await say(leaver, "With a reply");
+    const reply = await say(third, "The reply", thread);
+    const alone = await say(leaver, "Without a reply");
     await db.insert(gameFeedbackVotes).values({ userId: leaver, feedbackId: reply });
 
     const [idea] = await db
@@ -130,10 +130,10 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
       .values({
         slug: `idea-${tag}`,
         authorId: other,
-        title: "Una idea",
-        pitch: "Una idea de prueba.",
-        gddCoreLoopMd: "Nada que contar.",
-        gddMechanicsMd: "Nada que contar.",
+        title: "An idea",
+        pitch: "A test idea.",
+        gddCoreLoopMd: "Nothing to tell.",
+        gddMechanicsMd: "Nothing to tell.",
         genre: ["puzzle"],
         aiFocus: ["assisted_dev"],
         status: "RELEASED",
@@ -145,7 +145,7 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
     await db.insert(aiProposalVotes).values({ userId: leaver, proposalId });
     const [comment] = await db
       .insert(aiProposalComments)
-      .values({ proposalId, authorId: leaver, category: "TECH", bodyMd: "Aportación" })
+      .values({ proposalId, authorId: leaver, category: "TECH", bodyMd: "Contribution" })
       .returning({ id: aiProposalComments.id });
 
     const file = (letter: string) => `${letter.repeat(24)}${tag}.webp`;
@@ -169,7 +169,7 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
     assert.deepEqual([messages.get(thread)?.authorId, messages.get(thread)?.bodyMd], [null, ""]);
     assert.equal(messages.get(reply)?.helpfulCount, 0);
     const { threads } = await getFeedback(theirs, { page: 1 }, undefined);
-    assert.deepEqual([threads.length, threads[0]?.bodyMd, threads[0]?.replies[0]?.bodyMd], [1, null, "La respuesta"]);
+    assert.deepEqual([threads.length, threads[0]?.bodyMd, threads[0]?.replies[0]?.bodyMd], [1, null, "The reply"]);
 
     const [proposal] = await db.select().from(aiProposals).where(eq(aiProposals.id, proposalId));
     assert.deepEqual([proposal?.status, proposal?.linkedGameId, proposal?.upvotesCount], ["IN_DEVELOPMENT", null, 0]);
@@ -186,10 +186,10 @@ describe("contraseña y baja", { skip: !url && "define TEST_DATABASE_URL para ej
     assert.equal(kept?.userId, other);
   });
 
-  test("la única persona que administra no puede borrar su cuenta", async () => {
+  test("the only administrator can't delete their account", async () => {
     const db = getDb();
     const before = await db.select({ id: users.id }).from(users).where(eq(users.role, "ADMIN"));
-    assert.equal(before.length, 0, "la base de pruebas no debe tener administradores");
+    assert.equal(before.length, 0, "the test database must not have administrators");
     await db.update(users).set({ role: "ADMIN" }).where(eq(users.id, ids.other));
     assert.equal(await account.deleteAccount(ids.other), false);
     await db.update(users).set({ role: "ADMIN" }).where(eq(users.id, ids.third));

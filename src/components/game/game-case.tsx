@@ -10,8 +10,8 @@ import { trackSheen } from "./sheen";
 
 type GameCaseProps = { game: BoxGame; children: ReactNode };
 
-// Caja abierta: a un lado las instrucciones (la descripción) y al otro el
-// cartucho. El reverso de la tapa es la carátula.
+// The open box: the instructions (the description) on one side and the cartridge on the
+// other. The back of the lid is the cover.
 export function GameCase({ game, children }: GameCaseProps) {
   const { game: text } = useDictionary();
   const [open, setOpen] = useState(true);
@@ -26,7 +26,7 @@ export function GameCase({ game, children }: GameCaseProps) {
               <Manual>{children}</Manual>
             </Booklet>
           </div>
-          {/* Atajo para el ratón: el botón de abajo hace lo mismo con teclado. */}
+          {/* A mouse shortcut: the button below does the same from the keyboard. */}
           <div className="case-cover" aria-hidden onClick={() => setOpen(true)}>
             <Cover game={game} sizes={sizes} priority />
           </div>

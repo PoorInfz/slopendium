@@ -4,14 +4,14 @@ import { after, before, describe, test } from "node:test";
 import { eq, inArray } from "drizzle-orm";
 import { games, gameReviews, reports, users } from "@/db/schema";
 
-// Pruebas con PostgreSQL de verdad. Sin TEST_DATABASE_URL se omiten.
+// Tests against a real PostgreSQL. Skipped without TEST_DATABASE_URL.
 const url = process.env.TEST_DATABASE_URL;
 if (url && !/test/i.test(new URL(url).pathname)) {
-  throw new Error("TEST_DATABASE_URL debe apuntar a una base con «test» en el nombre, para no tocar datos reales.");
+  throw new Error("TEST_DATABASE_URL must point to a database with 'test' in its name, so real data is never touched.");
 }
 if (url) process.env.DATABASE_URL = url;
 
-describe("moderación y límites", { skip: !url && "define TEST_DATABASE_URL para ejecutarlas" }, async () => {
+describe("moderation and limits", { skip: !url && "set TEST_DATABASE_URL to run them" }, async () => {
   const { getDb } = await import("@/db");
   const { closeReports, createReport, getOpenReports, setFeatured, setHidden } = await import("@/server/moderation");
   const { lockGame, recalculateRating } = await import("@/server/ratings");
@@ -19,7 +19,7 @@ describe("moderación y límites", { skip: !url && "define TEST_DATABASE_URL par
   const { rateLimit } = await import("@/lib/rate-limit");
 
   const tag = randomBytes(4).toString("hex");
-  const slug = `juego-${tag}`;
+  const slug = `game-${tag}`;
   let ids: string[] = [];
   let gameId = "";
   const [author, player, other] = [0, 1, 2].map((index) => () => ids[index] ?? "");
@@ -33,7 +33,7 @@ describe("moderación y límites", { skip: !url && "define TEST_DATABASE_URL par
     const created = await getDb()
       .insert(users)
       .values(
-        ["autora", "jugador", "otra"].map((name) => ({ username: `${name}_${tag}`, email: `${name}@${tag}.test` })),
+        ["author", "player", "other"].map((name) => ({ username: `${name}_${tag}`, email: `${name}@${tag}.test` })),
       )
       .returning({ id: users.id });
     ids = created.map(({ id }) => id);
@@ -42,16 +42,16 @@ describe("moderación y límites", { skip: !url && "define TEST_DATABASE_URL par
       .values({
         slug,
         authorId: author!(),
-        title: "Juego de prueba",
-        summary: "Sirve para las pruebas.",
-        descriptionMd: "Nada que contar por aquí.",
+        title: "Test game",
+        summary: "Used by the tests.",
+        descriptionMd: "Nothing to tell here.",
         genre: ["puzzle"],
         platforms: ["web"],
         licenseCode: "MIT",
         engine: "html5",
         status: "BETA",
         repoUrl: "https://example.org/repo",
-        thumbnailUrl: "/seed/faro-de-sal.webp",
+        thumbnailUrl: "/seed/salt-lighthouse.webp",
       })
       .returning({ id: games.id });
     gameId = game?.id ?? "";
@@ -62,7 +62,7 @@ describe("moderación y límites", { skip: !url && "define TEST_DATABASE_URL par
     await getDb().$client.end();
   });
 
-  test("ocultar una valoración la saca de la nota media y mostrarla la devuelve", async () => {
+  test("hiding a rating takes it out of the average and showing it puts it back", async () => {
     const saved = await getDb().transaction(async (tx) => {
       await lockGame(tx, gameId);
       const rows = await tx
@@ -85,7 +85,7 @@ describe("moderación y límites", { skip: !url && "define TEST_DATABASE_URL par
     assert.equal((await readGame()).ratingsCount, 2);
   });
 
-  test("reportar dos veces lo mismo cuenta una, y lo propio no se reporta", async () => {
+  test("reporting the same thing twice counts once, and you can't report your own", async () => {
     const target = { type: "GAME" as const, id: gameId };
     const spam = { reason: "SPAM" as const, details: null };
     assert.equal(await createReport(author!(), target, spam), "own");
@@ -101,7 +101,7 @@ describe("moderación y límites", { skip: !url && "define TEST_DATABASE_URL par
     assert.ok(rows.every((row) => row.status === "DISMISSED" && row.resolvedAt));
   });
 
-  test("un juego oculto deja de ser público y pierde el destacado", async () => {
+  test("a hidden game is no longer public and stops being featured", async () => {
     assert.equal(await setFeatured(gameId, true), true);
     await setHidden({ type: "GAME", id: gameId }, true);
     assert.equal(await getPublishedGame(slug), null);
@@ -113,8 +113,8 @@ describe("moderación y límites", { skip: !url && "define TEST_DATABASE_URL par
     );
   });
 
-  test("el límite de uso aguanta peticiones simultáneas", async () => {
-    const results = await Promise.all(Array.from({ length: 12 }, () => rateLimit(`prueba:${tag}`, 5, 60)));
+  test("the usage limit holds up under simultaneous requests", async () => {
+    const results = await Promise.all(Array.from({ length: 12 }, () => rateLimit(`test:${tag}`, 5, 60)));
     assert.equal(results.filter((result) => result.allowed).length, 5);
   });
 });

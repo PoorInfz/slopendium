@@ -3,8 +3,8 @@
 import { PadGlyph } from "@/components/brand/logo";
 import { useDictionary } from "#dictionary";
 
-// sendBeacon termina de enviarse aunque se cambie de página, así que contar la
-// partida no retrasa la apertura del juego.
+// sendBeacon finishes sending even if the page changes, so counting the play doesn't delay
+// opening the game.
 export function PlayButton({ slug, url }: { slug: string; url: string }) {
   const { game, community } = useDictionary();
   const countPlay = () => {

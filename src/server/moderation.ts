@@ -11,12 +11,12 @@ import { paginate } from "./threads";
 
 const PAGE_SIZE = 20;
 
-// --- Contenido que se puede moderar ----------------------------------------
+// --- Content that can be moderated -----------------------------------------
 
 export type ModeratedItem = Target & {
   authorId: string;
   author: string;
-  // Título del juego o de la idea a la que pertenece.
+  // Title of the game or idea it belongs to.
   title: string;
   body: string;
   url: string;
@@ -26,7 +26,7 @@ export type ModeratedItem = Target & {
 const hiddenStatus = (column: typeof games.moderationStatus | typeof aiProposals.moderationStatus) =>
   sql<boolean>`${column} = 'HIDDEN'`;
 
-// Cada tipo de contenido vive en su tabla; aquí se leen todos con la misma forma.
+// Each type of content lives in its own table; here they're all read in the same shape.
 export async function findItem({ type, id }: Target): Promise<ModeratedItem | null> {
   const db = getDb();
   const authorOf = { authorId: users.id, author: users.username };
@@ -107,8 +107,8 @@ export async function findItem({ type, id }: Target): Promise<ModeratedItem | nu
   }
 }
 
-// Oculta o vuelve a mostrar. Lo oculto no se borra: lo siguen viendo su autor
-// (juegos e ideas) y la administración, y se puede deshacer.
+// Hides or shows again. Hidden content isn't deleted: its author (for games and ideas) and
+// the administrators still see it, and it can be undone.
 export async function setHidden({ type, id }: Target, isHidden: boolean): Promise<void> {
   const moderationStatus = isHidden ? "HIDDEN" : "PUBLISHED";
   await getDb().transaction(async (tx) => {
@@ -116,7 +116,7 @@ export async function setHidden({ type, id }: Target, isHidden: boolean): Promis
       case "GAME":
         await tx
           .update(games)
-          // Al volver a mostrarlo hay que destacarlo otra vez a propósito.
+          // After showing it again, it has to be featured again on purpose.
           .set({ moderationStatus, ...(isHidden && { isFeatured: false }) })
           .where(eq(games.id, id));
         return;
@@ -137,7 +137,7 @@ export async function setHidden({ type, id }: Target, isHidden: boolean): Promis
         if (!review) return;
         await lockGame(tx, review.gameId);
         await tx.update(gameReviews).set({ isHidden }).where(eq(gameReviews.id, id));
-        // La nota media deja de contar lo que no se ve.
+        // The average score stops counting what isn't visible.
         await recalculateRating(tx, review.gameId);
       }
     }
@@ -153,7 +153,7 @@ export async function setFeatured(gameId: string, isFeatured: boolean): Promise<
   return updated.length > 0;
 }
 
-// --- Reportes --------------------------------------------------------------
+// --- Reports ---------------------------------------------------------------
 
 type NewReport = { reason: ReportReason; details: string | null };
 export type ReportOutcome = "created" | "gone" | "own";
@@ -165,12 +165,12 @@ export async function createReport(reporterId: string, target: Target, report: N
   await getDb()
     .insert(reports)
     .values({ ...report, reporterId, targetType: target.type, targetId: target.id })
-    // Reportar dos veces lo mismo no suma: el primero sigue abierto.
+    // Reporting the same thing twice doesn't add up: the first report is still open.
     .onConflictDoNothing();
   return "created";
 }
 
-// Cierra a la vez todos los reportes abiertos sobre el mismo contenido.
+// Closes every open report about the same content at once.
 export async function closeReports(adminId: string, target: Target, status: "RESOLVED" | "DISMISSED"): Promise<void> {
   await getDb()
     .update(reports)
@@ -187,7 +187,7 @@ export async function getOpenReports(requestedPage: number) {
     .where(open);
   const { page, pages, offset } = paginate(summary?.total ?? 0, requestedPage, PAGE_SIZE);
 
-  // Primero lo que más gente ha señalado.
+  // What most people have flagged goes first.
   const targets = await db
     .select({ type: reports.targetType, id: reports.targetId, total: count() })
     .from(reports)
@@ -225,14 +225,14 @@ export async function getOpenReports(requestedPage: number) {
   ]);
   const groups = targets.map((target, index) => ({
     target: { type: target.type, id: target.id },
-    // null si su autor ya lo ha borrado.
+    // null if its author has already deleted it.
     item: items[index] ?? null,
     reports: details.filter((report) => report.targetId === target.id && report.targetType === target.type),
   }));
   return { groups, page, pages };
 }
 
-// --- Listados del panel ----------------------------------------------------
+// --- Panel lists -----------------------------------------------------------
 
 const gameColumns = {
   id: games.id,
@@ -254,7 +254,7 @@ const selectGames = () =>
 
 export type AdminGame = Awaited<ReturnType<typeof selectGames>>[number];
 
-// % y _ son comodines de LIKE: escritos en el buscador, se buscan tal cual.
+// % and _ are LIKE wildcards: typed in the search box, they're searched for literally.
 const containing = (text: string) => `%${text.replace(/[\\%_]/g, "\\$&")}%`;
 
 export async function getAdminGames(options: { pending: boolean; q?: string; page: number }) {
@@ -271,7 +271,7 @@ export async function getAdminGames(options: { pending: boolean; q?: string; pag
   const { page, pages, offset } = paginate(summary?.total ?? 0, options.page, PAGE_SIZE);
   const results = await selectGames()
     .where(where)
-    // La cola se atiende por orden de llegada.
+    // The queue is handled in order of arrival.
     .orderBy(...(options.pending ? [games.createdAt] : [desc(games.isFeatured), desc(games.createdAt)]), games.id)
     .limit(PAGE_SIZE)
     .offset(offset);
@@ -304,7 +304,7 @@ export async function getRole(userId: string) {
   return user?.role ?? null;
 }
 
-// A quién pedir ayuda si no puedes entrar: quienes administran y tienen puesta su cuenta de X.
+// Who to ask for help if you can't sign in: administrators who have added their X account.
 export const getAdminContacts = () =>
   getDb()
     .select({ username: users.username, xHandle: sql<string>`${users.xHandle}` })

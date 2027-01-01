@@ -16,8 +16,8 @@ export type BoxGame = Pick<
 
 type CoverProps = { game: BoxGame; title?: ReactNode; sizes: string; priority?: boolean };
 
-// Tapa de la caja: carátula impresa bajo una funda de plástico. Las medidas van
-// en cqi, así que escala entera con el ancho de la caja.
+// The front of the box: a printed cover under a plastic sleeve. Measurements are in cqi, so
+// it all scales with the width of the box.
 export function Cover({ game, title = game.title, sizes, priority = false }: CoverProps) {
   const dictionary = useDictionary();
   const risk = cryptoRisk(game);

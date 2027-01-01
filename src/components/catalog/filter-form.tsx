@@ -36,8 +36,8 @@ const options = <Code extends string>(codes: readonly Code[], labels: Record<Cod
 
 type FilterFormProps = { filters: GameFilters; tools: string[]; chips: ReactNode; canFilterSaved: boolean };
 
-// Es un formulario GET: los filtros viven en la URL y se pueden compartir. Los
-// desplegables se aplican al elegir; sin JavaScript se usa el botón.
+// It's a GET form: filters live in the URL and can be shared. Dropdowns apply as soon as
+// you choose; without JavaScript, use the button.
 export function FilterForm({ filters, tools, chips, canFilterSaved }: FilterFormProps) {
   const dictionary = useDictionary();
   const { catalog } = dictionary;
@@ -104,14 +104,14 @@ export function FilterForm({ filters, tools, chips, canFilterSaved }: FilterForm
       <button
         type="button"
         aria-expanded={expanded}
-        aria-controls="filtros"
+        aria-controls="filters"
         onClick={() => setExpanded(!expanded)}
         className="btn mt-3 w-full lg:hidden"
       >
         <SlidersHorizontal aria-hidden size={17} />
         {catalog.filters}
       </button>
-      <div id="filtros" className={expanded ? undefined : "max-lg:hidden"}>
+      <div id="filters" className={expanded ? undefined : "max-lg:hidden"}>
         <FilterFields filters={filters} tools={tools} canFilterSaved={canFilterSaved} />
       </div>
       {chips}

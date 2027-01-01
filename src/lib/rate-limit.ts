@@ -7,9 +7,8 @@ import { getEnv } from "@/lib/env";
 
 export type RateLimitResult = { allowed: true } | { allowed: false; retryAfterMinutes: number };
 
-// Ventana fija guardada en PostgreSQL: funciona con varias instancias y no
-// necesita Redis. El upsert es atómico, así que no se cuela con peticiones
-// simultáneas.
+// A fixed window stored in PostgreSQL: it works with several instances and doesn't need
+// Redis. The upsert is atomic, so simultaneous requests can't slip through.
 export async function rateLimit(key: string, limit: number, windowMinutes: number): Promise<RateLimitResult> {
   const db = getDb();
   const resetAt = sql`now() + make_interval(mins => ${windowMinutes})`;
@@ -35,8 +34,8 @@ export async function rateLimit(key: string, limit: number, windowMinutes: numbe
   };
 }
 
-// Se usa el último valor de la cabecera, que es el que añade el proxy inverso:
-// los anteriores los puede inventar el cliente.
+// The last value of the header is used, which is the one added by the reverse proxy: the
+// client can make up the earlier ones.
 export async function clientIp(): Promise<string> {
   const forwarded = (await headers()).get(getEnv().CLIENT_IP_HEADER);
   return forwarded?.split(",").at(-1)?.trim() || "unknown";

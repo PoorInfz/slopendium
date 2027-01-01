@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
   };
 }
 
-// La dirección se enseña entera: el nombre de la red no garantiza a dónde lleva.
+// The address is shown in full: the network's name doesn't guarantee where it leads.
 const readable = (url: string) => {
   const { host, pathname } = new URL(url);
   return `${host.replace(/^www\./, "")}${pathname.replace(/\/$/, "")}`;
@@ -72,7 +72,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
   const { username } = await params;
   const [user, viewer] = await Promise.all([findProfile(username), getCurrentUser()]);
   if (!user) notFound();
-  // Una sola dirección por persona, se escriba como se escriba.
+  // A single address per person, however it's typed.
   if (user.username !== username) permanentRedirect(`/u/${user.username}`);
 
   const activity = await getProfileActivity(user.id);
@@ -142,7 +142,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
 
       {isEmpty && <p className="mt-14 text-lg">{isOwn ? text.emptyOwn : text.empty}</p>}
       {games.length > 0 && (
-        <Panel id="juegos" title={text.gamesTitle}>
+        <Panel id="games" title={text.gamesTitle}>
           <GameShelf games={games} priority />
         </Panel>
       )}
@@ -152,7 +152,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
         </Panel>
       )}
       {teams.length > 0 && (
-        <Panel id="equipos" title={text.teamsTitle}>
+        <Panel id="teams" title={text.teamsTitle}>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {teams.map((team) => (
               <li key={team.slug} className="rounded-xl border border-line bg-raised p-5">
@@ -170,7 +170,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
       )}
       <div className="grid gap-x-14 lg:grid-cols-2">
         {reviews.length > 0 && (
-          <Panel id="valoraciones" title={text.reviewsTitle}>
+          <Panel id="reviews" title={text.reviewsTitle}>
             <ul className="divide-y divide-line">
               {reviews.map(({ id, slug, score, ...review }) => (
                 <Entry key={id} href={`/games/${slug}?tab=reviews`} {...review}>
@@ -181,7 +181,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[username]">
           </Panel>
         )}
         {messages.length > 0 && (
-          <Panel id="mensajes" title={text.messagesTitle}>
+          <Panel id="messages" title={text.messagesTitle}>
             <ul className="divide-y divide-line">
               {messages.map(({ id, ...message }) => (
                 <Entry key={id} {...message} />

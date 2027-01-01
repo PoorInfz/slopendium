@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Compila la web y prepara slopendium-server.tar.gz, listo para instala.sh. Sirve para x64 y arm64.
-# Se hace fuera del servidor porque compilar pide unos 1500 MB de memoria.
+# Builds the site and prepares slopendium-server.tar.gz, ready for install.sh. Works on x64 and arm64.
+# It is done away from the server because building takes about 1500 MB of memory.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="${1:-slopendium-server.tar.gz}"
@@ -13,9 +13,9 @@ cp -r .next/standalone "$root/app"
 cp -r .next/static "$root/app/.next/static"
 cp -r public drizzle dist-scripts "$root/app/"
 rm -rf "$root"/app/.env* "$root/app/uploads"
-cp server/instala.sh LICENSE "$root/"
+cp server/install.sh server/instala.sh LICENSE "$root/"
 
-# Las piezas compiladas que usan las imágenes y las contraseñas, para los dos procesadores.
+# The compiled parts used by images and passwords, for both processors.
 modules=$root/app/node_modules
 rm -rf "$modules"/@img/*musl* "$modules/@img/sharp-wasm32" "$modules"/@node-rs/*musl*
 for name in @img/sharp-linux @img/sharp-libvips-linux @node-rs/argon2-linux; do

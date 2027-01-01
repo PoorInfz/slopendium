@@ -3,8 +3,8 @@ import { Plate } from "./plate";
 
 export function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-titulo`} className="mt-14">
-      <h2 id={`${id}-titulo`} className="heading mb-5 text-3xl">
+    <section id={id} aria-labelledby={`${id}-title`} className="mt-14">
+      <h2 id={`${id}-title`} className="heading mb-5 text-3xl">
         {title}
       </h2>
       {children}

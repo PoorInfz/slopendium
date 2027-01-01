@@ -3,7 +3,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { aiProposals, games, users } from "@/db/schema";
 
-// Un sitemap admite 50.000 direcciones: se reparten entre los tres tipos.
+// A sitemap allows 50,000 addresses: they're split among the three types.
 const MAX_ENTRIES = 16_000;
 
 export async function getSitemapEntries() {
@@ -21,7 +21,7 @@ export async function getSitemapEntries() {
       .where(eq(aiProposals.moderationStatus, "PUBLISHED"))
       .orderBy(desc(aiProposals.updatedAt))
       .limit(MAX_ENTRIES),
-    // Solo perfiles con algo publicado: los vacíos no aportan nada a un buscador.
+    // Only profiles with something published: empty ones add nothing for a search engine.
     db
       .select({ username: users.username })
       .from(users)

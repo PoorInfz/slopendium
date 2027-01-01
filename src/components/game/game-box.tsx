@@ -31,8 +31,8 @@ const SIZES = "(min-width: 1024px) 19rem, (min-width: 640px) 36vw, 50vw";
 
 type BoxProps = { game: BoxGame; instructions: string; title?: ReactNode; action?: string; priority?: boolean };
 
-// Caja con volumen: lomo, bandeja con el cartucho y tapa. La cara interior de la
-// tapa lleva el librillo de instrucciones. La abre BoxStage.
+// A box with depth: spine, tray with the cartridge, and lid. The inside of the lid holds
+// the instruction booklet. BoxStage opens it.
 export function Box({ game, instructions, title, action, priority }: BoxProps) {
   const { game: text } = useDictionary();
   return (

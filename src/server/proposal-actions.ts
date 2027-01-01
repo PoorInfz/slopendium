@@ -34,9 +34,9 @@ async function onProposal(
   });
 }
 
-// --- Publicar y editar -----------------------------------------------------
+// --- Publishing and editing ------------------------------------------------
 
-// /ai-lab/new es el formulario: ninguna propuesta puede ocupar esa dirección.
+// /ai-lab/new is the form: no proposal can take that address.
 const RESERVED_SLUGS = new Set(["new"]);
 
 export async function saveProposalAction(slug: string | null, input: ProposalInput): Promise<SaveResult> {
@@ -52,7 +52,7 @@ export async function saveProposalAction(slug: string | null, input: ProposalInp
   if (slug && !current) return { message: errors.forbidden };
 
   const fieldErrors: FieldErrors = {};
-  // "Publicada en catálogo" lo decide el enlace con un juego, no el formulario.
+  // "Published in the catalogue" is decided by the link to a game, not by the form.
   if ((data.status === "RELEASED") !== Boolean(current?.linkedGameId)) fieldErrors.status = "releasedOnly";
   if (data.remixOfGameId && data.remixOfGameId !== current?.remixOfGameId) {
     const [game] = await getDb()
@@ -66,7 +66,7 @@ export async function saveProposalAction(slug: string | null, input: ProposalInp
   const limit = await rateLimit(`${current ? "edit" : "publish"}-proposal:${user.id}`, current ? 60 : 10, 60);
   if (!limit.allowed) return { message: format(errors.rateLimited, { minutes: limit.retryAfterMinutes }) };
 
-  // Un valor undefined no llega a guardarse: así se quita el enlace.
+  // An undefined value is never saved: this is how the link gets removed.
   const values = { ...data, socialLinks: { ...current?.socialLinks, discord: discordUrl ?? undefined } };
 
   if (current) {
@@ -95,25 +95,25 @@ async function insertProposal(
       if (uniqueViolation(error) !== "ai_proposals_slug_unique") throw error;
     }
   }
-  throw new Error(`No se encontró una dirección libre para "${base}"`);
+  throw new Error(`No free address found for "${base}"`);
 }
 
 export async function deleteProposalAction(slug: string): Promise<void> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const proposal = await findEditableProposal(slug, user);
-  if (!proposal) throw new Error("No tienes permiso para borrar esta propuesta");
-  if (!(await rateLimit(`delete:${user.id}`, 30, 60)).allowed) throw new Error("Demasiados borrados seguidos");
+  if (!proposal) throw new Error("You don't have permission to delete this proposal");
+  if (!(await rateLimit(`delete:${user.id}`, 30, 60)).allowed) throw new Error("Too many deletions in a row");
   await getDb().delete(aiProposals).where(eq(aiProposals.id, proposal.id));
   redirect("/ai-lab");
 }
 
-// --- Votos -----------------------------------------------------------------
+// --- Votes -----------------------------------------------------------------
 
 export async function toggleProposalVoteAction(slug: string): Promise<ActionResult> {
   return onProposal(slug, { name: "vote", perHour: 200 }, (proposal, user) =>
     getDb().transaction(async (tx) => {
-      // Pone en cola los votos simultáneos para que el recuento sea exacto.
+      // Queues simultaneous votes so the count is exact.
       await tx.select({ id: aiProposals.id }).from(aiProposals).where(eq(aiProposals.id, proposal.id)).for("update");
       const mine = and(eq(aiProposalVotes.proposalId, proposal.id), eq(aiProposalVotes.userId, user.id));
       const removed = await tx.delete(aiProposalVotes).where(mine).returning({ id: aiProposalVotes.proposalId });
@@ -128,7 +128,7 @@ export async function toggleProposalVoteAction(slug: string): Promise<ActionResu
   );
 }
 
-// --- Aportaciones ----------------------------------------------------------
+// --- Contributions ---------------------------------------------------------
 
 async function findComment(proposalId: string, id: string) {
   const [comment] = await getDb()
@@ -174,7 +174,7 @@ export async function editCommentAction(slug: string, id: string, body: string):
   });
 }
 
-// Igual que en el feedback: con respuestas se vacía y sin ellas se borra.
+// Same as in feedback: with replies it's cleared, without them it's deleted.
 export async function deleteCommentAction(slug: string, id: string): Promise<ActionResult> {
   return onProposal(slug, { name: "feedback", perHour: 60 }, async (proposal, user) => {
     const comment = await findComment(proposal.id, id);
@@ -193,7 +193,7 @@ export async function deleteCommentAction(slug: string, id: string): Promise<Act
   });
 }
 
-// --- Equipo ----------------------------------------------------------------
+// --- Team ------------------------------------------------------------------
 
 export async function joinTeamAction(slug: string, role: string, note: string): Promise<ActionResult> {
   const parsed = joinSchema.safeParse({ role, note });
@@ -210,7 +210,7 @@ export async function joinTeamAction(slug: string, role: string, note: string): 
   });
 }
 
-// Cada persona puede salir; quien publicó la idea puede quitar a cualquiera.
+// Anyone can leave; whoever posted the idea can remove anyone.
 export async function leaveTeamAction(slug: string, userId: string): Promise<ActionResult> {
   return onProposal(slug, { name: "join-team", perHour: 60 }, async (proposal, user) => {
     if (user.id !== userId && user.id !== proposal.authorId && user.role !== "ADMIN") return failure("forbidden");
@@ -225,7 +225,7 @@ export async function leaveTeamAction(slug: string, userId: string): Promise<Act
   });
 }
 
-// --- Paso al catálogo ------------------------------------------------------
+// --- Moving to the catalogue -----------------------------------------------
 
 export async function linkGameAction(slug: string, gameSlug: string): Promise<ActionResult> {
   return onProposal(slug, { name: "link-game", perHour: 30 }, async (_proposal, user) => {

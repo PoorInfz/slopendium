@@ -2,9 +2,9 @@ import type { Components } from "react-markdown";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-// react-markdown no interpreta HTML y descarta las URL que no sean http, https,
-// mailto o relativas, así que javascript: y data: no llegan a la página.
-// Los títulos bajan de nivel para no competir con los de la ficha.
+// react-markdown doesn't interpret HTML and drops URLs that aren't http, https, mailto or
+// relative, so javascript: and data: never reach the page. Headings move down a level so
+// they don't compete with the page's own.
 const components: Components = {
   h1: ({ children }) => <h3>{children}</h3>,
   h2: ({ children }) => <h3>{children}</h3>,
@@ -16,7 +16,7 @@ const components: Components = {
     </a>
   ),
   img: ({ src, alt }) => (
-    // Son imágenes de cualquier dominio: next/image exigiría autorizarlos todos.
+    // These are images from any domain: next/image would need all of them allowed.
     // eslint-disable-next-line @next/next/no-img-element
     <img src={typeof src === "string" ? src : undefined} alt={alt ?? ""} loading="lazy" referrerPolicy="no-referrer" />
   ),

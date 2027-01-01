@@ -13,22 +13,22 @@ const demoEmail = (username: string) => `${username}@demo.example.org`;
 
 function first<Row>(rows: Row[]): Row {
   const [row] = rows;
-  if (!row) throw new Error("La inserción no devolvió ninguna fila");
+  if (!row) throw new Error("The insert didn't return a row");
   return row;
 }
 
 run(async () => {
   const reset = process.argv.includes("--reset");
   const password = process.env.SEED_PASSWORD || randomBytes(9).toString("base64url");
-  if (password.length < 10) throw new Error("SEED_PASSWORD necesita al menos 10 caracteres.");
+  if (password.length < 10) throw new Error("SEED_PASSWORD needs at least 10 characters.");
 
   const { db, close } = openDatabase();
   try {
-    // Todo o nada: si algo falla, la base queda como estaba.
+    // All or nothing: if something fails, the database stays as it was.
     const seeded = await db.transaction(async (tx) => {
       const isDemo = inArray(t.users.email, usernames.map(demoEmail));
       if (reset) {
-        // El contenido de las cuentas de ejemplo se borra en cascada.
+        // The example accounts' content is deleted by cascade.
         await tx.delete(t.users).where(isDemo);
       } else {
         const existing = first(await tx.select({ total: count() }).from(t.users).where(isDemo));
@@ -50,7 +50,7 @@ run(async () => {
       const ids = new Map(created.map((user) => [user.username, user.id]));
       const userId = (username: DemoUsername) => {
         const id = ids.get(username);
-        if (!id) throw new Error(`Usuario de ejemplo desconocido: ${username}`);
+        if (!id) throw new Error(`Unknown example user: ${username}`);
         return id;
       };
 
@@ -72,7 +72,7 @@ run(async () => {
           game.upvotes.map((user, index) => ({
             userId: userId(user),
             gameId,
-            // Repartidos entre la publicación y hoy.
+            // Spread between the publication date and today.
             createdAt: daysAgo((game.daysAgo * index) / game.upvotes.length),
           })),
         );
@@ -198,7 +198,7 @@ run(async () => {
         }
       }
 
-      // Los remixes se enlazan al final, cuando ya existen los dos extremos.
+      // Remixes are linked at the end, once both sides exist.
       for (const { values, remixOf } of DEMO_GAMES) {
         if (!remixOf) continue;
         const [proposal] = await tx
@@ -225,7 +225,7 @@ run(async () => {
         });
       }
 
-      // Los totales salen de las filas reales, no de números escritos a mano.
+      // The totals come from the real rows, not from handwritten numbers.
       const demoIds = [...ids.values()];
       await tx
         .update(t.games)
@@ -247,12 +247,14 @@ run(async () => {
     });
 
     if (!seeded) {
-      console.log("Los datos de ejemplo ya estaban cargados. Usa --reset para volver a crearlos.");
+      console.log("The example data was already loaded. Use --reset to create it again.");
       return;
     }
-    console.log(`Datos de ejemplo cargados: ${DEMO_GAMES.length} juegos y ${DEMO_PROPOSALS.length} propuestas.`);
-    console.log(`Cuentas: ${usernames.join(", ")}`);
-    console.log(process.env.SEED_PASSWORD ? "Contraseña: la de SEED_PASSWORD" : `Contraseña de todas: ${password}`);
+    console.log(`Example data loaded: ${DEMO_GAMES.length} games and ${DEMO_PROPOSALS.length} proposals.`);
+    console.log(`Accounts: ${usernames.join(", ")}`);
+    console.log(
+      process.env.SEED_PASSWORD ? "Password: the one in SEED_PASSWORD" : `Password for all of them: ${password}`,
+    );
   } finally {
     await close();
   }

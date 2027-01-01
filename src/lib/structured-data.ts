@@ -3,7 +3,7 @@ import { CLOSED_SOURCE } from "./catalog";
 import { getEnv } from "./env";
 import { defaultDictionary } from "./i18n";
 
-// Datos de schema.org para que los buscadores entiendan la ficha.
+// schema.org data so search engines understand the page.
 export function gameStructuredData(game: Game): string {
   const { APP_URL } = getEnv();
   const { genre, platform } = defaultDictionary;
@@ -28,6 +28,6 @@ export function gameStructuredData(game: Game): string {
         ? { "@type": "AggregateRating", ratingValue: game.avgRating, ratingCount: game.ratingsCount, bestRating: 5 }
         : undefined,
   };
-  // Un título con </script> no puede cerrar la etiqueta que lo contiene.
+  // A title with </script> can't close the tag that contains it.
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

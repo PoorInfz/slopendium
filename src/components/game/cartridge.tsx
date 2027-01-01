@@ -5,7 +5,7 @@ import { Corners } from "@/components/brand/corners";
 
 type CartridgeProps = { title: string; image: string; sizes: string; alt?: string; eager?: boolean };
 
-// Relieve moldeado: cada trazo se dibuja dos veces, con luz y con sombra.
+// Moulded relief: each stroke is drawn twice, once lit and once in shadow.
 function Relief({ children }: { children: ReactNode }) {
   return (
     <>
@@ -38,9 +38,9 @@ const GRIPS = [
 ];
 
 export function Cartridge({ title, image, sizes, alt = "", eager = false }: CartridgeProps) {
-  // Cada cartucho necesita sus propios identificadores de degradado.
+  // Each cartridge needs its own gradient ids.
   const id = useId();
-  const [body, rim, shine] = [`${id}-carcasa`, `${id}-filo`, `${id}-brillo`];
+  const [body, rim, shine] = [`${id}-shell`, `${id}-rim`, `${id}-shine`];
   return (
     <div className="cart">
       <svg aria-hidden viewBox="0 0 200 212" className="cart-body" fill="none" strokeWidth="1.3">
@@ -61,7 +61,7 @@ export function Cartridge({ title, image, sizes, alt = "", eager = false }: Cart
             <stop offset="1" stopColor="#000000" stopOpacity="0.3" />
           </linearGradient>
         </defs>
-        {/* Placa y contactos, por detrás de la carcasa */}
+        {/* Board and contacts, behind the shell */}
         <path fill="#17161b" d="M24 178h152v32H24z" />
         <path stroke="#45c7ff" strokeOpacity="0.45" strokeWidth="0.7" d="M26 183h148" />
         {CONTACTS.map((x) => (
@@ -70,7 +70,7 @@ export function Cartridge({ title, image, sizes, alt = "", eager = false }: Cart
             <path fill="#fff0c4" d={`M${x + 0.9} 186h1.5v22h-1.5z`} />
           </g>
         ))}
-        {/* Carcasa con filo metálico de tres colores */}
+        {/* Shell with a three-colour metal edge */}
         <path
           fill={`url(#${body})`}
           stroke={`url(#${rim})`}
@@ -91,7 +91,7 @@ export function Cartridge({ title, image, sizes, alt = "", eager = false }: Cart
           ))}
           <path d="M100 172l-7-8h14z" />
         </Relief>
-        {/* Botonera con los pads del logo */}
+        {/* Button panel with the logo's pads */}
         <rect x="52" y="8.5" width="96" height="20" rx="6" fill="#17161b" />
         <path stroke="#ffffff" strokeOpacity="0.18" d="M57 28.9h86" />
         {PADS.map((pad, index) => (
@@ -103,7 +103,7 @@ export function Cartridge({ title, image, sizes, alt = "", eager = false }: Cart
         ))}
         <Screw x={30} y={18} />
         <Screw x={170} y={18} />
-        {/* Hueco donde va pegada la etiqueta */}
+        {/* Recess where the label is stuck */}
         <rect x="19" y="33" width="162" height="126" rx="5" fill="#17161b" stroke={`url(#${rim})`} strokeWidth="1.2" />
         <path stroke="#ffffff" strokeOpacity="0.14" d="M22 159.6h156" />
       </svg>
@@ -121,7 +121,7 @@ export function Cartridge({ title, image, sizes, alt = "", eager = false }: Cart
   );
 }
 
-// Bandeja de la caja, con el hueco forrado del cartucho, sus pestañas y el isotipo en relieve.
+// The box's tray, with the lined recess for the cartridge, its clips and the embossed logo.
 export function Tray({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
     <div className="tray">
@@ -146,7 +146,7 @@ export function Tray({ children, footer }: { children: ReactNode; footer?: React
   );
 }
 
-// Interior de la tapa: librillo grapado, con cinta de seda y sujeto por cuatro pestañas.
+// Inside of the lid: a stapled booklet with a silk ribbon, held by four clips.
 export function Booklet({ children }: { children: ReactNode }) {
   return (
     <div className="shell shell-inside">

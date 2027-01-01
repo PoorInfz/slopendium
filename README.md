@@ -1,199 +1,195 @@
 # Slopendium
 
-[![They call it slop. We call it a collection.](docs/portada.jpg)](https://slopendium.com)
+[![They call it slop. We call it a collection.](docs/cover.jpg)](https://slopendium.com)
 
 **The open-source catalogue of AI-made games.** Every game is a box you can open, with its instructions and the prompts behind it. Play them at **[slopendium.com](https://slopendium.com)**.
 
-Made a game with AI? [Add it](https://slopendium.com/submit): it's free, and open and closed source are both welcome. Found a bug or have an idea? [Open an issue](https://github.com/PoorInfz/slopendium/issues) or say hi to [@slopendium](https://x.com/slopendium). The rest of this README is in Spanish.
+Made a game with AI? [Add it](https://slopendium.com/submit): it's free, and open and closed source are both welcome. Found a bug or have an idea? [Open an issue](https://github.com/PoorInfz/slopendium/issues) or say hi to [@slopendium](https://x.com/slopendium).
 
----
+The name joins *slop* and *compendium*. It laughs at the label, never at the people who make the games.
 
-**They call it slop. We call it a collection.** Catálogo comunitario de juegos hechos con IA, con sus instrucciones y los prompts con los que se hicieron, y laboratorio abierto para diseñar los siguientes.
+The platform is free software under the MIT license. Games can be open or closed source: open ones link their repository and license; closed ones carry their own seal and need a demo, a download or a website.
 
-El nombre une *slop* y *compendium*. Se ríe de la etiqueta, nunca de quien hace los juegos.
+## What's inside
 
-La plataforma es software libre con licencia MIT. Los juegos pueden ser de código abierto o cerrado: los abiertos enlazan su repositorio y su licencia; los cerrados llevan un sello propio y necesitan una demo, una descarga o una web.
+- **Catalogue:** search, filters you can share as a link, and rankings. Each game is a box that opens, with its cartridge and instructions.
+- **Community:** votes, saved games, ratings with a breakdown, and feedback threads with a status.
+- **The Lab:** ideas with a mini design document and seed prompts, a team with roles, and a way to turn them into a game.
+- **Profiles:** each person's games, ideas and contributions, on a memory card.
+- **Languages:** English by default, plus Spanish, Portuguese, French and German from the picker in the header.
+- **Moderation:** a report button and a panel to review, hide and feature.
 
-## Qué incluye
-
-- **Catálogo:** búsqueda, filtros que se comparten por enlace y rankings. Cada juego es una caja que se abre, con su cartucho y sus instrucciones.
-- **Comunidad:** votos, guardados, valoraciones con desglose e hilos de feedback con estado.
-- **The Lab:** ideas con minidiseño y seed prompts, equipo con roles y conversión en juego.
-- **Perfiles:** los juegos, ideas y colaboraciones de cada persona, en una tarjeta de memoria.
-- **Idiomas:** inglés por defecto, y español, portugués, francés y alemán desde el selector de la cabecera.
-- **Moderación:** botón de reportar y panel para revisar, ocultar y destacar.
-
-## Arrancar con Docker
+## Start with Docker
 
 ```sh
 cp .env.example .env
 docker compose up --build -d
-docker compose exec app ./docker-entrypoint.sh seed   # opcional: datos de ejemplo
+docker compose exec app ./docker-entrypoint.sh seed   # optional: example data
 ```
 
-Abre http://localhost:3000. Las migraciones se aplican solas al arrancar.
+Open http://localhost:3000. Migrations are applied automatically on start.
 
-El seed muestra la contraseña de las cuentas de ejemplo (`admin`, `nora_vidal`…). En un sitio público no lo ejecutes: crea un usuario administrador.
+The seed prints the password of the example accounts (`admin`, `nora_vidal`…). Don't run it on a public site: create an administrator instead.
 
-## Arrancar en local
+## Start locally
 
-Necesitas Node.js 22 o posterior.
+You need Node.js 22 or later.
 
 ```sh
 cp .env.example .env
-docker compose up -d db    # o tu propio PostgreSQL 15+, ajustando DATABASE_URL
+docker compose up -d db    # or your own PostgreSQL 15+, adjusting DATABASE_URL
 npm install
 npm run db:migrate
 npm run db:seed
 npm run dev
 ```
 
-## Publicarlo en Cloudflare
+## Publish it on Cloudflare
 
-La carpeta [`cloudflare`](cloudflare/README.md) tiene la configuración y una guía paso a paso: la web en Containers, las imágenes en R2 y la base de datos en PlanetScale desde el mismo panel.
+The [`cloudflare`](cloudflare/README.md) folder has the configuration and a step-by-step guide: the site on Containers, the images on R2 and the database on PlanetScale, all from the same dashboard.
 
-Para tenerla gratis en `pages.dev` con un servidor tuyo detrás, sigue [`server`](server/README.md).
+To have it for free on `pages.dev` with a server of your own behind it, follow [`server`](server/README.md).
 
-## Nombrar a un administrador
-
-```sh
-npm run make-admin -- nombre_de_usuario
-docker compose exec app ./docker-entrypoint.sh make-admin nombre_de_usuario
-```
-
-## Subir un juego desde el servidor
-
-Lo normal es subirlo desde la web. Si ya tienes la ficha preparada, `npm run import-game -- carpeta [usuario]` publica lo que haya en `carpeta/game.json`: los mismos campos que `gameSchema` (en `src/lib/validation/game.ts`), con los archivos de imagen en `thumbnail` y `gallery` en lugar de las direcciones. Sin usuario, sale a nombre de quien administra. Guarda las imágenes en `UPLOADS_DIR`, así que no sirve con S3.
-
-## Privacidad, normas y contacto
-
-Los textos están en `messages/legal`, uno por idioma. Describen lo que hace este código tal y como se instala con [`server`](server/README.md): si cambias qué datos se guardan, dónde o cuánto tiempo, cámbialos también. No son asesoramiento legal: que los revise alguien que sepa antes de fiarte de ellos.
-
-`LEGAL_NAME` y `CONTACT_EMAIL` dicen quién responde de la web y a qué correo escribirle. `SITE_X` es la cuenta de X de la web: sale en la cabecera, el pie y contacto.
-
-## Si alguien olvida su contraseña
-
-La web no envía correos. En el panel, en **Cuentas**, el botón **Enlace de contraseña** crea uno que sirve una vez, durante 24 horas, y se lo mandas tú. Comprueba antes que lo pide la persona dueña de la cuenta: lo más seguro es enviarlo al correo con el que se registró.
-
-En la página de entrada se dice que lo pidan por la página de contacto. Ahí salen `CONTACT_EMAIL`, `SITE_X` y las cuentas de X de quienes administran, si las tienen puestas en su perfil.
-
-Las cuentas que administran no reciben enlaces desde el panel. Para ellas:
+## Make someone an administrator
 
 ```sh
-npm run reset-link -- nombre_de_usuario
-docker compose exec app ./docker-entrypoint.sh reset-link nombre_de_usuario
+npm run make-admin -- username
+docker compose exec app ./docker-entrypoint.sh make-admin username
 ```
 
-## Juegos con crypto
+## Add a game from the server
 
-Quien sube un juego dice si usa crypto y marca los hechos que se cumplen. El nivel de riesgo no lo elige: lo calcula `src/lib/crypto.ts` y sale en la caja, en el catálogo y encima del botón de jugar.
+Games are normally added from the site. If you already have everything prepared, `npm run import-game -- folder [username]` publishes what's in `folder/game.json`: the same fields as `gameSchema` (in `src/lib/validation/game.ts`), with image files in `thumbnail` and `gallery` instead of addresses. Without a username, it goes under the administrator's name. It saves the images in `UPLOADS_DIR`, so it doesn't work with S3.
 
-| Nivel | Cuándo |
+## Privacy, rules and contact
+
+The texts are in `messages/legal`, one per language. They describe what this code does as installed with [`server`](server/README.md): if you change what data is stored, where or for how long, change them too. They aren't legal advice: have someone qualified review them before you rely on them.
+
+`LEGAL_NAME` and `CONTACT_EMAIL` say who is responsible for the site and which address to write to. `SITE_X` is the site's X account: it's shown in the header, the footer and contact.
+
+## If someone forgets their password
+
+The site doesn't send email. In the panel, under **Accounts**, the **Password link** button creates a link that works once, for 24 hours, and you send it yourself. First check that it's the owner of the account who is asking: the safest option is to send it to the email address they signed up with.
+
+The sign-in page tells people to ask for it through the contact page. That page shows `CONTACT_EMAIL`, `SITE_X` and the administrators' X accounts, if they've added them to their profile.
+
+Administrator accounts can't get links from the panel. For those:
+
+```sh
+npm run reset-link -- username
+docker compose exec app ./docker-entrypoint.sh reset-link username
+```
+
+## Games with crypto
+
+Whoever uploads a game says whether it uses crypto and ticks the facts that apply. They don't choose the risk level: `src/lib/crypto.ts` calculates it, and it's shown on the box, in the catalogue and above the play button.
+
+| Level | When |
 | --- | --- |
-| Alto | Hay que pagar para empezar, promete ganancias, tiene apuestas o guarda los fondos de la gente. También con tres motivos menores |
-| Medio | Uno o dos motivos menores: pagar da ventaja, token o NFT con precio, el equipo controla el contrato, wallet obligatoria, sin contrato o sin auditoría enlazados |
-| Menor | Ninguno de los anteriores, o solo red de pruebas |
+| High | You have to pay to start, it promises earnings, it has gambling, or it holds people's funds. Also with three minor reasons |
+| Medium | One or two minor reasons: paying gives an advantage, a token or NFTs with a price, the team controls the contract, a wallet is required, no contract or audit linked |
+| Lower | None of the above, or only a test network |
 
-Los logos de las redes son de [web3icons](https://github.com/0xa3k5/web3icons), con licencia MIT; cada uno es marca de su red.
+The network logos come from [web3icons](https://github.com/0xa3k5/web3icons), under the MIT license; each one is a trademark of its network.
 
-Nadie verifica lo declarado, y la ficha lo avisa. Un administrador puede corregirlo editando el juego, y cualquiera puede reportarlo.
+Nobody verifies what's declared, and the game's page says so. An administrator can correct it by editing the game, and anyone can report it.
 
-## Moderación
+## Moderation
 
-El panel está en `/admin` y solo existe para administradores.
+The panel is at `/admin` and only exists for administrators.
 
-- **Reportes:** agrupados por contenido, primero lo que más gente ha señalado.
-- **En revisión:** con `MODERATION_MODE=manual`, los juegos nuevos esperan aquí. Con `auto` se publican al instante.
-- **Juegos:** buscar, destacar en portada y ocultar.
-- **Ocultos:** todo lo retirado, para poder devolverlo.
+- **Reports:** grouped by content, with what most people have flagged first.
+- **In review:** with `MODERATION_MODE=manual`, new games wait here. With `auto` they're published instantly.
+- **Games:** search, feature on the home page and hide.
+- **Hidden:** everything that was taken down, so it can be put back.
 
-Ocultar no borra. Los juegos e ideas ocultos los sigue viendo su autor; una valoración oculta deja de contar para la nota.
+Hiding doesn't delete. Authors can still see their hidden games and ideas; a hidden rating stops counting towards the score.
 
-## Imágenes
+## Images
 
-Con `STORAGE_DRIVER=local` se guardan en `UPLOADS_DIR` (en Docker, en el volumen `uploads`). Con `STORAGE_DRIVER=s3` van a cualquier bucket compatible; puede ser privado, porque la web las sirve desde `/uploads`. Haz copia de seguridad de ese almacén junto con la de la base de datos.
+With `STORAGE_DRIVER=local` they're saved in `UPLOADS_DIR` (with Docker, in the `uploads` volume). With `STORAGE_DRIVER=s3` they go to any compatible bucket; it can be private, because the site serves them from `/uploads`. Back up that storage along with the database.
 
-Se admiten PNG, JPEG y WebP de hasta 5 MB. El servidor comprueba el contenido real, las convierte a WebP y elimina sus metadatos.
+PNG, JPEG and WebP files up to 5 MB are accepted. The server checks their real content, converts them to WebP and removes their metadata.
 
-## Partidas y datos de repositorios
+## Plays and repository data
 
-- **Partidas:** se suma una al pulsar «Jugar ahora». La misma persona cuenta como mucho una cada 30 minutos por juego. Son partidas abiertas desde este sitio, no las que se juegan en otros.
-- **Repositorios:** la pestaña Contribuir muestra estrellas, tareas abiertas y última actividad de GitHub, GitLab y Codeberg. Se guardan 20 minutos y, si el servicio falla, se enseña el último dato conocido.
-- **Revisión automática:** el servidor mira cada 10 minutos qué repositorios han cambiado, 3 por tanda. Con `GITHUB_TOKEN` o `GITLAB_TOKEN` son 40; ponlo si tu catálogo pasa de unas decenas de juegos.
+- **Plays:** one is added when "Play now" is pressed. The same person counts at most once every 30 minutes per game. These are plays opened from this site, not the ones played elsewhere.
+- **Repositories:** the Contribute tab shows stars, open issues and latest activity from GitHub, GitLab and Codeberg. They're kept for 20 minutes and, if the service fails, the last known data is shown.
+- **Automatic checks:** every 10 minutes the server looks at which repositories have changed, 3 per batch. With `GITHUB_TOKEN` or `GITLAB_TOKEN` it's 40; set one if your catalogue grows past a few dozen games.
 
 ## Rankings
 
-| Lista | Cómo se ordena |
+| List | How it's sorted |
 | --- | --- |
-| Trending | Votos, guardados, valoraciones, comentarios y partidas de los últimos 14 días. Lo de hace 3 días vale la mitad y lo del propio autor no cuenta. |
-| Actualizados | Último cambio de la ficha o última actividad del repositorio, lo más reciente. Guardar la ficha sin cambios no cuenta. |
-| Añadidos recientemente | Fecha de publicación. |
-| Más votados | Total de votos. |
-| Los que más retienen | Porcentaje de jugadores que vuelven otro día. Hacen falta 5 jugadores, y con pocos el puesto se calcula con prudencia. |
+| Trending | Votes, saves, ratings, comments and plays from the last 14 days. What happened 3 days ago is worth half, and what the author does doesn't count. |
+| Recently updated | Latest change to the page or latest repository activity, whichever is newer. Saving the page without changes doesn't count. |
+| Recently added | Publication date. |
+| Most voted | Total votes. |
+| Most returned to | Percentage of players who come back another day. It takes 5 players, and with few of them the position is calculated cautiously. |
 
-La retención solo cuenta a quien juega con la sesión iniciada: a las visitas anónimas no se les pone ninguna cookie de seguimiento.
+Retention only counts people who play while signed in: anonymous visitors get no tracking cookie.
 
 ## The Lab
 
-Una idea se publica con su minidiseño y sus seed prompts, recibe votos y aportaciones, y reúne equipo. Cuando ya se puede jugar, «Convertir en juego» rellena la ficha del catálogo con lo escrito y enlaza las dos páginas. También se puede enlazar un juego ya subido, o deshacer el enlace.
+An idea is published with its mini design document and seed prompts, gets votes and contributions, and gathers a team. Once it can be played, "Turn it into a game" fills in the catalogue page with what was already written and links the two. You can also link a game that's already uploaded, or undo the link.
 
-## Compartir un juego
+## Share a game
 
-El botón «Compartir» de cada ficha da la caja como imagen de 1080 × 1350 y el badge, para una web o un README. La imagen está en `/api/games/mi-juego/box.png` y los enlaces a la ficha enseñan la misma caja.
+The "Share" button on each game gives you its box as a 1080 × 1350 image and a badge, for a website or a README. The image is at `/api/games/my-game/box.png`, and links to the game show the same box.
 
 ```md
-[![Mi juego en Slopendium](https://tu-sitio/api/games/mi-juego/badge.svg)](https://tu-sitio/games/mi-juego)
+[![My game on Slopendium](https://your-site/api/games/my-game/badge.svg)](https://your-site/games/my-game)
 ```
 
-## Comandos
+## Commands
 
-| Comando | Qué hace |
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` y `npm start` | Compila y arranca la versión de producción |
-| `npm run format` | Da formato al código con Prettier |
-| `npm run typecheck` y `npm run lint` | Comprueban tipos y estilo |
-| `npm test` | Ejecuta los tests. Con `TEST_DATABASE_URL`, también los de base de datos |
-| `npm run db:generate` | Crea una migración a partir de `src/db/schema.ts` |
-| `npm run db:migrate` | Aplica las migraciones pendientes |
-| `npm run db:seed` | Carga los datos de ejemplo; con `-- --reset` los vuelve a crear |
+| `npm run dev` | Development server |
+| `npm run build` and `npm start` | Build and start the production version |
+| `npm run format` | Formats the code with Prettier |
+| `npm run typecheck` and `npm run lint` | Check types and style |
+| `npm test` | Runs the tests. With `TEST_DATABASE_URL`, the database ones too |
+| `npm run db:generate` | Creates a migration from `src/db/schema.ts` |
+| `npm run db:migrate` | Applies pending migrations |
+| `npm run db:seed` | Loads the example data; with `-- --reset` it creates it again |
 
-## Idiomas
+## Languages
 
-El sitio sale en inglés hasta que alguien elige otro idioma en la cabecera. La elección se guarda en una cookie (`sl_lang`). Se traduce la interfaz; lo que escribe cada persona se queda en su idioma. Los badges, las imágenes para redes y lo que leen los buscadores salen siempre en inglés.
+The site is in English until someone chooses another language in the header. The choice is stored in a cookie (`sl_lang`). The interface is translated; what each person writes stays in their language. Badges, social images and what search engines read are always in English.
 
-Para añadir un idioma:
+To add a language:
 
-1. Ponlo en `src/lib/locales.ts`.
-2. Copia `messages/en.ts`, por ejemplo como `messages/it.ts`, y traduce los textos. TypeScript y `npm test` avisan si falta alguno.
-3. Regístralo en `src/lib/i18n.ts` y en `cloudflare/src/unavailable.ts`.
+1. Put it in `src/lib/locales.ts`.
+2. Copy `messages/en.ts`, for example as `messages/it.ts`, and translate the texts. Do the same in `messages/legal`. TypeScript and `npm test` warn you if any is missing.
+3. Register it in `src/lib/i18n.ts`, `src/lib/legal.ts` and `cloudflare/src/unavailable.ts`.
 
-Para cambiar el idioma por defecto, edita `DEFAULT_LOCALE` en `src/lib/locales.ts`.
+To change the default language, edit `DEFAULT_LOCALE` in `src/lib/locales.ts`.
 
-## Límites de uso
+## Usage limits
 
-Se guardan en PostgreSQL, así que sirven con varias instancias.
+They're stored in PostgreSQL, so they work with several instances.
 
-| Acción | Límite |
+| Action | Limit |
 | --- | --- |
-| Entrar | 8 intentos cada 15 minutos por IP y cuenta, y 50 por cuenta |
-| Crear cuentas | 10 por hora e IP |
-| Entrar con GitHub o GitLab | 30 cada 15 minutos por IP |
-| Publicar juegos o ideas | 10 de cada por hora |
-| Subir imágenes | 60 por hora |
-| Escribir feedback o aportaciones | 30 por hora |
-| Votar y guardar | 200 por hora |
-| Reportar | 20 por hora |
+| Sign in | 8 attempts every 15 minutes per IP and account, and 50 per account |
+| Create accounts | 10 per hour and IP |
+| Sign in with GitHub or GitLab | 30 every 15 minutes per IP |
+| Publish games or ideas | 10 of each per hour |
+| Upload images | 60 per hour |
+| Write feedback or contributions | 30 per hour |
+| Vote and save | 200 per hour |
+| Report | 20 per hour |
 
-## Publicarlo en un servidor propio
+## Publish it on your own server
 
-- Pon delante un proxy inverso con HTTPS que añada `X-Forwarded-For` y conserve `Host`. El límite de intentos usa esa IP.
-- Define `APP_URL` con `https://` para que las cookies se marquen como `Secure`.
-- Limita el tamaño de las peticiones a 6 MB en el proxy.
-- Cambia `POSTGRES_PASSWORD` antes del primer arranque.
+- Put a reverse proxy with HTTPS in front that adds `X-Forwarded-For` and keeps `Host`. The attempt limit uses that IP.
+- Set `APP_URL` with `https://` so cookies are marked as `Secure`.
+- Limit request size to 6 MB in the proxy.
+- Change `POSTGRES_PASSWORD` before the first start.
 
-Todas las variables están explicadas en [`.env.example`](.env.example).
+Every variable is explained in [`.env.example`](.env.example).
 
-## Contribuir
+## Contribute
 
-Lee [CONTRIBUTING.md](CONTRIBUTING.md). Licencia [MIT](LICENSE).
+Read [CONTRIBUTING.md](CONTRIBUTING.md). [MIT](LICENSE) license.

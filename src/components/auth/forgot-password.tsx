@@ -3,7 +3,8 @@ import { getEnv } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n";
 import { getAdminContacts } from "@/server/moderation";
 
-// La web no envía correos: el enlace para elegir otra contraseña lo da quien administra.
+// The site doesn't send email: an administrator hands out the link to choose a new
+// password.
 export async function ForgotPassword() {
   const { auth, footer } = await getDictionary();
   const { CONTACT_EMAIL, SITE_X } = getEnv();

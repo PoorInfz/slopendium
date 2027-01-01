@@ -12,10 +12,10 @@ type DesignTabProps = { proposal: Proposal; remixes: Awaited<ReturnType<typeof g
 export function DesignTab({ proposal, remixes }: DesignTabProps) {
   const { proposal: text } = useDictionary();
   const sections = [
-    { id: "bucle", title: text.coreLoop, body: proposal.gddCoreLoopMd },
-    { id: "mecanicas", title: text.mechanics, body: proposal.gddMechanicsMd },
-    { id: "estilo", title: text.visualStyle, body: proposal.gddVisualStyleMd },
-    { id: "arquitectura", title: text.architecture, body: proposal.gddArchitectureMd },
+    { id: "core-loop", title: text.coreLoop, body: proposal.gddCoreLoopMd },
+    { id: "mechanics", title: text.mechanics, body: proposal.gddMechanicsMd },
+    { id: "visual-style", title: text.visualStyle, body: proposal.gddVisualStyleMd },
+    { id: "architecture", title: text.architecture, body: proposal.gddArchitectureMd },
   ];
   return (
     <>

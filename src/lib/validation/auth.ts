@@ -3,7 +3,7 @@ import { type FieldErrors, key } from "./form";
 
 export const USERNAME_PATTERN = /^[a-z0-9][a-z0-9_-]{2,23}$/i;
 
-// Rutas y nombres que darían pie a confusión o suplantación.
+// Paths and names that could cause confusion or impersonation.
 export const RESERVED_USERNAMES: ReadonlySet<string> = new Set([
   "admin",
   "administrator",
@@ -58,8 +58,8 @@ export const loginSchema = z.object({
 
 export const resetSchema = z.object({ token: z.string().min(1).max(100), password: newPasswordSchema });
 
-// La contraseña actual falta en las cuentas que solo entran con un proveedor.
-// Las acciones comprueban si la cuenta tiene una.
+// The current password is missing for accounts that only sign in with a provider. The
+// actions check whether the account has one.
 export const passwordSchema = z.object({ current: currentPasswordSchema.optional(), password: newPasswordSchema });
 
 export const deleteAccountSchema = z.object({
@@ -69,8 +69,8 @@ export const deleteAccountSchema = z.object({
 
 export type FormState = {
   fieldErrors?: FieldErrors;
-  // Mensaje general ya traducido.
+  // General message, already translated.
   message?: string;
-  // Se devuelve lo escrito, salvo la contraseña, para no vaciar el formulario.
+  // What was typed is sent back, except the password, so the form isn't cleared.
   values?: Record<string, string>;
 };

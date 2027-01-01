@@ -7,7 +7,7 @@ import { getEnv } from "@/lib/env";
 export type OAuthProfile = {
   id: string;
   login: string;
-  // Solo un correo verificado por el proveedor.
+  // Only an email address the provider has verified.
   email: string | null;
   avatarUrl: string | null;
 };
@@ -23,7 +23,7 @@ type ProviderConfig = {
 
 async function requestJson<T>(url: string, schema: z.ZodType<T>, init: RequestInit): Promise<T> {
   const response = await fetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`${new URL(url).host} respondió ${response.status}`);
+  if (!response.ok) throw new Error(`${new URL(url).host} responded with ${response.status}`);
   return schema.parse(await response.json());
 }
 
@@ -104,7 +104,7 @@ const callbackUrl = (provider: OAuthProvider) => `${getEnv().APP_URL}/api/auth/$
 
 function requireConfig(provider: OAuthProvider): ProviderConfig {
   const config = getConfig(provider);
-  if (!config) throw new Error(`El proveedor ${provider} no está configurado`);
+  if (!config) throw new Error(`The ${provider} provider isn't configured`);
   return config;
 }
 

@@ -11,6 +11,6 @@ export function DictionaryProvider({ dictionary, children }: { dictionary: Dicti
 
 export function useDictionary(): Dictionary {
   const dictionary = use(DictionaryContext);
-  if (!dictionary) throw new Error("useDictionary necesita un DictionaryProvider");
+  if (!dictionary) throw new Error("useDictionary needs a DictionaryProvider");
   return dictionary;
 }

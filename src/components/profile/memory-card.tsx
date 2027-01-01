@@ -12,12 +12,12 @@ type MemoryCardProps = {
   teams: number;
 };
 
-// El perfil es una tarjeta de memoria: cada bloque ocupado es algo que esa
-// persona ha hecho aquí. Juegos en lima, ideas en coral, equipos en cian.
+// A profile is a memory card: each used block is something that person has made here. Games
+// in lime, ideas in coral, teams in cyan.
 export function MemoryCard({ username, avatarUrl, games, ideas, teams }: MemoryCardProps) {
   const { profile } = useDictionary();
   const id = useId();
-  const [body, rim] = [`${id}-carcasa`, `${id}-filo`];
+  const [body, rim] = [`${id}-shell`, `${id}-rim`];
   const blocks = [
     ...Array<string>(games).fill("var(--play)"),
     ...Array<string>(ideas).fill("var(--lab)"),
@@ -38,7 +38,7 @@ export function MemoryCard({ username, avatarUrl, games, ideas, teams }: MemoryC
             <stop offset="0.95" stopColor="#45c7ff" />
           </linearGradient>
         </defs>
-        {/* Esquina cortada, como las tarjetas que solo entran de un lado */}
+        {/* Cut corner, like cards that only fit one way round */}
         <path
           fill={`url(#${body})`}
           stroke={`url(#${rim})`}
@@ -46,7 +46,7 @@ export function MemoryCard({ username, avatarUrl, games, ideas, teams }: MemoryC
           d="M16 1.5h170q6 0 10 4l38 38q4.500 4 4.500 10v229q0 16-16 16H16q-14.500 0-14.500-16V17.500q0-16 14.500-16z"
         />
         <path stroke="#ffffff" strokeOpacity="0.2" d="M8 282V18q0-9 9-9h168" />
-        {/* Ranuras de agarre */}
+        {/* Grip grooves */}
         {[14, 21, 28].map((y) => (
           <path key={y} stroke="#0c0b0e" strokeWidth="3" strokeLinecap="round" d={`M70 ${y}h84`} />
         ))}
@@ -58,7 +58,7 @@ export function MemoryCard({ username, avatarUrl, games, ideas, teams }: MemoryC
       </svg>
       <div aria-hidden className="memcard-face">
         {avatarUrl ? (
-          // La foto viene de GitHub o GitLab: next/image exigiría autorizar cada dominio.
+          // The photo comes from GitHub or GitLab: next/image would need every domain allowed.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatarUrl} alt="" referrerPolicy="no-referrer" />
         ) : (
@@ -66,7 +66,7 @@ export function MemoryCard({ username, avatarUrl, games, ideas, teams }: MemoryC
         )}
       </div>
       <p aria-hidden className="memcard-name">
-        {/* Un nombre largo se parte por sus guiones, no a mitad de palabra. */}
+        {/* A long name breaks at its hyphens, not in the middle of a word. */}
         <span>
           {username.split(/(?<=[_-])/).map((part, index) => (
             <Fragment key={index}>

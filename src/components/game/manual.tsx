@@ -5,9 +5,8 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useDictionary } from "#dictionary";
 import { format } from "@/lib/format";
 
-// Librillo de instrucciones. El texto se reparte en columnas del ancho de la
-// página, así que pasar página es desplazarse en horizontal. Sin JavaScript se
-// lee deslizando.
+// The instruction booklet. The text flows in columns as wide as the page, so turning a page
+// means scrolling sideways. Without JavaScript it's read by swiping.
 export function Manual({ children }: { children: ReactNode }) {
   const { game } = useDictionary();
   const pagesRef = useRef<HTMLDivElement>(null);

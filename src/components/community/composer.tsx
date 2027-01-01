@@ -88,7 +88,7 @@ export function Composer<Category extends string>({ title, hint, categories, act
             <label key={value} className="key">
               <input
                 type="radio"
-                name="categoria"
+                name="category"
                 checked={category === value}
                 onChange={() => setCategory(value)}
                 className="sr-only"

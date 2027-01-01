@@ -21,7 +21,7 @@ export async function removeUploads(urls: string[]): Promise<void> {
   await Promise.all(removed.map(({ url }) => getStorage().remove(fileName(url))));
 }
 
-// Imágenes subidas en formularios que nunca llegaron a publicarse.
+// Images uploaded in forms that were never published.
 async function removeOrphans(): Promise<void> {
   const stale = await getDb()
     .select({ url: uploads.url })
@@ -31,8 +31,8 @@ async function removeOrphans(): Promise<void> {
   await removeUploads(stale.map(({ url }) => url));
 }
 
-// Un juego solo puede usar imágenes que haya subido quien lo edita o que ya
-// fuesen suyas. Impide enlazar, y luego borrar, las de otra persona.
+// A game can only use images uploaded by whoever edits it or that were already its own.
+// This stops people from linking, and then deleting, someone else's.
 export async function ownsUploads(urls: string[], userId: string, gameId: string | null): Promise<boolean> {
   if (urls.length === 0) return true;
   const allowed = await getDb()

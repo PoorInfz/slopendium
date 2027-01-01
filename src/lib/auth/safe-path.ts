@@ -1,7 +1,7 @@
 const BASE = "http://internal.invalid";
 
-// Solo admite rutas de este sitio. Evita que ?next= lleve a otro dominio con
-// variantes como //otro.com, /\otro.com o saltos de línea.
+// Only allows paths on this site. Stops ?next= from leading to another domain with variants
+// such as //other.com, /\other.com or line breaks.
 export function safePath(value: unknown, fallback = "/"): string {
   if (typeof value !== "string" || !value.startsWith("/")) return fallback;
   try {

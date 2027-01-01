@@ -11,13 +11,13 @@ type CryptoNoticeProps = {
     cryptoToken: string | null;
     cryptoPurpose: string | null;
   };
-  // Nombre del sitio, para dejar claro que no avala lo declarado.
+  // The site's name, to make clear it doesn't endorse what was declared.
   app: string;
   heading?: ReactNode;
 };
 
-// Lo que hay que saber antes de jugar a un juego con crypto. Va encima de los
-// botones para jugar, y en la vista previa de quien lo sube.
+// What you need to know before playing a game that uses crypto. It goes above the play
+// buttons, and in the preview of whoever uploads it.
 export function CryptoNotice({ game, app, heading }: CryptoNoticeProps) {
   const { crypto: text } = useDictionary();
   const risk = cryptoRisk(game);
@@ -34,10 +34,10 @@ export function CryptoNotice({ game, app, heading }: CryptoNoticeProps) {
   ].filter((link) => link.url);
 
   return (
-    <section aria-labelledby="crypto-titulo" className={`crypto-notice crypto-${risk.level.toLowerCase()}`}>
+    <section aria-labelledby="crypto-title" className={`crypto-notice crypto-${risk.level.toLowerCase()}`}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {heading ?? (
-          <h2 id="crypto-titulo" className="text-2xl">
+          <h2 id="crypto-title" className="text-2xl">
             {text.title}
           </h2>
         )}

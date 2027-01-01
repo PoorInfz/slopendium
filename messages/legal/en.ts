@@ -1,10 +1,10 @@
-// Privacidad, normas y contacto. Van aparte del resto de los textos porque son
-// largos y solo los necesitan sus páginas. El cuerpo de cada apartado es Markdown.
+// Privacy, rules and contact. Kept apart from the other texts because they're long
+// and only their own pages need them. The body of each section is Markdown.
 type LegalPage = { title: string; intro: string; sections: { title: string; body: string }[] };
 
 export type LegalTexts = {
   updated: string;
-  // Quién responde de la web, según esté puesto LEGAL_NAME o no.
+  // Who is responsible for the site, depending on whether LEGAL_NAME is set.
   owner: { named: string; unnamed: string };
   privacy: LegalPage;
   rules: LegalPage;

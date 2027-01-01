@@ -8,7 +8,7 @@ export const contentType = "image/png";
 
 const REEL = { display: "flex", width: 78, height: 78, borderRadius: 39, border: "22px solid #F5F3EE" };
 
-// La misma maqueta en casete que se ve en The Lab.
+// The same demo tape you see in The Lab.
 export default async function ProposalImage({ params }: { params: Promise<{ slug: string }> }) {
   const proposal = await getPublishedProposal((await params).slug);
   if (!proposal) notFound();

@@ -15,10 +15,10 @@ export function DeleteButton({ label, title, body, action }: DeleteButtonProps) 
       </button>
       <dialog
         ref={dialogRef}
-        aria-labelledby="borrar-titulo"
+        aria-labelledby="delete-title"
         className="m-auto max-w-md rounded-2xl border border-line bg-raised p-6 text-ink backdrop:bg-black/70"
       >
-        <h2 id="borrar-titulo" className="text-2xl">
+        <h2 id="delete-title" className="text-2xl">
           {title}
         </h2>
         <p className="mt-3 text-muted">{body}</p>

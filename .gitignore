@@ -34,7 +34,7 @@ yarn-error.log*
 .env*
 !.env.example
 
-# scripts compilados para Docker
+# scripts compiled for Docker
 /dist-scripts/
 
 # Cloudflare
@@ -43,7 +43,7 @@ yarn-error.log*
 .wrangler/
 /cloudflare/secrets.json
 
-# archivos subidos en local
+# files uploaded locally
 /uploads/
 
 # vercel
@@ -53,5 +53,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# paquete para el servidor
+# server package
 /slopendium-server.tar.gz

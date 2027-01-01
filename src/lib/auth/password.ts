@@ -1,6 +1,6 @@
 import { hash, verify } from "@node-rs/argon2";
 
-// Argon2id con los parámetros mínimos que recomienda OWASP.
+// Argon2id with the minimum parameters OWASP recommends.
 const OPTIONS = { memoryCost: 19456, timeCost: 2, parallelism: 1 };
 
 export function hashPassword(password: string): Promise<string> {
@@ -9,10 +9,10 @@ export function hashPassword(password: string): Promise<string> {
 
 let decoy: Promise<string> | undefined;
 
-// Sin hash guardado se verifica contra uno de relleno, para que el tiempo de
-// respuesta no revele si la cuenta existe.
+// With no stored hash, it's checked against a decoy, so the response time doesn't reveal
+// whether the account exists.
 export async function verifyPassword(storedHash: string | null | undefined, password: string): Promise<boolean> {
-  decoy ??= hashPassword("sin-cuenta");
+  decoy ??= hashPassword("no-account");
   const matches = await verify(storedHash ?? (await decoy), password);
   return Boolean(storedHash) && matches;
 }

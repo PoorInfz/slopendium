@@ -7,8 +7,8 @@ const STARBURST = `polygon(${Array.from({ length: 48 }, (_, index) => {
   return `${(50 + Math.cos(angle) * radius).toFixed(1)}% ${(50 + Math.sin(angle) * radius).toFixed(1)}%`;
 }).join(", ")})`;
 
-// Sello de la carátula. Si el juego es de código abierto, centro lima y borde de
-// lámina holográfica con los colores del logo; si es cerrado, oscuro y plateado.
+// The seal on the cover. Open-source games get a lime centre and a holographic foil edge in
+// the logo's colours; closed-source ones, dark and silver.
 export function LicenseSeal({ code }: { code: License }) {
   const words = useDictionary().license[code].split(" ");
   const longest = Math.max(...words.map((word) => word.length));

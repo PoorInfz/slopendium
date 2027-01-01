@@ -27,10 +27,10 @@ type SectionProps = {
 
 function Section({ id, title, intro, more, children }: SectionProps) {
   return (
-    <section aria-labelledby={`${id}-titulo`} id={id} className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
+    <section aria-labelledby={`${id}-title`} id={id} className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <div>
-          <h2 id={`${id}-titulo`} className="heading text-3xl sm:text-4xl">
+          <h2 id={`${id}-title`} className="heading text-3xl sm:text-4xl">
             {title}
           </h2>
           {intro && <p className="mt-2 max-w-prose text-muted">{intro}</p>}
@@ -83,7 +83,7 @@ function Console({ totals }: { totals: Awaited<ReturnType<typeof getSiteTotals>>
       look: "[--pad:var(--crew)]",
     },
   ];
-  // Los cuatro pads comparten tamaño de letra: el que admite la palabra más larga.
+  // The four pads share a font size: the one that fits the longest word.
   const labelSize = pads.some((pad) => pad.label.length > 6) ? "text-xl sm:text-[1.7rem]" : "text-2xl sm:text-4xl";
   return (
     <Plate className="console">
@@ -204,7 +204,7 @@ export default async function HomePage() {
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[1fr_31rem] lg:gap-14 lg:pt-16">
         <div>
           <h1 className="text-5xl font-extrabold sm:text-6xl">
-            {/* Cada frase del lema empieza en su propia línea. */}
+            {/* Each sentence of the slogan starts on its own line. */}
             {site.slogan.split(/(?<=\.) /).map((sentence) => (
               <span key={sentence} className="block">
                 {sentence}{" "}
@@ -225,11 +225,11 @@ export default async function HomePage() {
           <GameShelf games={trending} priority />
         </Section>
       )}
-      <Section id="marcadores" title={home.rankings}>
+      <Section id="leaderboards" title={home.rankings}>
         <Rankings games={games} />
       </Section>
       {recent.length > 0 && (
-        <Section id="recientes" title={home.recent} more={allGames}>
+        <Section id="recent" title={home.recent} more={allGames}>
           <GameShelf games={recent} />
         </Section>
       )}
@@ -241,12 +241,12 @@ export default async function HomePage() {
       >
         <ProposalList proposals={proposals} empty={home.emptyProposals} />
       </Section>
-      <Section id="juegos" title={home.featured} more={{ href: catalogUrl({ sort: "rating" }), label: home.seeAll }}>
+      <Section id="games" title={home.featured} more={{ href: catalogUrl({ sort: "rating" }), label: home.seeAll }}>
         {featured.length > 0 ? <GameShelf games={featured} /> : <p className="text-muted">{home.emptyGames}</p>}
       </Section>
       {seeking.length > 0 && (
         <Section
-          id="equipos"
+          id="teams"
           title={home.contribute}
           intro={home.contributeIntro}
           more={{ href: "/games?seeking=1", label: home.seeAllContribute }}

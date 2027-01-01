@@ -11,13 +11,13 @@ export type CryptoInfo = {
 
 export type CryptoReason = CryptoFlag | "WALLET_REQUIRED" | "NO_CONTRACT" | "NO_AUDIT";
 
-// Cualquiera de estos basta para que el riesgo sea alto.
+// Any one of these is enough for the risk to be high.
 const SEVERE: CryptoReason[] = ["PAY_TO_START", "EARNINGS", "GAMBLING", "CUSTODY"];
-// Con tantos motivos, aunque sean menores, también.
+// With this many reasons, even minor ones, too.
 const MANY = 3;
 
-// El riesgo no lo elige nadie: sale de lo que declara quien sube el juego y de
-// lo que no aporta. Devuelve null si el juego no usa crypto.
+// Nobody chooses the risk: it comes from what the uploader declares and from what they
+// don't provide. Returns null if the game doesn't use crypto.
 export function cryptoRisk(info: CryptoInfo): { level: CryptoRisk; reasons: CryptoReason[] } | null {
   if (info.crypto === "NONE") return null;
   if (!info.cryptoRealValue) return { level: "LOW", reasons: [] };

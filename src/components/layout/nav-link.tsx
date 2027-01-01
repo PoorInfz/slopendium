@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-// Enlace del menú con un piloto que se enciende en su sección.
+// A menu link with a light that turns on in its section.
 export function NavLink({ href, section, children }: { href: string; section: string; children: ReactNode }) {
   const isCurrent = usePathname().startsWith(section);
   return (

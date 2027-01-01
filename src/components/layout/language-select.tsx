@@ -10,8 +10,8 @@ const save = (locale: string) => {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
 };
 
-// Un select normal, invisible encima del código del idioma: en el móvil abre el
-// selector del sistema y con teclado funciona como cualquier otro.
+// A normal select, invisible over the language code: on a phone it opens the system picker,
+// and it works from the keyboard like any other.
 export function LanguageSelect() {
   const { nav, locale } = useDictionary();
   const router = useRouter();

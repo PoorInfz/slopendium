@@ -23,7 +23,7 @@ export function ProfileLink({ author, children }: { author: string; children?: s
   );
 }
 
-// Quien escribe en el sitio: su perfil y, al lado, su cuenta de X.
+// Whoever writes on the site: their profile and, next to it, their X account.
 export function Signature({ handle, author }: { handle: string | null; author: string }) {
   return (
     <span className="inline-flex min-w-0 flex-wrap items-center gap-x-3">
@@ -33,7 +33,7 @@ export function Signature({ handle, author }: { handle: string | null; author: s
   );
 }
 
-// Firma de quien ha creado el juego o la idea: su cuenta de X si la ha puesto.
+// Credit for whoever created the game or the idea: their X account if they've added it.
 export function CreatorLink({ handle, author }: { handle: string | null; author: string }) {
   const { card } = useDictionary();
   if (!handle) return <ProfileLink author={author}>{format(card.by, { author })}</ProfileLink>;

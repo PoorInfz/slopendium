@@ -10,8 +10,8 @@ function connect() {
 
 type Database = ReturnType<typeof connect>;
 
-// En desarrollo el módulo se recarga con cada cambio: reutilizar la conexión
-// desde globalThis evita agotar las de PostgreSQL.
+// In development the module reloads on every change: reusing the connection from globalThis
+// avoids running out of PostgreSQL connections.
 const store = globalThis as typeof globalThis & { slopendiumDb?: Database };
 
 export function getDb(): Database {

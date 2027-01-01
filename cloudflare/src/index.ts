@@ -4,11 +4,11 @@ import { isCacheable, toContainer } from "./forward.ts";
 import { unavailable } from "./unavailable.ts";
 
 const PORT = 3000;
-// El contenedor se apaga tras este rato sin visitas.
+// The container shuts down after this long without visits.
 const INACTIVITY_MS = 10 * 60 * 1000;
 const START_ATTEMPTS = 150;
 
-// Variables que se pasan tal cual a la web. Son las de .env.example.
+// Variables passed to the site as they are. They're the ones in .env.example.
 const PASSED = [
   "APP_NAME",
   "APP_URL",
@@ -29,25 +29,25 @@ const PASSED = [
   "GITLAB_TOKEN",
 ] as const;
 
-// Las opcionales pueden no estar.
+// The optional ones may be missing.
 type Env = Partial<Record<(typeof PASSED)[number], string>> & {
   WEB: DurableObjectNamespace<Web>;
   LOCATION: DurableObjectLocationHint;
 };
 
-// Enciende la web, espera a que responda y le pasa las visitas.
+// Starts the site, waits for it to respond and passes it the visits.
 export class Web extends DurableObject<Env> {
   private starting: Promise<void> | undefined;
   private isReady = false;
 
   private get container(): Container {
-    if (!this.ctx.container) throw new Error("Falta el contenedor en cloudflare.config.ts");
+    if (!this.ctx.container) throw new Error("The container is missing from cloudflare.config.ts");
     return this.ctx.container;
   }
 
   async fetch(request: Request): Promise<Response> {
     if (!this.isReady || !this.container.running) {
-      // Las visitas que llegan a la vez comparten el mismo arranque.
+      // Visits that arrive at the same time share a single start.
       this.starting ??= this.start().finally(() => {
         this.starting = undefined;
       });
@@ -59,10 +59,10 @@ export class Web extends DurableObject<Env> {
   private async start(): Promise<void> {
     this.isReady = false;
     const image = this.container.images.web;
-    if (!image) throw new Error("Falta la imagen «web» en cloudflare.config.ts");
+    if (!image) throw new Error("The 'web' image is missing from cloudflare.config.ts");
 
-    // Publicar una versión nueva no reinicia lo que ya está en marcha: si la
-    // imagen ha cambiado, se cambia aquí.
+    // Publishing a new version doesn't restart what's already running: if the image has
+    // changed, it's replaced here.
     if (this.container.running) {
       const current = (await this.container.inspect())?.image;
       if (current && current !== image) await this.container.destroy();
@@ -71,7 +71,7 @@ export class Web extends DurableObject<Env> {
       this.container.start({
         image,
         instance: "basic",
-        // Para llegar a la base de datos, a R2 y a los repositorios.
+        // To reach the database, R2 and the repositories.
         enableInternet: true,
         env: {
           ...Object.fromEntries(PASSED.map((name) => [name, this.env[name] ?? ""])),
@@ -82,7 +82,7 @@ export class Web extends DurableObject<Env> {
     }
     await this.container.setInactivityTimeout(INACTIVITY_MS);
 
-    // Antes de responder, la web aplica las migraciones pendientes.
+    // Before responding, the site applies pending migrations.
     const port = this.container.getTcpPort(PORT);
     let lastError: unknown;
     for (let attempt = 0; attempt < START_ATTEMPTS; attempt++) {
@@ -93,13 +93,13 @@ export class Web extends DurableObject<Env> {
           this.isReady = true;
           return;
         }
-        lastError = new Error(`La web respondió ${response.status}`);
+        lastError = new Error(`The site responded with ${response.status}`);
       } catch (error) {
         lastError = error;
       }
       await scheduler.wait(200);
     }
-    throw new Error("La web no ha arrancado. Revisa DATABASE_URL y los registros del contenedor.", {
+    throw new Error("The site didn't start. Check DATABASE_URL and the container logs.", {
       cause: lastError,
     });
   }
@@ -113,13 +113,13 @@ export default {
     try {
       return isCacheable(request) ? await fromCache(request, ctx, load) : await load();
     } catch (error) {
-      console.error("La web no está disponible:", error);
+      console.error("The site isn't available:", error);
       return unavailable(request);
     }
   },
   async scheduled(_controller, env) {
     const response = await getWeb(env).fetch(new Request(`${env.APP_URL}/api/health`));
     await response.body?.cancel();
-    if (!response.ok) throw new Error(`La web respondió ${response.status}`);
+    if (!response.ok) throw new Error(`The site responded with ${response.status}`);
   },
 } satisfies ExportedHandler<Env>;

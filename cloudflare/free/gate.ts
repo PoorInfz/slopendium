@@ -1,5 +1,5 @@
-// Une pages.dev con el servidor por el túnel privado (Workers VPC). No tiene
-// dirección propia: solo lo llama pages.ts.
+// Connects pages.dev to the server through the private tunnel (Workers VPC). It has no
+// address of its own: only pages.ts calls it.
 type Env = { SERVER: Fetcher };
 
 export default {

@@ -59,8 +59,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </p>
       )}
 
-      <section aria-labelledby="datos" className="plate mt-8 p-7">
-        <h2 id="datos" className="text-3xl">
+      <section aria-labelledby="account" className="plate mt-8 p-7">
+        <h2 id="account" className="text-3xl">
           {settings.profile}
         </h2>
         <dl className="mt-4 divide-y divide-line">
@@ -79,8 +79,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <Corners />
       </section>
 
-      <section aria-labelledby="perfil" className="plate mt-8 p-7">
-        <h2 id="perfil" className="text-3xl">
+      <section aria-labelledby="profile" className="plate mt-8 p-7">
+        <h2 id="profile" className="text-3xl">
           {settings.public}
         </h2>
         <p className="mt-2 text-muted">{format(settings.publicIntro, { url: `/u/${user.username}` })}</p>
@@ -91,8 +91,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <Corners />
       </section>
 
-      <section aria-labelledby="conexiones" className="plate mt-8 p-7">
-        <h2 id="conexiones" className="text-3xl">
+      <section aria-labelledby="connections" className="plate mt-8 p-7">
+        <h2 id="connections" className="text-3xl">
           {settings.connections}
         </h2>
         <p className="mt-2 text-muted">{enabled.length > 0 ? settings.connectionsIntro : settings.noProviders}</p>
@@ -113,8 +113,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <Corners />
       </section>
 
-      <section aria-labelledby="clave" className="plate mt-8 p-7">
-        <h2 id="clave" className="text-3xl">
+      <section aria-labelledby="password-section" className="plate mt-8 p-7">
+        <h2 id="password-section" className="text-3xl">
           {settings.passwordTitle}
         </h2>
         <p className="mt-2 mb-6 text-muted">{hasPassword ? settings.passwordIntro : settings.passwordIntroNew}</p>
@@ -122,8 +122,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <Corners />
       </section>
 
-      <section aria-labelledby="sesiones" className="plate mt-8 p-7">
-        <h2 id="sesiones" className="text-3xl">
+      <section aria-labelledby="sessions" className="plate mt-8 p-7">
+        <h2 id="sessions" className="text-3xl">
           {settings.sessions}
         </h2>
         <p className="mt-2 text-muted">{settings.sessionsIntro}</p>
@@ -135,8 +135,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         <Corners />
       </section>
 
-      <section aria-labelledby="baja" className="plate mt-8 p-7">
-        <h2 id="baja" className="text-3xl">
+      <section aria-labelledby="delete-account" className="plate mt-8 p-7">
+        <h2 id="delete-account" className="text-3xl">
           {settings.deleteTitle}
         </h2>
         <p className="mt-2 mb-6 text-muted">{settings.deleteIntro}</p>

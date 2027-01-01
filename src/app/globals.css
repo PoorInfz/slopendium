@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-/* Los acentos tienen función:
-   play (lima): jugar, catálogo, open-source.
-   lab (coral): The Lab, seed prompts, remixes.
-   crew (cian): roles abiertos, comunidad, Vibe Stack.
-   La variante -ink es la misma señal en texto, legible sobre cada fondo. */
+/* Accents have a job:
+     play (lime): playing, the catalogue, open source.
+     lab (coral): The Lab, seed prompts, remixes.
+     crew (cyan): open roles, community, Vibe Stack.
+     The -ink variant is the same signal as text, readable on each background. */
 :root {
   --play: #c6ff4d;
   --lab: #ff6a3d;
@@ -12,7 +12,7 @@
   --on-accent: #121114;
   --paper: #f6f3ec;
   --paper-ink: #18171b;
-  /* Pantalla retroiluminada: igual en los dos temas */
+  /* Backlit screen: the same in both themes */
   --lcd: #0c0f08;
   --lcd-ink: #c6ff4d;
 }
@@ -89,7 +89,7 @@
   }
 
   body {
-    /* El forro de la caja asoma en lo alto de la página y se desvanece. */
+    /* The box's lining shows at the top of the page and fades out. */
     background:
       linear-gradient(transparent, var(--ground) 46rem),
       var(--lining) 50% 0 / 26px,
@@ -99,8 +99,8 @@
     line-height: 1.55;
   }
 
-  /* La tapa puede asomar un instante por el borde al abrirse. Va en main y no en
-     body porque ahí el navegador lo aplicaría a toda la ventana. */
+  /* The lid can stick out past the edge for a moment as it opens. This goes on main and
+     not on body because there the browser would apply it to the whole window. */
   main {
     overflow-x: clip;
   }
@@ -127,9 +127,9 @@
 }
 
 @layer components {
-  /* --- Consola ---
-     La web usa los mismos materiales que las cajas: placas de plástico con filo
-     metálico, pads de goma, pilotos y pantallas retroiluminadas. */
+  /* --- Console ---
+     The site uses the same materials as the boxes: plastic plates with a metal
+     edge, rubber pads, indicator lights and backlit screens. */
   .plate {
     --corner: 34px;
     position: relative;
@@ -141,7 +141,7 @@
       0 22px 44px -26px var(--plate-shadow);
   }
 
-  /* Filo de los cuatro colores: cada lado va de una cantonera a la siguiente. */
+  /* Four-colour edge: each side runs from one corner cap to the next. */
   .plate::before {
     content: "";
     position: absolute;
@@ -165,7 +165,7 @@
     --inset: 4px;
   }
 
-  /* Barra de cabecera y pie, con la franja metálica del logo */
+  /* Header and footer bar, with the logo's metal stripe */
   .bar {
     position: relative;
     background: linear-gradient(var(--plate-a), var(--plate-b));
@@ -186,7 +186,7 @@
     inset: 0 0 auto;
   }
 
-  /* Título de sección, con la misma franja que las carátulas */
+  /* Section title, with the same stripe as the covers */
   .heading::after {
     content: "";
     display: block;
@@ -213,7 +213,7 @@
     text-shadow: 0 0 12px rgb(198 255 77 / 0.45);
   }
 
-  /* Los prompts se leen en ámbar */
+  /* Prompts are read in amber */
   .screen-lab {
     --lcd-ink: #ffb08f;
     background:
@@ -251,7 +251,7 @@
     --led: var(--lab);
   }
 
-  /* Tecla con piloto: pestañas, pasos y opciones */
+  /* Key with a light: tabs, steps and options */
   .key {
     display: inline-flex;
     align-items: center;
@@ -320,7 +320,7 @@
       0 4px 0 color-mix(in oklab, var(--plate-c), black 45%);
   }
 
-  /* Pad de goma: brillo arriba, canto abajo, y se hunde al pulsarlo. */
+  /* Rubber pad: shine on top, edge below, and it sinks when pressed. */
   .btn-play,
   .btn-lab,
   .btn-crew,
@@ -390,7 +390,7 @@
     color: var(--crew-ink);
   }
 
-  /* Vúmetro: cinco leds, de 1 a 5 */
+  /* VU meter: five LEDs, from 1 to 5 */
   .meter {
     display: inline-flex;
     gap: 3px;
@@ -486,7 +486,7 @@
     border-color: var(--alert);
   }
 
-  /* --- Mesa de pads de la portada --- */
+  /* --- The home page's pad deck --- */
   .console {
     --corner: 58px;
     display: grid;
@@ -552,9 +552,9 @@
     background: radial-gradient(circle, #000000b3 0 2px, transparent 2.6px) 0 0 / 10px 10px;
   }
 
-  /* --- Caja y cartucho ---
-     Todo se mide en cqi (1 % del ancho de la caja), así que las mismas piezas
-     sirven para la estantería y para la ficha. */
+  /* --- Box and cartridge ---
+     Everything is measured in cqi (1% of the box's width), so the same pieces
+     work on the shelf and on the game page. */
   .box-stage {
     --shift: 50%;
     --zoom: 1.12;
@@ -563,7 +563,7 @@
     z-index: 0;
     border-radius: 6px;
     -webkit-tap-highlight-color: transparent;
-    /* Al cerrarse sigue por delante hasta que termina el movimiento. */
+    /* While closing it stays in front until the movement ends. */
     transition: z-index 0s 480ms;
   }
 
@@ -583,7 +583,7 @@
     transition: transform 480ms cubic-bezier(0.25, 0.7, 0.2, 1);
   }
 
-  /* En la estantería la caja está girada y enseña el lomo. */
+  /* On the shelf the box is turned and shows its spine. */
   .box-body {
     --depth: 17cqi;
     transform: translateX(2cqi) rotateY(25deg);
@@ -613,8 +613,8 @@
     transition: opacity 300ms;
   }
 
-  /* Mientras está abierta por el ratón, solo cuenta su sitio en la estantería:
-     así se puede pasar a la caja de al lado aunque la tapa la tape. */
+  /* While the mouse keeps it open, only its place on the shelf counts: this way you can
+     move to the next box even if the lid covers it. */
   .box-stage:not([data-state="tapped"]) .box {
     pointer-events: none;
   }
@@ -662,7 +662,7 @@
         opacity: 0;
       }
 
-      /* Pausa mínima: no se abren todas al cruzar la estantería. */
+      /* A tiny pause: they don't all open as you cross the shelf. */
       .box,
       .box-body,
       .box-lid {
@@ -671,7 +671,7 @@
     }
   }
 
-  /* Metal anodizado con los colores del logo */
+  /* Anodised metal in the logo's colours */
   .metal-play,
   .metal-rec,
   .metal-plus,
@@ -698,7 +698,7 @@
     --metal: #6b6676;
   }
 
-  /* Cantonera: un cuarto de placa con el borde interior curvo y un remache */
+  /* Corner cap: a quarter of a plate with a curved inner edge and a rivet */
   .corner {
     --at: 100% 100%;
     position: absolute;
@@ -759,7 +759,7 @@
     bottom: var(--inset);
   }
 
-  /* Filo que une las cuatro cantoneras y pasa de un color al siguiente */
+  /* Edge that joins the four corner caps and fades from one colour to the next */
   .shell::before,
   .tray::before {
     content: "";
@@ -785,7 +785,7 @@
     pointer-events: none;
   }
 
-  /* Lámina holográfica */
+  /* Holographic foil */
   .foil {
     background:
       linear-gradient(115deg, transparent 42%, #ffffffb3 50%, transparent 58%) var(--sheen, 40%) 0 / 260% 100%,
@@ -805,7 +805,7 @@
     background: repeating-conic-gradient(from 20deg, #ffffff, #8d8996 9%, #dcd9e2 14%, #6b6676 25%);
   }
 
-  /* Reflejo que cruza la etiqueta al mover el puntero */
+  /* Reflection that crosses the label as the pointer moves */
   .sheen {
     position: absolute;
     z-index: 1;
@@ -822,7 +822,7 @@
     pointer-events: none;
   }
 
-  /* Plástico de la carcasa */
+  /* Plastic of the shell */
   .shell {
     position: relative;
     height: 100%;
@@ -837,8 +837,8 @@
       inset 0 -0.8cqi 0.8cqi -0.4cqi #000000a6;
   }
 
-  /* Forro estampado con los pads del logo: tono sobre tono en la tapa y con
-     alguno encendido en la bandeja. */
+  /* Lining printed with the logo's pads: tone on tone on the lid and with a few lit up in
+     the tray. */
   .shell-inside {
     --lining: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1.5' y='1.5' width='9' height='9' rx='2.4' fill='%23ffffff' fill-opacity='.06'/%3E%3C/svg%3E");
   }
@@ -854,7 +854,7 @@
       linear-gradient(200deg, #2c2933, #1c1a21 60%, #151419);
   }
 
-  /* Funda transparente: brillo diagonal y borde soldado */
+  /* Clear sleeve: diagonal shine and welded edge */
   .shell-gloss {
     position: absolute;
     inset: 2cqi 2.4cqi 2cqi 3.8cqi;
@@ -874,7 +874,7 @@
     pointer-events: none;
   }
 
-  /* Muesca para abrirla con el dedo */
+  /* Notch to open it with a finger */
   .shell-notch {
     position: absolute;
     top: 42%;
@@ -920,7 +920,7 @@
     writing-mode: vertical-rl;
     white-space: nowrap;
     font-family: var(--font-display);
-    /* cqw y no cqi: en vertical, cqi mediría el alto. */
+    /* cqw and not cqi: in vertical text, cqi would measure the height. */
     font-size: 10cqw;
     font-weight: 800;
     line-height: 1;
@@ -938,7 +938,7 @@
     border-radius: 1.4cqi;
   }
 
-  /* Carátula impresa */
+  /* Printed cover */
   .cover {
     display: flex;
     flex-direction: column;
@@ -977,7 +977,7 @@
       inset 0 0 0 1.5cqi var(--paper-ink);
   }
 
-  /* Pegatina de los juegos con crypto: dice su riesgo antes de abrir la caja. */
+  /* Sticker for games with crypto: it states their risk before you open the box. */
   .cover-crypto {
     position: absolute;
     display: flex;
@@ -1076,7 +1076,7 @@
     display: none;
   }
 
-  /* Bandeja moldeada */
+  /* Moulded tray */
   .tray {
     position: relative;
     display: flex;
@@ -1152,7 +1152,7 @@
     inset: 0;
   }
 
-  /* Coincide con el hueco dibujado en el SVG de la carcasa. */
+  /* Matches the recess drawn in the shell's SVG. */
   .cart-label {
     position: absolute;
     inset: 16.6% 10.6% 26% 10.6%;
@@ -1172,7 +1172,7 @@
     box-shadow: inset 0 0 0 1px #00000026;
   }
 
-  /* Franja estampada en caliente, con bisel */
+  /* Hot-stamped stripe, with a bevel */
   .cart-stripe {
     flex: none;
     height: max(4px, 2cqi);
@@ -1192,7 +1192,7 @@
     line-height: 1;
   }
 
-  /* Librillo */
+  /* Booklet */
   .booklet {
     position: relative;
     height: 100%;
@@ -1235,7 +1235,7 @@
     border-image: linear-gradient(90deg, #8fc400 33.3%, var(--lab) 33.3% 66.6%, #1fa3dd 66.6%) 1;
   }
 
-  /* Cinta de seda */
+  /* Silk ribbon */
   .ribbon {
     position: absolute;
     z-index: 1;
@@ -1264,7 +1264,7 @@
     overflow-wrap: break-word;
   }
 
-  /* La última línea se desvanece si el texto sigue. */
+  /* The last line fades out if there's more text. */
   .booklet:has(.booklet-text)::after {
     content: "";
     position: absolute;
@@ -1273,8 +1273,8 @@
     background: linear-gradient(transparent, var(--paper) 72%);
   }
 
-  /* --- Caja abierta de la ficha ---
-     Con sitio se abre como un libro; en un hueco estrecho, hacia arriba. */
+  /* --- The game page's open box ---
+     With room, it opens like a book; in a narrow space, upwards. */
   .case-room {
     container-type: inline-size;
   }
@@ -1368,7 +1368,7 @@
     scroll-snap-type: x mandatory;
   }
 
-  /* --- Casete de The Lab --- */
+  /* --- The Lab's cassette --- */
   .tape-link {
     display: block;
   }
@@ -1422,7 +1422,7 @@
     }
   }
 
-  /* --- Tarjeta de memoria del perfil --- */
+  /* --- The profile's memory card --- */
   .memcard {
     position: relative;
     container-type: inline-size;

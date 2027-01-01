@@ -1,6 +1,6 @@
-// Sirve un archivo desde la caché de Cloudflare o lo pide y lo guarda. Se guarda
-// sin comprimir: la caché no conserva bien los que llegan comprimidos y el
-// navegador los recibiría rotos. Cloudflare los comprime al enviarlos.
+// Serves a file from Cloudflare's cache, or fetches and stores it. It's stored
+// uncompressed: the cache doesn't keep compressed files well and the browser would receive
+// them broken. Cloudflare compresses them when sending.
 export async function fromCache(
   request: Request,
   ctx: Pick<ExecutionContext, "waitUntil">,

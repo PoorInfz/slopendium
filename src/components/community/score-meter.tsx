@@ -2,7 +2,7 @@ import { formatScore } from "@/lib/dates";
 import { useDictionary } from "#dictionary";
 import { format } from "@/lib/format";
 
-// Nota de 1 a 5 como un vúmetro de cinco leds. El último se enciende en parte.
+// A score from 1 to 5 as a five-LED VU meter. The last one lights up partially.
 export function ScoreMeter({ score, size = "md" }: { score: number | null; size?: "md" | "lg" }) {
   const { reviews, locale } = useDictionary();
   const label =

@@ -8,15 +8,15 @@ export function paginate(total: number, requested: number, size = COMMUNITY_PAGE
   return { page, pages, offset: (page - 1) * size };
 }
 
-// Lo que comparten el feedback de los juegos y las aportaciones de The Lab.
+// What game feedback and contributions to The Lab have in common.
 export type ThreadEntryData = {
   id: string;
   parentId: string | null;
-  // null si ya no existe la cuenta. En ese caso tampoco hay texto.
+  // null if the account no longer exists. In that case there's no text either.
   authorId: string | null;
   author: string;
   authorX: string | null;
-  // null si se ha borrado o lo ha retirado la moderación.
+  // null if it was deleted or taken down by moderation.
   bodyMd: string | null;
   createdAt: Date;
   isEdited: boolean;
@@ -28,7 +28,7 @@ export function buildThreads<Entry extends ThreadEntryData>(rows: Entry[], rootI
   for (const node of nodes.values()) {
     if (node.parentId) nodes.get(node.parentId)?.replies.push(node);
   }
-  // Un mensaje borrado solo ocupa sitio si sostiene alguna respuesta.
+  // A deleted message only takes up space if it holds a reply.
   const prune = (list: ThreadNode<Entry>[]): ThreadNode<Entry>[] =>
     list
       .map((node) => ({ ...node, replies: prune(node.replies) }))

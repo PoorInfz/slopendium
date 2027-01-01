@@ -18,13 +18,13 @@ const failure = async (status: number, key: ErrorKey, values: Record<string, str
   Response.json({ error: format((await getDictionary()).errors[key], values) }, { status });
 
 export async function POST(request: Request) {
-  // Los Route Handlers no traen la protección CSRF de las Server Actions.
+  // Route Handlers don't come with the CSRF protection Server Actions have.
   if (request.headers.get("origin") !== new URL(getEnv().APP_URL).origin) return failure(403, "forbidden");
 
   const user = await getCurrentUser();
   if (!user) return failure(401, "sessionExpired");
 
-  // Se comprueba antes de leer el cuerpo. El margen cubre los campos del formulario.
+  // Checked before reading the body. The margin covers the form fields.
   const length = Number(request.headers.get("content-length"));
   if (!length || length > MAX_IMAGE_BYTES + 10_000) return failure(413, "imageSize");
 

@@ -1,5 +1,5 @@
-// Primeras líneas de un Markdown en texto plano. En la estantería la caja
-// entera es un enlace, así que dentro no puede haber otros enlaces.
+// First lines of a Markdown text as plain text. On the shelf the whole box is a link, so
+// there can't be other links inside.
 export function excerpt(markdown: string, max = 320): string {
   const text = markdown
     .replace(/```[\s\S]*?(```|$)/g, " ")
@@ -12,7 +12,7 @@ export function excerpt(markdown: string, max = 320): string {
   return text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, "")}…` : text;
 }
 
-// Contenido de los bloques de código, sin las vallas ni el texto que los rodea.
+// The content of the code blocks, without the fences or the surrounding text.
 export function codeIn(markdown: string): string {
   const blocks = [...markdown.matchAll(/^```[^\n]*\n([\s\S]*?)^```/gm)].map((match) => match[1]?.trimEnd());
   return blocks.length > 0 ? blocks.join("\n") : markdown;

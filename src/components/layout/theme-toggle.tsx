@@ -5,8 +5,8 @@ import { useState } from "react";
 import { useDictionary } from "#dictionary";
 import { type Theme, THEME_COOKIE } from "@/lib/theme";
 
-// El tema se guarda en una cookie para que el servidor lo aplique en el primer
-// render y la página no parpadee al cargar.
+// The theme is stored in a cookie so the server can apply it on the first render and the
+// page doesn't flash while loading.
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax`;

@@ -47,8 +47,8 @@ export async function SiteHeader({ theme }: { theme: Theme }) {
                 </NavLink>
               </li>
             )}
-            {/* En el móvil va en esta fila: arriba dejaría sin sitio al nombre de usuario.
-                Quien administra tiene un enlace más y en los más estrechos ya no cabe. */}
+            {/* On phones it goes in this row: on top it would leave no room for the username.
+                Administrators have one more link, and on the narrowest screens it no longer fits. */}
             <li className={`ml-auto lg:hidden ${isAdmin ? "max-[379px]:hidden" : ""}`}>
               <SiteXLink className="grid h-10 w-6 place-items-center sm:w-11" />
             </li>

@@ -3,8 +3,8 @@ import { eq, sql } from "drizzle-orm";
 import { gameReviews, games } from "@/db/schema";
 import type { Transaction } from "./action-kit";
 
-// Bloquear la fila del juego pone en cola los cambios simultáneos: así ningún
-// recuento se calcula sin ver el voto o la valoración que acaba de entrar.
+// Locking the game's row queues simultaneous changes, so no count is calculated without
+// seeing the vote or rating that has just come in.
 export const lockGame = (tx: Transaction, gameId: string) =>
   tx.select({ id: games.id }).from(games).where(eq(games.id, gameId)).for("update");
 

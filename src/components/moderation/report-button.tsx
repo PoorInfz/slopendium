@@ -13,10 +13,10 @@ import { reportAction } from "@/server/report-actions";
 
 type ReportButtonProps = {
   target: Target;
-  // Qué se reporta, para quien no ve el contexto.
+  // What's being reported, for people who can't see the context.
   title: string;
   className?: string;
-  // Con la sesión cerrada, el botón lleva a entrar.
+  // When signed out, the button leads to the sign-in page.
   loginHref?: string | null;
 };
 
@@ -117,7 +117,7 @@ export function ReportButton({ target, title, className = "", loginHref }: Repor
   return (
     <>
       <button type="button" onClick={() => setIsOpen(true)} {...trigger} />
-      {/* Solo existe mientras está abierto: en un hilo largo habría decenas. */}
+      {/* It only exists while open: a long thread would have dozens. */}
       {isOpen && <ReportDialog target={target} onClose={() => setIsOpen(false)} />}
     </>
   );

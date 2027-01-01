@@ -10,14 +10,14 @@ import { format } from "./format";
 import { getDictionary, getLocale } from "./i18n";
 import type { Locale } from "./locales";
 
-// Cámbiala al tocar el fondo de los textos, no al corregir una errata.
+// Change it when the substance of the texts changes, not when fixing a typo.
 const UPDATED = new Date("2026-12-31");
 
 export const legalTexts: Record<Locale, LegalTexts> = { en, es, pt, fr, de };
 
 export const getLegalTexts = async (): Promise<LegalTexts> => legalTexts[await getLocale()];
 
-// Un apartado puede llevar el nombre de la web y el de quien responde de ella.
+// A section can include the site's name and that of whoever is responsible for it.
 export async function getLegalPage(name: "privacy" | "rules") {
   const { APP_NAME: app, LEGAL_NAME } = getEnv();
   const texts = await getLegalTexts();

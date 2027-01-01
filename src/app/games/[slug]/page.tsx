@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: PageProps<"/games/[slug]">): 
   };
 }
 
-// GameCase es un componente de cliente: recibe solo lo que dibuja.
+// GameCase is a client component: it only receives what it draws.
 const toBoxGame = (game: Game): BoxGame => ({
   title: game.title,
   thumbnailUrl: game.thumbnailUrl,
@@ -227,7 +227,7 @@ export default async function GamePage({ params, searchParams }: PageProps<"/gam
         </div>
       )}
 
-      <nav aria-label={community.tabsLabel} id="secciones" className="mt-12 mb-9 flex flex-wrap gap-2 sm:gap-3">
+      <nav aria-label={community.tabsLabel} id="sections" className="mt-12 mb-9 flex flex-wrap gap-2 sm:gap-3">
         {tabs.map(({ tab, total }) => (
           <Link
             key={tab}

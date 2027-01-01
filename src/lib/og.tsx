@@ -23,7 +23,7 @@ export function OgBrand({ size }: { size: number }) {
   );
 }
 
-// Título y resumen: el título encoge si es largo.
+// Title and summary: the title shrinks if it's long.
 export function OgText({ title, children }: { title: string; children: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

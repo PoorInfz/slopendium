@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const { admin } = await getDictionary();
   const user = await requireUser("/admin");
-  // Para los demás, el panel no existe.
+  // For everyone else, the panel doesn't exist.
   if (user.role !== "ADMIN") notFound();
   const view = parseAdminView(await searchParams);
   const totals = await getAdminTotals();

@@ -1,10 +1,9 @@
 import type { NextConfig } from "next";
 
-// Toda la web se renderiza por petición: la cabecera depende de la sesión, el
-// nombre del sitio se lee en tiempo de ejecución y la CSP usa un nonce único.
-// Por eso Cache Components queda desactivado.
+// The whole site renders per request: the header depends on the session, the site's name is
+// read at run time and the CSP uses a unique nonce. That's why Cache Components stays off.
 const nextConfig: NextConfig = {
-  // Solo la imagen de Docker usa el servidor autónomo; npm start usa next start.
+  // Only the Docker image uses the standalone server; npm start uses next start.
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
   images: {
@@ -13,7 +12,7 @@ const nextConfig: NextConfig = {
       { pathname: "/seed/**", search: "" },
     ],
   },
-  // Las tarjetas OpenGraph leen las fuentes y el logo del disco.
+  // The OpenGraph cards read the fonts and the logo from disk.
   outputFileTracingIncludes: { "/**": ["./assets/fonts/*.woff"] },
   cacheComponents: false,
   turbopack: {

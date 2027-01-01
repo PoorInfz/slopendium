@@ -4,7 +4,7 @@ import { type ReactNode, useState, useTransition } from "react";
 import { useDictionary } from "#dictionary";
 import type { ActionResult } from "@/server/action-kit";
 
-// Envía una acción y muestra su error, si lo hay.
+// Runs an action and shows its error, if there is one.
 export function useAction() {
   const { errors } = useDictionary();
   const [problem, setProblem] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export function useAction() {
 
 type ActionButtonProps = {
   children: ReactNode;
-  // Para quien no ve a qué elemento de la lista se refiere.
+  // For people who can't see which list item it refers to.
   description?: string;
   className?: string;
   action: () => Promise<ActionResult>;

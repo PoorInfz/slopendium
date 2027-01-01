@@ -25,7 +25,7 @@ function Messages({ id, hint, error }: { id: string } & Pick<FieldProps, "hint" 
   return (
     <>
       {hint && (
-        <p id={`${id}-ayuda`} className="mt-1.5 text-sm text-muted">
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       )}
@@ -39,7 +39,7 @@ function Messages({ id, hint, error }: { id: string } & Pick<FieldProps, "hint" 
 }
 
 const describe = (id: string, hint: ReactNode, error?: ErrorKey) =>
-  [hint && `${id}-ayuda`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
+  [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
 
 function Field({ children, ...props }: FieldProps & { children: (control: ControlProps) => ReactNode }) {
   const id = useId();
@@ -193,7 +193,7 @@ type CardsProps<Value extends string> = Pick<FieldProps, "label" | "error"> & {
   options: (Option<Value> & { hint?: string })[];
 };
 
-// Una sola respuesta, con sitio para explicar cada una.
+// A single answer, with room to explain each one.
 export function RadioCards<Value extends string>({ name, label, value, onChange, options, error }: CardsProps<Value>) {
   const id = useId();
   return (
@@ -228,7 +228,7 @@ type KeysProps<Value extends string> = Omit<CardsProps<Value>, "options"> & {
   options: (Option<Value> & { icon: ReactNode })[];
 };
 
-// Una sola respuesta entre muchas opciones cortas con su icono.
+// A single answer among many short options, each with its icon.
 export function RadioKeys<Value extends string>({ name, label, value, onChange, options, error }: KeysProps<Value>) {
   const id = useId();
   return (
@@ -262,8 +262,8 @@ type ListProps = FieldProps & {
   suggestions?: readonly string[];
 };
 
-// Lista de textos cortos: se añaden con Intro, coma o el botón (en muchos
-// teclados de móvil no hay Intro cómodo) y también al salir del campo.
+// A list of short texts: added with Enter, a comma or the button (many phone keyboards have
+// no handy Enter), and also when leaving the field.
 export function ListField({ values, onChange, max, suggestions, ...field }: ListProps) {
   const { fields } = useDictionary().submit;
   const [draft, setDraft] = useState("");

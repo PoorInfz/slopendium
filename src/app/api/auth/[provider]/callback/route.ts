@@ -25,7 +25,7 @@ export async function GET(request: Request, context: RouteContext<"/api/auth/[pr
   try {
     profile = await exchangeCode(provider, code, attempt.verifier);
   } catch (error) {
-    console.error(`Falló el acceso con ${provider}:`, error);
+    console.error(`Sign-in with ${provider} failed:`, error);
     return failure("oauthFailed");
   }
 

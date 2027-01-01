@@ -49,7 +49,7 @@ import {
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 const instant = (name: string) => timestamp(name, { withTimezone: true });
 const createdAt = () => instant("created_at").notNull().defaultNow();
-// Se actualiza a mano al editar contenido: votar o valorar no cuenta como edición.
+// Updated by hand when content is edited: voting or rating doesn't count as an edit.
 const updatedAt = () => instant("updated_at").notNull().defaultNow();
 const emptyArray = sql`'{}'::text[]`;
 const emptyObject = sql`'{}'::jsonb`;
@@ -66,7 +66,7 @@ export const collaboratorRole = pgEnum("collaborator_role", COLLABORATOR_ROLES);
 export const reportTarget = pgEnum("report_target", REPORT_TARGETS);
 export const reportStatus = pgEnum("report_status", REPORT_STATUSES);
 
-// --- Usuarios y acceso -----------------------------------------------------
+// --- Users and access ------------------------------------------------------
 
 export const users = pgTable(
   "users",
@@ -77,7 +77,7 @@ export const users = pgTable(
     passwordHash: text("password_hash"),
     avatarUrl: text("avatar_url"),
     bio: text("bio"),
-    // Sin arroba.
+    // Without the @.
     xHandle: text("x_handle"),
     socialLinks: jsonb("social_links").$type<SocialLinks>().notNull().default(emptyObject),
     role: userRole("role").notNull().default("USER"),
@@ -108,7 +108,7 @@ export const accounts = pgTable(
 export const sessions = pgTable(
   "sessions",
   {
-    // SHA-256 del token. El token solo existe en la cookie del navegador.
+    // SHA-256 of the token. The token itself only exists in the browser's cookie.
     tokenHash: text("token_hash").primaryKey(),
     userId: uuid("user_id")
       .notNull()
@@ -119,12 +119,12 @@ export const sessions = pgTable(
   (t) => [index("sessions_user_idx").on(t.userId), index("sessions_expires_idx").on(t.expiresAt)],
 );
 
-// Enlaces para elegir otra contraseña. Cada cuenta tiene uno vivo como mucho.
+// Links to choose a new password. Each account has at most one active.
 export const passwordResets = pgTable("password_resets", {
   userId: uuid("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
-  // SHA-256 del token, igual que en las sesiones.
+  // SHA-256 of the token, as in sessions.
   tokenHash: text("token_hash").notNull().unique(),
   expiresAt: instant("expires_at").notNull(),
 });
@@ -139,7 +139,7 @@ export const rateLimits = pgTable(
   (t) => [index("rate_limits_reset_idx").on(t.resetAt)],
 );
 
-// --- Catálogo --------------------------------------------------------------
+// --- Catalogue -------------------------------------------------------------
 
 export const games = pgTable(
   "games",
@@ -159,12 +159,12 @@ export const games = pgTable(
     engine: text("engine").$type<Engine>().notNull(),
     platforms: text("platforms").array().$type<Platform[]>().notNull(),
     status: gameStatus("status").notNull(),
-    // Vacío solo en juegos de código cerrado.
+    // Empty only for closed-source games.
     repoUrl: text("repo_url"),
     demoUrl: text("demo_url"),
     downloadUrl: text("download_url"),
     websiteUrl: text("website_url"),
-    // Cuenta de X de quien ha creado el juego, sin arroba.
+    // X account of whoever created the game, without the @.
     creatorX: text("creator_x"),
     socialLinks: jsonb("social_links").$type<SocialLinks>().notNull().default(emptyObject),
     thumbnailUrl: text("thumbnail_url").notNull(),
@@ -178,13 +178,13 @@ export const games = pgTable(
     vibeStack: text("vibe_stack").array().notNull().default(emptyArray),
     vibeLogMd: text("vibe_log_md"),
     seedPrompt: text("seed_prompt"),
-    // Lo declara quien sube el juego. Con "NONE", el resto queda vacío.
+    // Declared by whoever uploads the game. With "NONE", the rest is empty.
     crypto: text("crypto").$type<CryptoUse>().notNull().default("NONE"),
     cryptoNetwork: text("crypto_network").$type<CryptoNetwork>(),
-    // Símbolo, sin $.
+    // Symbol, without the $.
     cryptoToken: text("crypto_token"),
     cryptoPurpose: text("crypto_purpose"),
-    // Falso si solo funciona en una red de pruebas.
+    // False if it only works on a test network.
     cryptoRealValue: boolean("crypto_real_value").notNull().default(true),
     cryptoFlags: text("crypto_flags").array().$type<CryptoFlag[]>().notNull().default(emptyArray),
     cryptoContractUrl: text("crypto_contract_url"),
@@ -192,21 +192,21 @@ export const games = pgTable(
     avgRating: numeric("avg_rating", { precision: 3, scale: 2, mode: "number" }).notNull().default(0),
     ratingsCount: integer("ratings_count").notNull().default(0),
     upvotesCount: integer("upvotes_count").notNull().default(0),
-    // Partidas abiertas desde el botón "Jugar ahora" de este sitio.
+    // Plays opened from this site's "Play now" button.
     playsCount: integer("plays_count").notNull().default(0),
     moderationStatus: moderationStatus("moderation_status").notNull().default("PUBLISHED"),
     isFeatured: boolean("is_featured").notNull().default(false),
     sourceProposalId: uuid("source_proposal_id")
       .unique()
       .references((): AnyPgColumn => aiProposals.id, { onDelete: "set null" }),
-    // Un remix es una versión libre: de una idea pueden salir muchos.
-    // sourceProposalId, en cambio, marca el juego oficial de la propuesta.
+    // A remix is a free version: one idea can lead to many. sourceProposalId, on the other
+    // hand, marks the proposal's official game.
     remixOfProposalId: uuid("remix_of_proposal_id").references((): AnyPgColumn => aiProposals.id, {
       onDelete: "set null",
     }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
-    // search_text() se define en la migración 0000.
+    // search_text() is defined in migration 0000.
     search: tsvector("search").generatedAlwaysAs(
       (): SQL => sql`
         setweight(to_tsvector('simple', search_text(array[${games.title}])), 'A') ||
@@ -285,7 +285,7 @@ export const gameReviews = pgTable(
   (t) => [
     unique("game_reviews_game_user_key").on(t.gameId, t.userId),
     index("game_reviews_user_idx").on(t.userId),
-    // Un NULL en el desglose opcional no incumple la restricción.
+    // A NULL in the optional breakdown doesn't violate the constraint.
     check(
       "game_reviews_scores",
       sql`${t.scoreOverall} between 1 and 5
@@ -304,7 +304,7 @@ export const gameFeedback = pgTable(
     gameId: uuid("game_id")
       .notNull()
       .references(() => games.id, { onDelete: "cascade" }),
-    // Vacío si se borró la cuenta y el mensaje sostiene respuestas de otras personas.
+    // Empty if the account was deleted and the message holds other people's replies.
     authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
     parentId: uuid("parent_id"),
     category: feedbackCategory("category").notNull().default("GENERAL"),
@@ -312,14 +312,14 @@ export const gameFeedback = pgTable(
     bodyMd: text("body_md").notNull(),
     helpfulCount: integer("helpful_count").notNull().default(0),
     isHidden: boolean("is_hidden").notNull().default(false),
-    // Borrado lógico: conserva las respuestas de otras personas.
+    // Soft delete: keeps other people's replies.
     deletedAt: instant("deleted_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     unique("game_feedback_id_game_key").on(t.id, t.gameId),
-    // Una respuesta siempre pertenece al mismo juego que su hilo.
+    // A reply always belongs to the same game as its thread.
     foreignKey({
       name: "game_feedback_parent_fk",
       columns: [t.parentId, t.gameId],
@@ -348,17 +348,17 @@ export const gameFeedbackVotes = pgTable(
   ],
 );
 
-// Última respuesta de GitHub o GitLab para cada repositorio.
+// Latest GitHub or GitLab response for each repository.
 export const repoStats = pgTable("repo_stats", {
   repoUrl: text("repo_url").primaryKey(),
-  // Vacío si todavía no se ha podido leer.
+  // Empty if it hasn't been read yet.
   data: jsonb("data").$type<RepoStats>(),
-  // Copia de data.lastActivityAt para poder ordenar por ella.
+  // A copy of data.lastActivityAt, to be able to sort by it.
   lastActivityAt: instant("last_activity_at"),
   checkedAt: instant("checked_at").notNull(),
 });
 
-// Partidas por día, para saber qué se juega ahora y no solo en total.
+// Plays per day, to know what's being played now and not just in total.
 export const gamePlayDays = pgTable(
   "game_play_days",
   {
@@ -371,8 +371,8 @@ export const gamePlayDays = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.day] })],
 );
 
-// Quién ha jugado y cuántos días distintos, para medir si se vuelve. Solo con la
-// sesión iniciada: a quien no ha entrado no se le sigue la pista.
+// Who has played and on how many different days, to measure whether people come back. Only
+// when signed in: signed-out visitors aren't tracked.
 export const gamePlayers = pgTable(
   "game_players",
   {
@@ -389,7 +389,7 @@ export const gamePlayers = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.userId] }), index("game_players_user_idx").on(t.userId)],
 );
 
-// --- Laboratorio de IA -----------------------------------------------------
+// --- AI Lab ----------------------------------------------------------------
 
 export const aiProposals = pgTable(
   "ai_proposals",
@@ -448,7 +448,7 @@ export const aiProposalVotes = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.proposalId] }),
-    // Sirve al ranking de tendencia, que cuenta votos recientes.
+    // Used by the trending ranking, which counts recent votes.
     index("ai_proposal_votes_recent_idx").on(t.proposalId, t.createdAt),
   ],
 );
@@ -460,7 +460,7 @@ export const aiProposalComments = pgTable(
     proposalId: uuid("proposal_id")
       .notNull()
       .references(() => aiProposals.id, { onDelete: "cascade" }),
-    // Vacío si se borró la cuenta y el mensaje sostiene respuestas de otras personas.
+    // Empty if the account was deleted and the message holds other people's replies.
     authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
     parentId: uuid("parent_id"),
     category: proposalCommentCategory("category").notNull(),
@@ -499,17 +499,17 @@ export const aiProposalCollaborators = pgTable(
   (t) => [primaryKey({ columns: [t.proposalId, t.userId] }), index("ai_proposal_collaborators_user_idx").on(t.userId)],
 );
 
-// --- Imágenes --------------------------------------------------------------
+// --- Images ----------------------------------------------------------------
 
 export const uploads = pgTable(
   "uploads",
   {
-    // Ruta pública, igual que la guarda el juego: /uploads/xxxx.webp
+    // Public path, as the game stores it: /uploads/xxxx.webp
     url: text("url").primaryKey(),
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    // Vacío hasta que se guarda el juego. Lo que quede sin usar se limpia.
+    // Empty until the game is saved. Whatever stays unused is cleaned up.
     gameId: uuid("game_id").references(() => games.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
@@ -521,7 +521,7 @@ export const uploads = pgTable(
   ],
 );
 
-// --- Moderación ------------------------------------------------------------
+// --- Moderation ------------------------------------------------------------
 
 export const reports = pgTable(
   "reports",
@@ -535,7 +535,7 @@ export const reports = pgTable(
     reason: text("reason").$type<ReportReason>().notNull(),
     details: text("details"),
     status: reportStatus("status").notNull().default("OPEN"),
-    // Quién lo atendió y cuándo. Vacío mientras está abierto.
+    // Who handled it and when. Empty while it's open.
     resolvedById: uuid("resolved_by_id").references(() => users.id, { onDelete: "set null" }),
     resolvedAt: instant("resolved_at"),
     createdAt: createdAt(),

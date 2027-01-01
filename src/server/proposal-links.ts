@@ -9,8 +9,8 @@ export async function findEditableProposal(slug: string, user: { id: string; rol
   return proposal && (proposal.authorId === user.id || user.role === "ADMIN") ? proposal : null;
 }
 
-// Enlace en los dos sentidos. Las dos columnas son únicas, así que una propuesta
-// solo puede dar un juego oficial aunque se envíe dos veces a la vez.
+// A link in both directions. Both columns are unique, so a proposal can only lead to one
+// official game even if it's submitted twice at once.
 export async function linkProposal(tx: Transaction, proposalId: string, gameId: string): Promise<void> {
   await tx.update(games).set({ sourceProposalId: proposalId }).where(eq(games.id, gameId));
   await tx

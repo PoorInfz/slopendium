@@ -1,6 +1,6 @@
 type RepoLinks = { issues: string; pullRequests: string } | null;
 
-// Rutas conocidas de cada servicio. Con cualquier otro no se inventa ninguna.
+// Known paths for each service. For any other, none are made up.
 export function repoLinks(repoUrl: string | null): RepoLinks {
   if (!repoUrl) return null;
   const { hostname, origin, pathname } = new URL(repoUrl);

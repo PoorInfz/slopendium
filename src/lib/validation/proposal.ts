@@ -49,7 +49,7 @@ export const joinSchema = z.object({
     .transform((value) => value || null),
 });
 
-// --- Direcciones -----------------------------------------------------------
+// --- Addresses -------------------------------------------------------------
 
 export const LAB_VIEWS = ["trending", "votes", "team", "recent"] as const;
 export type LabView = (typeof LAB_VIEWS)[number];
@@ -74,7 +74,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
 export const parseLabFilters = (params: SearchParams): LabFilters => labFiltersSchema.parse(params);
 export const parseProposalView = (params: SearchParams): ProposalView => proposalViewSchema.parse(params);
 
-// Los valores por defecto no se escriben en la dirección.
+// Default values aren't written in the address.
 const buildUrl = (path: string, values: Record<string, string | number | undefined>, defaults: string[]) => {
   const params = new URLSearchParams();
   for (const [name, value] of Object.entries(values)) {

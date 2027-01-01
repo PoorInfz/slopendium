@@ -1,4 +1,4 @@
-// Idioma de referencia: los demás tienen que traer exactamente estas claves.
+// Reference language: the others must have exactly these keys.
 export const en = {
   locale: "en",
   site: {

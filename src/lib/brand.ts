@@ -1,6 +1,6 @@
-// Isotipo de Slopendium: una mesa de cuatro pads. Es la única definición del
-// dibujo; la usan la cabecera, las cajas y las tarjetas OpenGraph.
-// src/app/icon.svg es la misma imagen, guardada con `npm run brand:icon`.
+// Slopendium's logo: a deck with four pads. This is the only definition of the drawing; the
+// header, the boxes and the OpenGraph cards use it. src/app/icon.svg is the same image,
+// saved with `npm run brand:icon`.
 export const PADS = [
   { id: "play", x: 0, y: 0, fill: "#C6FF4D", glyph: "M9 7.5v9l7.5-4.5z" },
   { id: "rec", x: 26, y: 0, fill: "#FF6A3D", glyph: "M12 7.75a4.25 4.25 0 1 0 0 8.5a4.25 4.25 0 1 0 0-8.5z" },

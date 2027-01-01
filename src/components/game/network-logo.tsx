@@ -12,7 +12,7 @@ import solana from "./networks/solana.svg";
 import sui from "./networks/sui.svg";
 import ton from "./networks/ton.svg";
 
-// Logos oficiales, de web3icons (ver networks/LICENSE). Solo identifican la red.
+// Official logos, from web3icons (see networks/LICENSE). They only identify the network.
 const LOGOS: Record<Exclude<CryptoNetwork, "other">, StaticImageData> = {
   solana,
   near,

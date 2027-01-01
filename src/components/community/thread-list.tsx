@@ -11,11 +11,11 @@ import { type ThreadActions, ThreadEntry } from "./thread-entry";
 type ThreadListProps<Entry extends ThreadEntryData> = {
   threads: ThreadNode<Entry>[];
   viewer: CurrentUser | null;
-  // Quien publicó el juego o la propuesta: sus mensajes se señalan.
+  // Whoever published the game or the proposal: their messages are marked.
   ownerId: string;
   actions: ThreadActions;
   reportAs: "FEEDBACK" | "COMMENT";
-  // Etiqueta y estado del hilo. Solo en el primer mensaje.
+  // The thread's label and status. Only on the first message.
   tag: (entry: Entry) => ReactNode;
   status?: (entry: Entry) => ReactNode;
 };
@@ -24,7 +24,7 @@ type ItemProps<Entry extends ThreadEntryData> = Omit<ThreadListProps<Entry>, "th
   depth: number;
 };
 
-// A partir de este nivel las respuestas dejan de sangrarse, para que quepan en móvil.
+// From this level on, replies stop being indented so they fit on a phone.
 const MAX_INDENT = 3;
 
 function ThreadItem<Entry extends ThreadEntryData>({ node, depth, ...props }: ItemProps<Entry>) {

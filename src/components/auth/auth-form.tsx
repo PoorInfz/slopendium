@@ -15,8 +15,8 @@ type AuthFormProps = {
   children: (form: { errors: FieldErrors; values: Record<string, string> }) => ReactNode;
 };
 
-// Valida en el navegador con el mismo esquema que usa el servidor. Sin
-// JavaScript el formulario también funciona: valida solo el servidor.
+// Validates in the browser with the same schema the server uses. The form also works
+// without JavaScript: then only the server validates.
 export function AuthForm({
   schema,
   action,

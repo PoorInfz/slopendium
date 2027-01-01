@@ -8,7 +8,7 @@ export async function GET(_request: Request, context: RouteContext<"/uploads/[fi
     headers: {
       "Content-Type": "image/webp",
       "Content-Length": String(data.length),
-      // El nombre es aleatorio y el contenido no cambia nunca.
+      // The name is random and the content never changes.
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",

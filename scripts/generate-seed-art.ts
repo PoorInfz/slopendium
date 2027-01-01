@@ -1,5 +1,5 @@
-// Dibuja las miniaturas de los juegos de ejemplo en public/seed. Las imágenes ya
-// están en el repositorio: solo hace falta ejecutarlo si cambias los dibujos.
+// Draws the thumbnails of the example games in public/seed. The images are already in the
+// repository: you only need to run this if you change the drawings.
 import { mkdir } from "node:fs/promises";
 import sharp from "sharp";
 
@@ -43,7 +43,7 @@ class Canvas {
     }
   }
 
-  // '.' es transparente; cada letra se busca en la paleta.
+  // '.' is transparent; each letter is looked up in the palette.
   sprite(x: number, y: number, rows: string[], palette: Record<string, string>) {
     rows.forEach((row, j) =>
       [...row].forEach((cell, i) => {
@@ -61,7 +61,7 @@ class Canvas {
   }
 }
 
-// Generador con semilla: el mismo dibujo en cada ejecución.
+// Seeded generator: the same drawing on every run.
 function random(seed: number) {
   let state = seed;
   return () => {
@@ -70,7 +70,7 @@ function random(seed: number) {
   };
 }
 
-// Degradado tramado con una matriz de Bayer 4x4, como en las consolas de 8 bits.
+// Dithered gradient with a 4x4 Bayer matrix, like on 8-bit consoles.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function dither(colors: string[], x: number, y: number, amount: number): string {
   const position = Math.max(0, Math.min(0.999, amount)) * (colors.length - 1);
@@ -83,7 +83,7 @@ function lighthouse() {
   const rand = random(7);
   c.rect(0, 0, WIDTH, 62, (x, y) => dither(["#1b1f4b", "#3a2f6b", "#8a4a7d", "#e07a5f", "#f6c177"], x, y, y / 62));
   for (let i = 0; i < 38; i++) c.dot(rand() * WIDTH, rand() * 24, "#f7e7ce");
-  // Haz de luz
+  // Light beam
   for (let x = 0; x < 106; x++) {
     const spread = 2 + (106 - x) * 0.13;
     const center = 21 - (106 - x) * 0.07;
@@ -94,7 +94,7 @@ function lighthouse() {
   c.rect(0, 62, WIDTH, 28, (x, y) => dither(["#c8645f", "#5d3f73", "#26295c", "#15183c"], x, y, (y - 62) / 20));
   for (let i = 0; i < 60; i++)
     c.rect(rand() * WIDTH, 63 + rand() * 20, 3 + rand() * 5, 1, i % 3 ? "#7b5287" : "#f6c177");
-  // Islote y torre
+  // Islet and tower
   for (let y = 0; y < 26; y++)
     c.rect(
       92 - y * 1.1,
@@ -122,7 +122,7 @@ function lighthouse() {
   c.rect(106, 15, 11, 2, "#d8485a");
   c.rect(109, 13, 5, 2, "#d8485a");
   c.rect(110, 57, 4, 8, "#2b2440");
-  // Plataformas y farera
+  // Platforms and lighthouse keeper
   for (const [x, y, w] of [
     [8, 66, 24],
     [44, 55, 20],
@@ -296,7 +296,7 @@ function orbit() {
     ),
   );
   ring(true);
-  // Estación en construcción
+  // Station under construction
   c.rect(98, 38, 52, 3, "#c9d6df");
   c.rect(98, 41, 52, 1, "#52616b");
   c.rect(116, 30, 16, 20, (x, y) => (x > 127 || y > 46 ? "#7d8b96" : "#e8eef1"));
@@ -383,7 +383,7 @@ function metro() {
   const rand = random(12);
   c.rect(0, 0, WIDTH, HEIGHT, "#d9cbb3");
   c.rect(0, 0, WIDTH, 7, "#3b4a6b");
-  // Ventana con la ciudad de noche
+  // Window with the city at night
   c.rect(10, 12, 92, 40, "#5b6b8c");
   c.rect(13, 15, 86, 34, (x, y) => dither(["#101935", "#1d2b53", "#4a3b76"], x, y, (y - 15) / 34));
   for (let x = 13; x < 99;) {
@@ -403,7 +403,7 @@ function metro() {
     c.line(x, y, x - 1, y + 3, "#8fa6d6");
   }
   c.rect(55, 12, 2, 40, "#5b6b8c");
-  // Puerta y plano de línea
+  // Door and line map
   c.rect(118, 10, 34, 66, "#8794b0");
   c.rect(120, 12, 30, 64, "#aab6cf");
   c.rect(123, 17, 10, 26, "#1d2b53");
@@ -411,7 +411,7 @@ function metro() {
   c.rect(134, 12, 2, 64, "#6b7894");
   c.rect(12, 2, 86, 3, "#f5efe3");
   for (let i = 0; i < 9; i++) c.rect(14 + i * 10, 2, 3, 3, i < 7 ? "#8e44ad" : "#e84855");
-  // Asientos y suelo
+  // Seats and floor
   c.rect(0, 76, WIDTH, 14, (x, y) => ((x * 3 + y * 7) % 13 === 0 ? "#8a8f9e" : "#6d7385"));
   for (let i = 0; i < 4; i++) {
     c.rect(12 + i * 23, 54, 21, 13, "#2f6690");
@@ -421,7 +421,7 @@ function metro() {
   c.rect(16, 71, 3, 5, "#4b5163");
   c.rect(96, 71, 3, 5, "#4b5163");
   c.rect(110, 7, 2, 70, "#f0c808");
-  // Pasajeras
+  // Passengers
   c.sprite(
     38,
     40,
@@ -517,7 +517,7 @@ function thermal() {
       g: i % 2 ? "#1f4a3b" : "#2d6249",
       b: "#3b2a20",
     });
-  // Parapente
+  // Paraglider
   for (let i = -19; i <= 19; i++) {
     const lift = Math.round((i * i) / 34);
     c.rect(92 + i, 33 + lift, 1, 5, Math.floor((i + 19) / 5) % 2 ? "#ff6a3d" : "#fff3dc");
@@ -536,13 +536,13 @@ function thermal() {
 async function main() {
   await mkdir("public/seed", { recursive: true });
   await Promise.all([
-    lighthouse().save("faro-de-sal"),
-    dungeon().save("hondonada"),
-    garden().save("acequia"),
-    orbit().save("taller-orbital"),
-    fungi().save("micelio"),
-    metro().save("ultimo-vagon"),
-    thermal().save("termica"),
+    lighthouse().save("salt-lighthouse"),
+    dungeon().save("the-hollow"),
+    garden().save("waterways"),
+    orbit().save("orbital-workshop"),
+    fungi().save("mycelium"),
+    metro().save("last-car-home"),
+    thermal().save("thermal"),
   ]);
 }
 

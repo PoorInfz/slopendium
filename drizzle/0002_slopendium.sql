@@ -21,7 +21,7 @@ ALTER TABLE "games" ADD CONSTRAINT "games_remix_of_proposal_id_ai_proposals_id_f
 CREATE INDEX "ai_proposals_remix_idx" ON "ai_proposals" USING btree ("remix_of_game_id");--> statement-breakpoint
 CREATE INDEX "games_vibe_stack_idx" ON "games" USING gin ("vibe_stack");--> statement-breakpoint
 CREATE INDEX "games_remix_idx" ON "games" USING btree ("remix_of_proposal_id");--> statement-breakpoint
--- La columna generada se recrea para incluir vibe_stack, y con ella su índice.
+-- The generated column is recreated to include vibe_stack, and its index with it.
 ALTER TABLE "games" drop column "search";--> statement-breakpoint
 ALTER TABLE "games" ADD COLUMN "search" "tsvector" GENERATED ALWAYS AS (
         setweight(to_tsvector('simple', search_text(array["games"."title"])), 'A') ||

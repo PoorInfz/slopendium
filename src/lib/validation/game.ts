@@ -36,7 +36,7 @@ const tag = z
   .transform((value) => value.replace(/\s+/g, "-"))
   .pipe(z.string().regex(/^[\p{L}\p{N}][\p{L}\p{N}.+#-]{0,23}$/u, key("tag")));
 
-// "cursor" y "Cursor" son la misma herramienta: se guarda con su grafía habitual.
+// "cursor" and "Cursor" are the same tool: it's saved with its usual spelling.
 const vibeTool = z
   .string()
   .trim()
@@ -45,7 +45,7 @@ const vibeTool = z
   .regex(/^[\p{L}\p{N}][\p{L}\p{N} .+#/-]*$/u, key("tag"))
   .transform((value) => VIBE_TOOLS.find((tool) => tool.toLowerCase() === value.toLowerCase()) ?? value);
 
-// También se llama con el formulario a medias, cuando todavía no hay respuesta.
+// It's also called with a half-filled form, when there's no answer yet.
 const usesCrypto = (game: { crypto?: unknown }) => game.crypto === "OPTIONAL" || game.crypto === "REQUIRED";
 
 const NO_CRYPTO = {
@@ -115,7 +115,7 @@ export const gameSchema = z
   .refine((game) => !game.seekingContributors || game.contributionRoles?.length > 0, {
     path: ["contributionRoles"],
     message: key("chooseRole"),
-    // Avisa aunque queden otros campos por corregir.
+    // Reports it even if other fields still need fixing.
     when: isObject,
   })
   .refine((game) => game.licenseCode === CLOSED_SOURCE || game.repoUrl !== null, {
@@ -123,7 +123,7 @@ export const gameSchema = z
     message: key("required"),
     when: isObject,
   })
-  // Sin código que abrir, tiene que haber al menos una forma de jugarlo o verlo.
+  // With no code to open, there has to be at least one way to play it or see it.
   .refine(
     (game) => game.licenseCode !== CLOSED_SOURCE || Boolean(game.demoUrl || game.downloadUrl || game.websiteUrl),
     {
@@ -144,7 +144,7 @@ export const gameSchema = z
   })
   .transform((game) => (game.licenseCode === CLOSED_SOURCE ? { ...game, repoUrl: null, licenseAssets: null } : game))
   .transform((game) => (game.crypto === "NONE" ? { ...game, ...NO_CRYPTO } : game))
-  // En una red de pruebas no hay dinero que perder: esos avisos no aplican.
+  // On a test network there's no money to lose: those warnings don't apply.
   .transform((game) => (game.cryptoRealValue ? game : { ...game, cryptoFlags: [] }));
 
 export type GameInput = z.input<typeof gameSchema>;

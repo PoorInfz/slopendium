@@ -1,5 +1,5 @@
-// Página de espera mientras arranca el contenedor. Vive aquí, y no en messages/,
-// porque hace falta justo cuando la web no está.
+// Waiting page while the container starts. It lives here, and not in messages/, because
+// it's needed exactly when the site isn't there.
 const TEXTS = {
   en: ["We'll be right back", "The console is powering up. Reload in a minute."],
   es: ["Volvemos enseguida", "La consola se está encendiendo. Recarga en un minuto."],

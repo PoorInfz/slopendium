@@ -16,7 +16,7 @@ type ProposalFormProps = {
   games: { id: string; title: string }[];
   author: string;
   authorX: string | null;
-  // Con un juego enlazado, el estado queda fijado en "Publicada en catálogo".
+  // With a linked game, the status is fixed to "Published in the catalogue".
   isReleased: boolean;
 };
 

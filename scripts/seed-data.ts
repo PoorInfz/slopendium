@@ -5,9 +5,9 @@ import type { ReportReason } from "../src/lib/catalog";
 type NewGame = typeof games.$inferInsert;
 type NewProposal = typeof aiProposals.$inferInsert;
 
-// Las URL usan example.org, un dominio reservado para ejemplos: nadie recibe
-// visitas ni avisos por estos proyectos, que son inventados. Las cuentas de X
-// llevan el prefijo sl_demo_ para no coincidir con las de personas reales.
+// The URLs use example.org, a domain reserved for examples: nobody gets visits or notices
+// because of these projects, which are made up. The X accounts have the sl_demo_ prefix so
+// they don't match real people's.
 const repo = (name: string) => `https://git.example.org/${name}`;
 
 export const DEMO_USERS = [
@@ -25,7 +25,7 @@ export const DEMO_USERS = [
     socialLinks: { github: repo("teo-ruiz") },
   },
   {
-    username: "ines_campo",
+    username: "ines_fields",
     xHandle: "sl_demo_ines",
     bio: "I design puzzles that fit in a coffee break.",
     socialLinks: { website: "https://ines.example.org" },
@@ -37,8 +37,8 @@ export const DEMO_USERS = [
     socialLinks: { mastodon: "https://social.example.org/@marcos3d" },
   },
   { username: "lucia-sfx", xHandle: "sl_demo_lucia", bio: "Music and sound effects under free licenses." },
-  { username: "dani_pruebas", xHandle: "sl_demo_dani", bio: "I find the bug nobody wanted to find." },
-  { username: "aitana_escribe", xHandle: "sl_demo_aitana", bio: "Scriptwriter. Short dialogue, long endings." },
+  { username: "dani_tests", xHandle: "sl_demo_dani", bio: "I find the bug nobody wanted to find." },
+  { username: "aitana_writes", xHandle: "sl_demo_aitana", bio: "Scriptwriter. Short dialogue, long endings." },
 ] satisfies Omit<typeof users.$inferInsert, "email">[];
 
 export type DemoUsername = (typeof DEMO_USERS)[number]["username"];
@@ -62,15 +62,15 @@ type Review = {
 export type DemoGame = {
   author: DemoUsername;
   daysAgo: number;
-  // Slug de la propuesta de The Lab que remezcla.
+  // Slug of the proposal from The Lab it remixes.
   remixOf?: string;
   values: Omit<NewGame, "authorId" | "creatorX" | "createdAt" | "updatedAt">;
   upvotes: DemoUsername[];
-  // Partidas de los últimos días, de hoy hacia atrás.
+  // Plays over the last few days, from today backwards.
   recentPlays?: number[];
-  // Días distintos que ha jugado cada persona.
+  // Number of different days each person has played.
   players?: Partial<Record<DemoUsername, number>>;
-  // Días desde el último cambio en la ficha.
+  // Days since the last change to the page.
   editedDaysAgo?: number;
   favorites?: DemoUsername[];
   reviews: Review[];
@@ -82,8 +82,8 @@ export const DEMO_GAMES: DemoGame[] = [
     author: "nora_vidal",
     daysAgo: 64,
     values: {
-      slug: "faro-de-sal",
-      title: "Faro de Sal",
+      slug: "salt-lighthouse",
+      title: "Salt Lighthouse",
       summary: "A platformer where the lighthouse beam decides which ground exists. Jump while the light is with you.",
       descriptionMd:
         "The lighthouse keeper has lost her keys and the tide is rising.\n\n## How to play\n\n- The beam never stops turning and **you can only stand on what it lights up**.\n- Bells reverse the direction it spins.\n- Each island takes less than three minutes.\n\n## Status\n\nTwelve finished islands and a level editor built into the game.",
@@ -94,33 +94,33 @@ export const DEMO_GAMES: DemoGame[] = [
       engine: "godot",
       platforms: ["web", "linux", "windows"],
       status: "BETA",
-      repoUrl: repo("nora_vidal/faro-de-sal"),
-      demoUrl: "https://faro.example.org/play",
-      downloadUrl: repo("nora_vidal/faro-de-sal/releases"),
-      socialLinks: { itch: "https://nora.example.org/faro-de-sal", mastodon: "https://social.example.org/@nora" },
+      repoUrl: repo("nora_vidal/salt-lighthouse"),
+      demoUrl: "https://lighthouse.example.org/play",
+      downloadUrl: repo("nora_vidal/salt-lighthouse/releases"),
+      socialLinks: { itch: "https://nora.example.org/salt-lighthouse", mastodon: "https://social.example.org/@nora" },
       vibeStack: ["Claude Code", "Aseprite", "Suno"],
       vibeLogMd:
         "I started on a Friday with a single sentence, and by Sunday the lighthouse was turning.\n\n1. **The beam:** the first version computed the light pixel by pixel and the browser crawled. I asked for the same idea with a polygon and it was back to 60 fps.\n2. **Collisions:** here the AI insisted on using timers. I rewrote them by hand.\n3. **The art** is mine, made in Aseprite. The music was born in Suno and I trimmed it to fit each turn.",
       seedPrompt:
         "Make a 2D platformer in Godot 4 where a lighthouse turns in the middle of the level.\nPlatforms only have collision while the beam is touching them.\nThe beam makes a full turn every 6 seconds. Start with a single level of 5 platforms\nand a lighthouse keeper in a yellow raincoat. No menus yet.",
       playsCount: 1284,
-      thumbnailUrl: "/seed/faro-de-sal.webp",
+      thumbnailUrl: "/seed/salt-lighthouse.webp",
       seekingContributors: true,
       contributionRoles: ["audio", "translation"],
-      issuesUrl: repo("nora_vidal/faro-de-sal/issues"),
-      contributingUrl: repo("nora_vidal/faro-de-sal/CONTRIBUTING.md"),
+      issuesUrl: repo("nora_vidal/salt-lighthouse/issues"),
+      contributingUrl: repo("nora_vidal/salt-lighthouse/CONTRIBUTING.md"),
       localSetupMd:
-        "```sh\ngit clone https://git.example.org/nora_vidal/faro-de-sal\ncd faro-de-sal\ngodot --path . --editor\n```",
+        "```sh\ngit clone https://git.example.org/nora_vidal/salt-lighthouse\ncd salt-lighthouse\ngodot --path . --editor\n```",
       isFeatured: true,
     },
     editedDaysAgo: 2,
     recentPlays: [38, 41, 35, 52, 60, 33, 29, 31],
-    players: { "teo-ruiz": 6, ines_campo: 4, marcos3d: 1, "lucia-sfx": 3, dani_pruebas: 9, aitana_escribe: 1 },
-    upvotes: ["admin", "teo-ruiz", "ines_campo", "marcos3d", "lucia-sfx", "dani_pruebas", "aitana_escribe"],
-    favorites: ["ines_campo", "lucia-sfx"],
+    players: { "teo-ruiz": 6, ines_fields: 4, marcos3d: 1, "lucia-sfx": 3, dani_tests: 9, aitana_writes: 1 },
+    upvotes: ["admin", "teo-ruiz", "ines_fields", "marcos3d", "lucia-sfx", "dani_tests", "aitana_writes"],
+    favorites: ["ines_fields", "lucia-sfx"],
     reviews: [
       {
-        author: "ines_campo",
+        author: "ines_fields",
         overall: 5,
         gameplay: 5,
         originality: 5,
@@ -136,22 +136,22 @@ export const DEMO_GAMES: DemoGame[] = [
         docs: 5,
         body: "Compiles on the first try and the code reads well. I miss gamepad support.",
       },
-      { author: "dani_pruebas", overall: 5, gameplay: 5, artAudio: 5 },
+      { author: "dani_tests", overall: 5, gameplay: 5, artAudio: 5 },
     ],
     feedback: [
       {
-        author: "dani_pruebas",
+        author: "dani_tests",
         category: "BUG",
         status: "IN_PROGRESS",
         daysAgo: 12,
-        helpful: ["teo-ruiz", "ines_campo"],
+        helpful: ["teo-ruiz", "ines_fields"],
         body: "On island 7, if you jump right when the beam reverses, you fall through the platform. It happens 1 in 5 times on Firefox.",
         replies: [
           {
             author: "nora_vidal",
             body: "Reproduced. The collision kicks in one frame late. I almost have it fixed.",
           },
-          { author: "dani_pruebas", body: "When you push the branch I'll test it on Linux too." },
+          { author: "dani_tests", body: "When you push the branch I'll test it on Linux too." },
         ],
       },
       {
@@ -168,8 +168,8 @@ export const DEMO_GAMES: DemoGame[] = [
     author: "teo-ruiz",
     daysAgo: 41,
     values: {
-      slug: "hondonada",
-      title: "Hondonada",
+      slug: "the-hollow",
+      title: "The Hollow",
       summary: "An exploration roguelike with a single torch. Whatever you can see can see you too.",
       descriptionMd:
         "Dungeons generated in layers, with runs of about twenty minutes.\n\n- The torch is your life, your weapon and your map.\n- Slimes run from the light; **mimics go looking for it**.\n- Every seed can be shared with a six-letter code.",
@@ -179,9 +179,9 @@ export const DEMO_GAMES: DemoGame[] = [
       engine: "bevy",
       platforms: ["linux", "windows", "macos"],
       status: "ALPHA",
-      repoUrl: repo("teo-ruiz/hondonada"),
-      downloadUrl: repo("teo-ruiz/hondonada/releases"),
-      socialLinks: { discord: "https://chat.example.org/hondonada" },
+      repoUrl: repo("teo-ruiz/the-hollow"),
+      downloadUrl: repo("teo-ruiz/the-hollow/releases"),
+      socialLinks: { discord: "https://chat.example.org/the-hollow" },
       vibeStack: ["Cursor", "Ollama"],
       vibeLogMd:
         "All the code was reviewed line by line: it is GPL and I want to be able to explain it.\n\nWhat worked best was asking for **tests before dungeons**. With a test that says “there is always a path to the exit”, the generator stopped locking me in.\n\nWhat worked worst: names. At one point there were three different systems called `LightManager`.",
@@ -192,20 +192,20 @@ export const DEMO_GAMES: DemoGame[] = [
       cryptoToken: "ORE",
       cryptoPurpose: "You buy a pickaxe as an NFT to get in, and the ore you dig up can be swapped for ORE.",
       cryptoFlags: ["PAY_TO_START", "EARNINGS", "TRADABLE", "ADMIN_KEYS"],
-      thumbnailUrl: "/seed/hondonada.webp",
+      thumbnailUrl: "/seed/the-hollow.webp",
       seekingContributors: true,
       contributionRoles: ["art", "game_design", "qa"],
-      issuesUrl: repo("teo-ruiz/hondonada/issues"),
+      issuesUrl: repo("teo-ruiz/the-hollow/issues"),
       localSetupMd:
-        "```sh\ngit clone https://git.example.org/teo-ruiz/hondonada\ncd hondonada\ncargo run --release\n```",
+        "```sh\ngit clone https://git.example.org/teo-ruiz/the-hollow\ncd the-hollow\ncargo run --release\n```",
       isFeatured: true,
     },
     editedDaysAgo: 6,
-    upvotes: ["nora_vidal", "marcos3d", "dani_pruebas", "aitana_escribe", "lucia-sfx"],
-    favorites: ["dani_pruebas"],
+    upvotes: ["nora_vidal", "marcos3d", "dani_tests", "aitana_writes", "lucia-sfx"],
+    favorites: ["dani_tests"],
     reviews: [
       {
-        author: "dani_pruebas",
+        author: "dani_tests",
         overall: 4,
         gameplay: 4,
         originality: 4,
@@ -223,10 +223,10 @@ export const DEMO_GAMES: DemoGame[] = [
     ],
     feedback: [
       {
-        author: "aitana_escribe",
+        author: "aitana_writes",
         category: "BALANCE",
         daysAgo: 6,
-        helpful: ["dani_pruebas"],
+        helpful: ["dani_tests"],
         body: "From floor 4 on, the torch lasts less than the shortest corridor. I ended up in the dark three times without making a mistake.",
         replies: [
           {
@@ -245,11 +245,11 @@ export const DEMO_GAMES: DemoGame[] = [
     ],
   },
   {
-    author: "ines_campo",
+    author: "ines_fields",
     daysAgo: 88,
     values: {
-      slug: "acequia",
-      title: "Acequia",
+      slug: "waterways",
+      title: "Waterways",
       summary: "An irrigation puzzle: open and close gates so the water reaches every flower without flooding any.",
       descriptionMd:
         "Eighty handmade gardens, with no timer and no score.\n\nThe whole game is **a single 90 KB HTML file**: save it and play offline.",
@@ -260,18 +260,18 @@ export const DEMO_GAMES: DemoGame[] = [
       engine: "html5",
       platforms: ["web", "android", "ios"],
       status: "STABLE",
-      repoUrl: repo("ines_campo/acequia"),
-      demoUrl: "https://acequia.example.org",
-      websiteUrl: "https://acequia.example.org/about",
+      repoUrl: repo("ines_fields/waterways"),
+      demoUrl: "https://waterways.example.org",
+      websiteUrl: "https://waterways.example.org/about",
       vibeStack: ["Claude Code"],
       vibeLogMd:
         "House rule: **no dependencies**. Every time a suggestion came with a library, I sent it back.\n\nI designed the eighty gardens on paper. From the AI I asked for a checker that warns me when a garden has more than one solution.",
       seedPrompt:
         "A single HTML file, no libraries. A grid of irrigation channels with gates.\nTapping a gate opens or closes it and the water is recalculated.\nYou win by watering every flower without the water touching a hedge.",
       playsCount: 3907,
-      thumbnailUrl: "/seed/acequia.webp",
+      thumbnailUrl: "/seed/waterways.webp",
       localSetupMd:
-        "```sh\ngit clone https://git.example.org/ines_campo/acequia\ncd acequia\nnpm install && npm run dev\n```",
+        "```sh\ngit clone https://git.example.org/ines_fields/waterways\ncd waterways\nnpm install && npm run dev\n```",
       isFeatured: true,
     },
     editedDaysAgo: 30,
@@ -281,15 +281,15 @@ export const DEMO_GAMES: DemoGame[] = [
       nora_vidal: 5,
       "teo-ruiz": 2,
       "lucia-sfx": 8,
-      dani_pruebas: 3,
-      aitana_escribe: 21,
+      dani_tests: 3,
+      aitana_writes: 21,
       marcos3d: 1,
     },
-    upvotes: ["admin", "nora_vidal", "teo-ruiz", "lucia-sfx", "aitana_escribe", "dani_pruebas"],
-    favorites: ["aitana_escribe", "admin"],
+    upvotes: ["admin", "nora_vidal", "teo-ruiz", "lucia-sfx", "aitana_writes", "dani_tests"],
+    favorites: ["aitana_writes", "admin"],
     reviews: [
       {
-        author: "aitana_escribe",
+        author: "aitana_writes",
         overall: 5,
         gameplay: 5,
         originality: 4,
@@ -309,13 +309,13 @@ export const DEMO_GAMES: DemoGame[] = [
     ],
     feedback: [
       {
-        author: "dani_pruebas",
+        author: "dani_tests",
         category: "SUGGESTION",
         status: "RESOLVED",
         daysAgo: 30,
-        helpful: ["aitana_escribe", "lucia-sfx", "admin"],
+        helpful: ["aitana_writes", "lucia-sfx", "admin"],
         body: "With color blindness, dry and full channels look the same. A wave pattern would help.",
-        replies: [{ author: "ines_campo", body: "Done in 1.4: the water now has waves and a lighter shade." }],
+        replies: [{ author: "ines_fields", body: "Done in 1.4: the water now has waves and a lighter shade." }],
       },
     ],
   },
@@ -323,8 +323,8 @@ export const DEMO_GAMES: DemoGame[] = [
     author: "marcos3d",
     daysAgo: 15,
     values: {
-      slug: "taller-orbital",
-      title: "Taller Orbital",
+      slug: "orbital-workshop",
+      title: "Orbital Workshop",
       summary: "Build a space station piece by piece in your browser and keep it in orbit.",
       descriptionMd:
         "A sandbox with simplified orbital physics.\n\n- Dock modules, panels and cranes.\n- The **center of mass** matters: a lopsided station spins.\n- Export your designs as JSON and share them.",
@@ -334,11 +334,11 @@ export const DEMO_GAMES: DemoGame[] = [
       engine: "threejs",
       platforms: ["web"],
       status: "PROTOTYPE",
-      repoUrl: repo("marcos3d/taller-orbital"),
+      repoUrl: repo("marcos3d/orbital-workshop"),
       demoUrl: "https://orbital.example.org",
       socialLinks: {
         bluesky: "https://social.example.org/orbital",
-        youtube: "https://video.example.org/taller-orbital",
+        youtube: "https://video.example.org/orbital-workshop",
       },
       vibeStack: ["Cursor", "v0", "Blender"],
       vibeLogMd:
@@ -352,17 +352,17 @@ export const DEMO_GAMES: DemoGame[] = [
       cryptoPurpose: "Paint jobs for your ship. They're cosmetic: every module is earned by playing.",
       cryptoFlags: ["TRADABLE"],
       cryptoContractUrl: "https://explorer.example.org/token/bolt",
-      thumbnailUrl: "/seed/taller-orbital.webp",
+      thumbnailUrl: "/seed/orbital-workshop.webp",
       seekingContributors: true,
       contributionRoles: ["programming", "art", "docs"],
-      issuesUrl: repo("marcos3d/taller-orbital/issues"),
+      issuesUrl: repo("marcos3d/orbital-workshop/issues"),
       localSetupMd:
-        "```sh\ngit clone https://git.example.org/marcos3d/taller-orbital\ncd taller-orbital\nnpm install && npm run dev\n```",
+        "```sh\ngit clone https://git.example.org/marcos3d/orbital-workshop\ncd orbital-workshop\nnpm install && npm run dev\n```",
     },
     editedDaysAgo: 1,
     recentPlays: [64, 71, 48, 39, 22, 10],
-    players: { "teo-ruiz": 2, ines_campo: 1, "lucia-sfx": 1, admin: 1, nora_vidal: 2 },
-    upvotes: ["teo-ruiz", "ines_campo", "lucia-sfx", "admin"],
+    players: { "teo-ruiz": 2, ines_fields: 1, "lucia-sfx": 1, admin: 1, nora_vidal: 2 },
+    upvotes: ["teo-ruiz", "ines_fields", "lucia-sfx", "admin"],
     reviews: [
       {
         author: "teo-ruiz",
@@ -376,7 +376,7 @@ export const DEMO_GAMES: DemoGame[] = [
     ],
     feedback: [
       {
-        author: "ines_campo",
+        author: "ines_fields",
         category: "BUG",
         daysAgo: 3,
         helpful: ["teo-ruiz"],
@@ -388,8 +388,8 @@ export const DEMO_GAMES: DemoGame[] = [
     author: "lucia-sfx",
     daysAgo: 120,
     values: {
-      slug: "micelio",
-      title: "Micelio",
+      slug: "mycelium",
+      title: "Mycelium",
       summary: "Turn-based strategy underground: spread your fungal network and cut off your rival's.",
       descriptionMd:
         "Two colonies, one forest and very little sugar.\n\nEvery connection that grows **sounds like a note**, so each match composes its own music.\n\nI am looking for someone to take over the project: the game is complete, but I cannot keep up with the issues.",
@@ -400,18 +400,18 @@ export const DEMO_GAMES: DemoGame[] = [
       engine: "love2d",
       platforms: ["linux", "windows", "macos"],
       status: "SEEKING_MAINTAINER",
-      repoUrl: repo("lucia-sfx/micelio"),
-      downloadUrl: repo("lucia-sfx/micelio/releases"),
-      thumbnailUrl: "/seed/micelio.webp",
+      repoUrl: repo("lucia-sfx/mycelium"),
+      downloadUrl: repo("lucia-sfx/mycelium/releases"),
+      thumbnailUrl: "/seed/mycelium.webp",
       seekingContributors: true,
       contributionRoles: ["programming", "qa"],
-      issuesUrl: repo("lucia-sfx/micelio/issues"),
-      localSetupMd: "```sh\ngit clone https://git.example.org/lucia-sfx/micelio\nlove micelio\n```",
+      issuesUrl: repo("lucia-sfx/mycelium/issues"),
+      localSetupMd: "```sh\ngit clone https://git.example.org/lucia-sfx/mycelium\nlove mycelium\n```",
     },
-    upvotes: ["nora_vidal", "aitana_escribe", "teo-ruiz"],
+    upvotes: ["nora_vidal", "aitana_writes", "teo-ruiz"],
     reviews: [
       {
-        author: "aitana_escribe",
+        author: "aitana_writes",
         overall: 4,
         originality: 5,
         artAudio: 5,
@@ -444,12 +444,12 @@ export const DEMO_GAMES: DemoGame[] = [
     ],
   },
   {
-    author: "aitana_escribe",
+    author: "aitana_writes",
     daysAgo: 5,
-    remixOf: "el-pueblo-que-recuerda",
+    remixOf: "the-village-that-remembers",
     values: {
-      slug: "ultimo-vagon",
-      title: "Último vagón",
+      slug: "last-car-home",
+      title: "Last Car Home",
       summary: "A real-time visual novel: nine stops to find out why someone saved you a seat.",
       descriptionMd:
         "A conversation between two strangers on the last subway of the night.\n\n- **Staying silent is an answer too**, and it has consequences.\n- Five endings, about 40 minutes per playthrough.\n- Text ready to be translated.",
@@ -460,20 +460,20 @@ export const DEMO_GAMES: DemoGame[] = [
       engine: "renpy",
       platforms: ["windows", "linux", "macos", "android"],
       status: "BETA",
-      repoUrl: repo("aitana_escribe/ultimo-vagon"),
-      downloadUrl: repo("aitana_escribe/ultimo-vagon/releases"),
+      repoUrl: repo("aitana_writes/last-car-home"),
+      downloadUrl: repo("aitana_writes/last-car-home/releases"),
       vibeStack: ["ChatGPT", "ElevenLabs"],
       vibeLogMd:
         "Every line of dialogue is written by hand. The AI was my reader: I asked it to point out where I was obviously fishing for sympathy.\n\nThe station announcements are synthetic voices, and the credits say so.",
-      thumbnailUrl: "/seed/ultimo-vagon.webp",
+      thumbnailUrl: "/seed/last-car-home.webp",
       seekingContributors: true,
       contributionRoles: ["translation", "audio"],
       localSetupMd: "Open the repository folder from the Ren'Py launcher and press **Launch Project**.",
     },
-    upvotes: ["ines_campo", "nora_vidal"],
+    upvotes: ["ines_fields", "nora_vidal"],
     reviews: [
       {
-        author: "ines_campo",
+        author: "ines_fields",
         overall: 5,
         originality: 4,
         artAudio: 4,
@@ -482,20 +482,20 @@ export const DEMO_GAMES: DemoGame[] = [
     ],
     feedback: [
       {
-        author: "dani_pruebas",
+        author: "dani_tests",
         category: "SUGGESTION",
         daysAgo: 2,
-        helpful: ["ines_campo"],
+        helpful: ["ines_fields"],
         body: "The time to answer is short if you read slowly. It would help to extend it or turn it off in the options.",
       },
     ],
   },
   {
-    author: "dani_pruebas",
+    author: "dani_tests",
     daysAgo: 9,
     values: {
-      slug: "termica",
-      title: "Térmica",
+      slug: "thermal",
+      title: "Thermal",
       summary: "Paragliding with no engine: read the wind, chain thermals and land as far away as you can.",
       descriptionMd:
         "A flight lasts as long as you can stay up.\n\n- Birds show you where the air is rising.\n- Cloud shadows **cool the slopes** and switch the thermals off.\n- Each valley keeps someone else’s flight for you to beat.\n\nThe code is not public, but I explain how it was made in the Vibe Log.",
@@ -505,9 +505,9 @@ export const DEMO_GAMES: DemoGame[] = [
       engine: "unity",
       platforms: ["windows", "macos"],
       status: "ALPHA",
-      downloadUrl: "https://termica.example.org/download",
-      websiteUrl: "https://termica.example.org",
-      thumbnailUrl: "/seed/termica.webp",
+      downloadUrl: "https://thermal.example.org/download",
+      websiteUrl: "https://thermal.example.org",
+      thumbnailUrl: "/seed/thermal.webp",
       vibeStack: ["GitHub Copilot", "Blender"],
       vibeLogMd:
         "The wing physics came from a flight manual, not from a prompt. I used AI for the boring parts: menus, saving and translations.\n\nIt saved me weeks and cost me two days hunting for a flipped sign.",
@@ -524,7 +524,7 @@ export const DEMO_GAMES: DemoGame[] = [
     ],
     feedback: [
       {
-        author: "ines_campo",
+        author: "ines_fields",
         category: "SUGGESTION",
         daysAgo: 4,
         body: "A mode with no time or distance, just flying for a while, would have me here every night.",
@@ -536,7 +536,7 @@ export const DEMO_GAMES: DemoGame[] = [
 export type DemoProposal = {
   author: DemoUsername;
   daysAgo: number;
-  // Slug del juego del catálogo que remezcla.
+  // Slug of the catalogue game it remixes.
   remixOf?: string;
   values: Omit<NewProposal, "authorId" | "createdAt" | "updatedAt">;
   votes: { user: DemoUsername; daysAgo: number }[];
@@ -546,11 +546,11 @@ export type DemoProposal = {
 
 export const DEMO_PROPOSALS: DemoProposal[] = [
   {
-    author: "aitana_escribe",
+    author: "aitana_writes",
     daysAgo: 19,
     values: {
-      slug: "el-pueblo-que-recuerda",
-      title: "El pueblo que recuerda",
+      slug: "the-village-that-remembers",
+      title: "The Village That Remembers",
       pitch:
         "A village of twelve neighbors with memories of their own. What you tell the baker reaches the mayor the next day, distorted.",
       targetAudience: "People who enjoy investigation and conversational role-playing.",
@@ -566,15 +566,15 @@ export const DEMO_PROPOSALS: DemoProposal[] = [
         "A quantized open 7B–8B model running locally with `llama.cpp`. Memories are stored in SQLite as validated JSON. If no model is available, the neighbors use a handwritten dialogue tree.",
       seedPromptsMd:
         '```text\nYou are {name}, the village {job}. Your dominant trait is {trait}.\nMemories you have of the visitor: {memories}\nAnswer in two sentences at most. Do not make up new facts.\nReturn JSON: {"answer": string, "memory": string, "trust": -1 | 0 | 1}\n```',
-      boardUrl: "https://board.example.org/el-pueblo-que-recuerda",
-      socialLinks: { discord: "https://chat.example.org/pueblo" },
+      boardUrl: "https://board.example.org/the-village-that-remembers",
+      socialLinks: { discord: "https://chat.example.org/village" },
     },
     votes: [
       { user: "nora_vidal", daysAgo: 17 },
       { user: "teo-ruiz", daysAgo: 12 },
-      { user: "ines_campo", daysAgo: 6 },
+      { user: "ines_fields", daysAgo: 6 },
       { user: "lucia-sfx", daysAgo: 4 },
-      { user: "dani_pruebas", daysAgo: 3 },
+      { user: "dani_tests", daysAgo: 3 },
       { user: "marcos3d", daysAgo: 1 },
     ],
     comments: [
@@ -583,16 +583,16 @@ export const DEMO_PROPOSALS: DemoProposal[] = [
         category: "TECH",
         daysAgo: 11,
         body: "With twelve neighbors talking every night, an 8B model on CPU could take minutes. I suggest resolving rumors with rules and using the model only for the wording.",
-        replies: [{ author: "aitana_escribe", body: "I'm sold: that way rumors are also reproducible and testable." }],
+        replies: [{ author: "aitana_writes", body: "I'm sold: that way rumors are also reproducible and testable." }],
       },
       {
-        author: "ines_campo",
+        author: "ines_fields",
         category: "DESIGN",
         daysAgo: 5,
         body: "The notebook could underline the word that changed in red. People would get the mechanic on the first night.",
       },
       {
-        author: "dani_pruebas",
+        author: "dani_tests",
         category: "PROMPT",
         daysAgo: 3,
         body: "With “do not make up facts” the model kept adding relatives. Giving it a closed list of people who exist worked better for me.",
@@ -601,15 +601,15 @@ export const DEMO_PROPOSALS: DemoProposal[] = [
     collaborators: [
       { user: "teo-ruiz", role: "DEV", note: "I can build the rumor engine in Rust." },
       { user: "lucia-sfx", role: "AUDIO", note: "Leave the clarinet voices to me." },
-      { user: "dani_pruebas", role: "QA" },
+      { user: "dani_tests", role: "QA" },
     ],
   },
   {
     author: "marcos3d",
     daysAgo: 33,
     values: {
-      slug: "cartografa",
-      title: "Cartógrafa",
+      slug: "mapmaker",
+      title: "Mapmaker",
       pitch:
         "You draw a map by hand and the game builds that island. Draw the coast badly and you will be shipwrecked on it.",
       targetAudience: "Everyone, ages 8 and up.",
@@ -625,13 +625,13 @@ export const DEMO_PROPOSALS: DemoProposal[] = [
         "A small stroke classifier trained on drawings donated by the community, running in the browser with ONNX Runtime Web. The terrain is generated with noise and rules, no model.",
       seedPromptsMd:
         "```yaml\nsymbols: [tree, cave, lighthouse, bridge, ruin]\nstroke_resolution: 64x64\nseed: hash(strokes)\ncoast_rule: no beach steeper than 12 degrees\n```",
-      prototypeUrl: "https://cartografa.example.org",
-      repoUrl: repo("marcos3d/cartografa"),
+      prototypeUrl: "https://mapmaker.example.org",
+      repoUrl: repo("marcos3d/mapmaker"),
     },
     votes: [
       { user: "nora_vidal", daysAgo: 30 },
-      { user: "ines_campo", daysAgo: 28 },
-      { user: "aitana_escribe", daysAgo: 25 },
+      { user: "ines_fields", daysAgo: 28 },
+      { user: "aitana_writes", daysAgo: 25 },
       { user: "admin", daysAgo: 9 },
     ],
     comments: [
@@ -648,24 +648,24 @@ export const DEMO_PROPOSALS: DemoProposal[] = [
         ],
       },
       {
-        author: "ines_campo",
+        author: "ines_fields",
         category: "DESIGN",
         daysAgo: 8,
         body: "If the ink runs out mid-stroke, the island should literally be left half finished.",
       },
     ],
     collaborators: [
-      { user: "ines_campo", role: "DESIGN", note: "I'm interested in the ink rules." },
+      { user: "ines_fields", role: "DESIGN", note: "I'm interested in the ink rules." },
       { user: "nora_vidal", role: "DEV" },
     ],
   },
   {
     author: "lucia-sfx",
     daysAgo: 4,
-    remixOf: "micelio",
+    remixOf: "mycelium",
     values: {
-      slug: "cinta-virgen",
-      title: "Cinta virgen",
+      slug: "blank-tape",
+      title: "Blank Tape",
       pitch: "Audio horror: a tape recorder finishes your sentences with sounds that have not happened yet.",
       targetAudience: "Adults who love psychological horror. Played with headphones.",
       genre: ["adventure", "puzzle"],
@@ -682,23 +682,23 @@ export const DEMO_PROPOSALS: DemoProposal[] = [
         "```text\nBare footsteps on an old wooden floor, small room, cassette microphone, constant hiss, no music, 4 seconds\n```",
     },
     votes: [
-      { user: "aitana_escribe", daysAgo: 3 },
-      { user: "dani_pruebas", daysAgo: 2 },
+      { user: "aitana_writes", daysAgo: 3 },
+      { user: "dani_tests", daysAgo: 2 },
       { user: "teo-ruiz", daysAgo: 1 },
     ],
     comments: [
       {
-        author: "aitana_escribe",
+        author: "aitana_writes",
         category: "DEBATE",
         daysAgo: 2,
         body: "How would we make it accessible to deaf players? A spectrogram you have to learn to read could be another way to play.",
       },
     ],
-    collaborators: [{ user: "aitana_escribe", role: "NARRATIVE", note: "I have a short script that fits." }],
+    collaborators: [{ user: "aitana_writes", role: "NARRATIVE", note: "I have a short script that fits." }],
   },
 ];
 
-// Para que el panel de administración no empiece vacío.
+// So the admin panel doesn't start empty.
 export const DEMO_REPORTS: {
   reporter: DemoUsername;
   slug: string;
@@ -708,7 +708,7 @@ export const DEMO_REPORTS: {
 }[] = [
   {
     reporter: "lucia-sfx",
-    slug: "termica",
+    slug: "thermal",
     reason: "LICENSE",
     details:
       "The music in the second valley sounds a lot like someone else's track. Could you ask where it comes from?",
@@ -716,7 +716,7 @@ export const DEMO_REPORTS: {
   },
   {
     reporter: "teo-ruiz",
-    slug: "termica",
+    slug: "thermal",
     reason: "OTHER",
     details: "The download link returns an error.",
     daysAgo: 3,

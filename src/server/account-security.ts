@@ -21,15 +21,15 @@ import { fileName, getStorage } from "@/lib/storage";
 import type { Transaction } from "./action-kit";
 import { lockGame, recalculateRating } from "./ratings";
 
-// --- Contraseña ------------------------------------------------------------
+// --- Password --------------------------------------------------------------
 
 export async function getPasswordHash(userId: string): Promise<string | null> {
   const [user] = await getDb().select({ hash: users.passwordHash }).from(users).where(eq(users.id, userId));
   return user?.hash ?? null;
 }
 
-// Cambiarla cierra todas las sesiones y anula los enlaces pendientes: si alguien
-// más había entrado en la cuenta, se queda fuera.
+// Changing it closes every session and cancels pending links: if someone else had got into
+// the account, they're locked out.
 async function replacePassword(tx: Transaction, userId: string, passwordHash: string): Promise<void> {
   await tx.update(users).set({ passwordHash }).where(eq(users.id, userId));
   await tx.delete(sessions).where(eq(sessions.userId, userId));
@@ -39,7 +39,7 @@ async function replacePassword(tx: Transaction, userId: string, passwordHash: st
 export const setPassword = (userId: string, passwordHash: string): Promise<void> =>
   getDb().transaction((tx) => replacePassword(tx, userId, passwordHash));
 
-// Cada enlace nuevo anula el anterior.
+// Each new link cancels the previous one.
 export async function createPasswordReset(userId: string): Promise<string> {
   const token = newToken();
   const reset = { tokenHash: hashToken(token), expiresAt: resetExpiry() };
@@ -59,7 +59,8 @@ export async function isResetValid(token: string): Promise<boolean> {
   return reset !== undefined;
 }
 
-// Borrar el enlace al leerlo impide usarlo dos veces, aunque lleguen a la vez.
+// Deleting the link as it's read stops it from being used twice, even if both arrive at
+// once.
 export async function resetPassword(token: string, passwordHash: string): Promise<string | null> {
   return getDb().transaction(async (tx) => {
     const [reset] = await tx
@@ -72,10 +73,10 @@ export async function resetPassword(token: string, passwordHash: string): Promis
   });
 }
 
-// --- Borrar la cuenta ------------------------------------------------------
+// --- Deleting the account --------------------------------------------------
 
-// Sus mensajes desaparecen, salvo los que sostienen respuestas: esos se quedan
-// vacíos y sin autor para no borrar lo que escribieron otras personas.
+// Their messages disappear, except those holding replies: those are left empty and without
+// an author, so as not to delete what other people wrote.
 async function eraseMessages(tx: Transaction, userId: string): Promise<void> {
   const reply = alias(gameFeedback, "reply");
   const comment = alias(aiProposalComments, "reply");
@@ -108,19 +109,19 @@ async function eraseMessages(tx: Transaction, userId: string): Promise<void> {
   await tx.update(aiProposalComments).set(blank).where(isCommentMine);
 }
 
-// La base de datos borra en cascada lo que depende de la cuenta. Aquí se hace lo
-// que no puede: rehacer los recuentos ajenos y borrar los archivos.
-// Devuelve false si dejaría la web sin nadie que la administre.
+// The database cascades the deletion of whatever depends on the account. This does what it
+// can't: redo other people's counts and delete the files. Returns false if it would leave
+// the site with nobody to run it.
 export async function deleteAccount(userId: string): Promise<boolean> {
   const images = await getDb().transaction(async (tx) => {
-    // Bloqueadas, para que dos personas no se den de baja a la vez y no quede ninguna.
+    // Locked, so two people can't leave at the same time and leave nobody.
     const admins = await tx.select({ id: users.id }).from(users).where(eq(users.role, "ADMIN")).for("update");
     if (admins.length === 1 && admins[0]?.id === userId) return null;
 
     const myGames = tx.select({ id: games.id }).from(games).where(eq(games.authorId, userId));
     await eraseMessages(tx, userId);
 
-    // Lo que subió a un juego de otra persona, al editarlo, se lo queda ese juego.
+    // What they uploaded to someone else's game while editing it stays with that game.
     await tx
       .update(uploads)
       .set({ userId: sql`(select author_id from games where games.id = ${uploads.gameId})` })
@@ -140,14 +141,14 @@ export async function deleteAccount(userId: string): Promise<boolean> {
       tx.select({ id: aiProposalVotes.proposalId }).from(aiProposalVotes).where(eq(aiProposalVotes.userId, userId)),
     ]);
 
-    // Las ideas de otras personas que dieron un juego suyo dejan de figurar como publicadas.
+    // Other people's ideas that led to one of their games no longer appear as published.
     await tx
       .update(aiProposals)
       .set({ status: "IN_DEVELOPMENT" })
       .where(and(eq(aiProposals.status, "RELEASED"), inArray(aiProposals.linkedGameId, myGames)));
     await tx.delete(users).where(eq(users.id, userId));
 
-    // Siempre en el mismo orden, para que dos bajas a la vez no se bloqueen.
+    // Always in the same order, so two simultaneous deletions don't block each other.
     for (const id of [...new Set([...voted, ...reviewed].map((row) => row.id))].sort()) {
       await lockGame(tx, id);
       await recalculateRating(tx, id);
@@ -177,10 +178,10 @@ export async function deleteAccount(userId: string): Promise<boolean> {
 
   if (!images) return false;
 
-  // La cuenta ya no existe: si falla un archivo, se anota y se sigue con el resto.
+  // The account no longer exists: if a file fails, it's logged and the rest continues.
   const results = await Promise.allSettled(images.map(({ url }) => getStorage().remove(fileName(url))));
   for (const result of results) {
-    if (result.status === "rejected") console.error("No se pudo borrar una imagen:", result.reason);
+    if (result.status === "rejected") console.error("Could not delete an image:", result.reason);
   }
   return true;
 }

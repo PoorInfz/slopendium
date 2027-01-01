@@ -38,7 +38,7 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  # La misma imagen que se publica con Docker Compose y en Cloudflare.
+  # The same image that is published with Docker Compose and on Cloudflare.
   image:
     runs-on: ubuntu-latest
     steps:

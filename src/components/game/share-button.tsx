@@ -14,8 +14,8 @@ type ShareButtonProps = {
 
 const openModal = (dialog: HTMLDialogElement | null) => dialog?.showModal();
 
-// Compartir la imagen como archivo solo existe en algunos navegadores, sobre
-// todo de móvil. En los demás queda el botón de descargar.
+// Sharing the image as a file only exists in some browsers, mostly on phones. The rest
+// still have the download button.
 const canShareFiles = () =>
   typeof navigator.canShare === "function" &&
   navigator.canShare({ files: [new File([], "box.png", { type: "image/png" })] });
@@ -57,7 +57,7 @@ function ShareDialog({ game, site, onClose }: ShareButtonProps & { onClose: () =
   const badgeUrl = `${site.url}/api/games/${game.slug}/badge.svg`;
   const badgeAlt = format(gameText.badgeAlt, { title: game.title, app: site.name });
 
-  // El navegador solo deja compartir justo al pulsar: la imagen se prepara antes.
+  // The browser only allows sharing right after a press, so the image is prepared beforehand.
   const prepare = async () => {
     const response = await fetch(imageUrl);
     if (response.ok) setImage(new File([await response.blob()], fileName, { type: "image/png" }));
@@ -71,7 +71,7 @@ function ShareDialog({ game, site, onClose }: ShareButtonProps & { onClose: () =
       className="m-auto w-[min(46rem,calc(100%-2rem))] rounded-2xl border border-line bg-raised p-5 text-left text-base text-ink backdrop:bg-black/70 sm:p-7"
     >
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-[15rem_1fr]">
-        {/* La imagen ya sale a su tamaño: no necesita optimización. */}
+        {/* The image is already served at its size: it doesn't need optimizing. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageUrl}
@@ -92,7 +92,7 @@ function ShareDialog({ game, site, onClose }: ShareButtonProps & { onClose: () =
                 type="button"
                 disabled={!image}
                 className="btn btn-play"
-                // Cerrar el menú de compartir sin elegir nada no es un fallo.
+                // Closing the share menu without choosing anything isn't an error.
                 onClick={() => image && navigator.share({ files: [image], text: `${text} ${pageUrl}` }).catch(() => {})}
               >
                 <Share2 aria-hidden size={17} />
@@ -146,7 +146,7 @@ export function ShareButton(props: ShareButtonProps) {
         <Share2 aria-hidden size={17} />
         {share.action}
       </button>
-      {/* La imagen se dibuja al abrirlo, no en cada visita. */}
+      {/* The image is drawn when it opens, not on every visit. */}
       {isOpen && <ShareDialog {...props} onClose={() => setIsOpen(false)} />}
     </>
   );

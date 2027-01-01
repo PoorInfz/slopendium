@@ -13,8 +13,8 @@ export const GAME_SORTS = [
 ] as const;
 export type GameSort = (typeof GAME_SORTS)[number];
 
-// Un valor que no existe en la URL se ignora: un enlace antiguo o mal copiado
-// muestra el catálogo en lugar de un error.
+// A value that doesn't exist is ignored in the URL: an old or badly copied link shows the
+// catalogue instead of an error.
 const filtersSchema = z.object({
   q: z.string().trim().max(100).optional().catch(undefined),
   genre: z.enum(GENRES).optional().catch(undefined),
@@ -23,11 +23,11 @@ const filtersSchema = z.object({
   platform: z.enum(PLATFORMS).optional().catch(undefined),
   status: z.enum(GAME_STATUSES).optional().catch(undefined),
   stack: z.string().trim().max(30).optional().catch(undefined),
-  // Solo código abierto.
+  // Open source only.
   open: z.literal("1").optional().catch(undefined),
-  // Con crypto o sin ella.
+  // With or without crypto.
   crypto: z.enum(["no", "yes"]).optional().catch(undefined),
-  // Mis guardados. Solo tiene efecto con la sesión iniciada.
+  // My saved games. Only has an effect when signed in.
   saved: z.literal("1").optional().catch(undefined),
   seeking: z.literal("1").optional().catch(undefined),
   sort: z.enum(GAME_SORTS).default("recent").catch("recent"),

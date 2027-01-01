@@ -18,7 +18,7 @@ async function readJson<T>(url: string, schema: z.ZodType<T>, headers: Record<st
     cache: "no-store",
     signal: AbortSignal.timeout(4_000),
   });
-  if (!response.ok) throw new Error(`${new URL(url).host} respondió ${response.status}`);
+  if (!response.ok) throw new Error(`${new URL(url).host} responded with ${response.status}`);
   return schema.parse(await response.json());
 }
 
@@ -38,7 +38,7 @@ async function readGithub(owner: string, name: string): Promise<RepoStats> {
   const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
   const [repo, issues] = await Promise.all([
     readJson(base, githubRepo, headers),
-    // La API mezcla issues y pull requests: se piden de más y se filtran.
+    // The API mixes issues and pull requests: extra ones are requested and then filtered.
     readJson(
       `${base}/issues?state=open&per_page=20&labels=${encodeURIComponent(STARTER_LABEL)}`,
       githubIssues,
@@ -58,7 +58,7 @@ async function readGithub(owner: string, name: string): Promise<RepoStats> {
 
 const gitlabProject = z.object({
   star_count: z.number(),
-  // No aparece si el proyecto tiene las tareas desactivadas.
+  // Not present if the project has issues turned off.
   open_issues_count: z.number().optional(),
   last_activity_at: z.string().nullable(),
 });
@@ -102,8 +102,8 @@ async function readCodeberg(owner: string, name: string): Promise<RepoStats> {
   };
 }
 
-// Solo se consultan los servicios admitidos y con direcciones que construye
-// el servidor: la URL que escribe el usuario nunca se abre directamente.
+// Only supported services are queried, with addresses built by the server: the URL typed by
+// the user is never opened directly.
 function getReader(repoUrl: string): (() => Promise<RepoStats>) | null {
   const { host, pathname } = new URL(repoUrl);
   const parts = pathname
@@ -118,15 +118,15 @@ function getReader(repoUrl: string): (() => Promise<RepoStats>) | null {
   return null;
 }
 
-// Devuelve lo guardado mientras sea reciente. Si el servicio falla se sigue
-// mostrando el último dato bueno y, si nunca hubo ninguno, null.
+// Returns what's stored while it's recent. If the service fails, the last good data is
+// still shown and, if there never was any, null.
 export async function getRepoStats(repoUrl: string | null): Promise<RepoStats | null> {
   const read = repoUrl && getReader(repoUrl);
   if (!repoUrl || !read) return null;
   const db = getDb();
 
-  // Solo la petición que consigue actualizar la fecha consulta la API: las demás
-  // usan lo guardado, aunque lleguen todas a la vez.
+  // Only the request that manages to update the date queries the API: the rest use what's
+  // stored, even if they all arrive at once.
   const [claimed] = await db
     .insert(repoStats)
     .values({ repoUrl, checkedAt: new Date() })
@@ -147,7 +147,7 @@ export async function getRepoStats(repoUrl: string | null): Promise<RepoStats | 
     await db.update(repoStats).set({ data, lastActivityAt }).where(eq(repoStats.repoUrl, repoUrl));
     return data;
   } catch (error) {
-    console.warn(`No se pudieron leer los datos de ${repoUrl}:`, error instanceof Error ? error.message : error);
+    console.warn(`Could not read the data of ${repoUrl}:`, error instanceof Error ? error.message : error);
     return claimed.data;
   }
 }
@@ -155,9 +155,9 @@ export async function getRepoStats(repoUrl: string | null): Promise<RepoStats | 
 const WATCH_EVERY_MINUTES = 10;
 const RECHECK_AFTER_HOURS = 1;
 
-// Revisa los repositorios de los juegos publicados que llevan más tiempo sin
-// mirarse. Sin token, GitHub admite 60 consultas por hora y cada repositorio
-// gasta dos: se revisan pocos por tanda para dejar margen a las visitas.
+// Checks the repositories of published games that have gone longest without a look. Without
+// a token, GitHub allows 60 requests an hour and each repository takes two: only a few are
+// checked per batch, to leave room for visits.
 async function checkDueRepos(): Promise<void> {
   const { GITHUB_TOKEN, GITLAB_TOKEN, GITLAB_URL } = getEnv();
   const batch = GITHUB_TOKEN || GITLAB_TOKEN ? 40 : 3;
@@ -178,13 +178,13 @@ async function checkDueRepos(): Promise<void> {
     )
     .orderBy(sql`${repoStats.checkedAt} asc nulls first`)
     .limit(batch);
-  // De una en una, para no abrir decenas de conexiones a la vez.
+  // One at a time, so as not to open dozens of connections at once.
   for (const { repoUrl } of due) await getRepoStats(repoUrl);
 }
 
 export function watchRepos(): void {
   const check = () =>
-    checkDueRepos().catch((error: unknown) => console.warn("No se pudieron revisar los repositorios:", error));
+    checkDueRepos().catch((error: unknown) => console.warn("Could not check the repositories:", error));
   setTimeout(check, 15_000).unref();
   setInterval(check, WATCH_EVERY_MINUTES * 60_000).unref();
 }

@@ -20,7 +20,7 @@ export function cookieOptions() {
   };
 }
 
-// Solo desde Server Actions o Route Handlers, que pueden escribir cookies.
+// Only from Server Actions or Route Handlers, which can write cookies.
 export async function createSession(userId: string): Promise<void> {
   const db = getDb();
   const jar = await cookies();
@@ -50,7 +50,7 @@ export async function destroyAllSessions(userId: string): Promise<void> {
   (await cookies()).delete(COOKIE);
 }
 
-// cache() comparte el resultado entre los componentes de una misma petición.
+// cache() shares the result among the components of a single request.
 export const getCurrentUser = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;

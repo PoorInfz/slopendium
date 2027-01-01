@@ -6,7 +6,7 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 export const dynamic = "force-dynamic";
 
-// Texto fijo: al compilar no hay .env, así que aquí no se puede leer APP_NAME.
+// Fixed text: there's no .env at build time, so APP_NAME can't be read here.
 export const alt = defaultDictionary.site.slogan;
 
 export default function SiteImage() {

@@ -7,12 +7,12 @@ export type CassetteData = Pick<ProposalCardData, "title" | "author" | "authorX"
 const TEETH = [0, 60, 120, 180, 240, 300];
 const REELS = [97, 203];
 
-// Una idea es una maqueta grabada en casete, igual que un juego terminado es un
-// cartucho en su caja. Las bobinas giran al pasar por encima.
+// An idea is a demo recorded on cassette, just as a finished game is a cartridge in its
+// box. The reels spin on hover.
 export function Cassette({ proposal }: { proposal: CassetteData }) {
   const { genre } = useDictionary();
   const id = useId();
-  const [body, rim] = [`${id}-carcasa`, `${id}-filo`];
+  const [body, rim] = [`${id}-shell`, `${id}-rim`];
   return (
     <div className="tape">
       <svg aria-hidden viewBox="0 0 300 190" className="absolute inset-0" fill="none">
@@ -39,12 +39,12 @@ export function Cassette({ proposal }: { proposal: CassetteData }) {
           strokeWidth="2.4"
         />
         <path stroke="#ffffff" strokeOpacity="0.2" d="M8 176V16q0-8 8-8h268q8 0 8 8" />
-        {/* Etiqueta */}
+        {/* Label */}
         <rect x="19" y="16" width="262" height="124" rx="7" fill="#f6f3ec" />
         <path fill="#ff6a3d" d="M19 72h262v44H19z" />
         <path fill="#c6ff4d" d="M19 116h262v6H19z" />
         <path fill="#45c7ff" d="M19 122h262v6H19z" />
-        {/* Ventana con las dos bobinas */}
+        {/* Window with the two reels */}
         <rect
           x="66"
           y="66"
@@ -69,7 +69,7 @@ export function Cassette({ proposal }: { proposal: CassetteData }) {
             </g>
           </g>
         ))}
-        {/* Trapecio inferior y tornillos */}
+        {/* Lower trapezoid and screws */}
         <path fill="#1d1b22" stroke="#ffffff" strokeOpacity="0.16" d="M72 188l10-36h136l10 36" />
         {[104, 196].map((x) => (
           <circle key={x} cx={x} cy="173" r="5" fill="#0c0b0e" />

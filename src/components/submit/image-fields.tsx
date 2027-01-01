@@ -12,8 +12,8 @@ import { IMAGE_TYPES, MAX_IMAGE_BYTES, type UploadKind } from "@/lib/validation/
 const ACCEPT = IMAGE_TYPES.map((type) => type.mime).join(",");
 type Fit = "cover" | "contain";
 
-// Las imágenes se suben al elegirlas: así la vista previa enseña el resultado
-// real, ya recortado y convertido a WebP.
+// Images are uploaded as soon as they're chosen, so the preview shows the real result,
+// already cropped and converted to WebP.
 function useUpload(kind: UploadKind) {
   const { errors } = useDictionary();
   const [uploading, setUploading] = useState(false);
@@ -32,7 +32,7 @@ function useUpload(kind: UploadKind) {
     return result.url;
   }
 
-  // Avisa tras cada imagen, para conservar las que sí se han subido si una falla.
+  // Reports after each image, to keep those that did upload if one fails.
   async function upload(files: File[], fit: Fit, onUploaded: (url: string) => void) {
     setUploading(true);
     setProblem(null);
@@ -73,7 +73,7 @@ function FilePicker({ label, busy, multiple, describedBy, invalid, onPick }: Pic
         className="sr-only"
         onChange={(event) => {
           const files = [...(event.target.files ?? [])];
-          // Permite volver a elegir el mismo archivo.
+          // Lets the same file be chosen again.
           event.target.value = "";
           if (files.length > 0) onPick(files);
         }}
@@ -118,7 +118,7 @@ export function ThumbnailField({ value, onChange, error }: ThumbnailProps) {
           label={value ? fields.changeImage : fields.chooseImage}
           busy={uploading}
           invalid={Boolean(error)}
-          describedBy={`${id}-ayuda ${id}-error`}
+          describedBy={`${id}-hint ${id}-error`}
           onPick={([file]) => {
             if (!file) return;
             lastFile.current = file;
@@ -147,7 +147,7 @@ export function ThumbnailField({ value, onChange, error }: ThumbnailProps) {
           ))}
         </div>
       </div>
-      <p id={`${id}-ayuda`} className="mt-1.5 text-sm text-muted">
+      <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
         {fields.thumbnailHint}
       </p>
       <Problem id={`${id}-error`} text={problem ?? (error && errors[error])} />
@@ -198,7 +198,7 @@ export function GalleryField({ values, onChange, error }: GalleryProps) {
           label={fields.addImages}
           busy={uploading}
           multiple
-          describedBy={`${id}-ayuda ${id}-error`}
+          describedBy={`${id}-hint ${id}-error`}
           onPick={(files) =>
             void upload(files.slice(0, MAX_GALLERY - values.length), "cover", (url) =>
               onChange((urls) => [...urls, url]),
@@ -206,7 +206,7 @@ export function GalleryField({ values, onChange, error }: GalleryProps) {
           }
         />
       )}
-      <p id={`${id}-ayuda`} className="mt-1.5 text-sm text-muted">
+      <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
         {fields.galleryHint}
       </p>
       <Problem id={`${id}-error`} text={problem ?? (error && errors[error])} />

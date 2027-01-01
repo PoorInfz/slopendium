@@ -3,7 +3,7 @@ import { XIcon } from "@/components/game/creator-link";
 import { getEnv } from "@/lib/env";
 import { format } from "@/lib/format";
 
-// La cuenta de X de la web. Sin SITE_X en los ajustes no se enseña nada.
+// The site's X account. Without SITE_X in the settings, nothing is shown.
 export function SiteXLink({ showHandle = false, className }: { showHandle?: boolean; className?: string }) {
   const { nav } = useDictionary();
   const { APP_NAME, SITE_X } = getEnv();

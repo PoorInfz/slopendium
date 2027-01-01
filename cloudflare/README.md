@@ -1,39 +1,39 @@
-# Publicar Slopendium en Cloudflare
+# Publish Slopendium on Cloudflare
 
-| Pieza | Servicio |
+| Piece | Service |
 | --- | --- |
-| Web | Containers, con el `Dockerfile` de este repositorio |
-| Entrada, HTTPS, dominio y caché | Un Worker (`src/index.ts`) |
-| Imágenes | R2 |
-| Base de datos | PostgreSQL de PlanetScale, creado y facturado desde Cloudflare |
-| Mantener la web encendida y revisar repositorios | Cron Triggers |
+| Site | Containers, with this repository's `Dockerfile` |
+| Entry point, HTTPS, domain and cache | A Worker (`src/index.ts`) |
+| Images | R2 |
+| Database | PlanetScale PostgreSQL, created and billed from Cloudflare |
+| Keeping the site on and checking repositories | Cron Triggers |
 
-Cloudflare no tiene PostgreSQL propio. PlanetScale es su socio para esto: lo creas desde su panel y llega en la misma factura.
+Cloudflare has no PostgreSQL of its own. PlanetScale is its partner for this: you create it from their dashboard and it comes on the same bill.
 
-## Antes de empezar
+## Before you start
 
-- Una cuenta con el **plan Workers Paid** (5 $ al mes): Containers no está en el gratuito.
-- Un **dominio** dado de alta en esa cuenta.
-- **Node.js 22** o posterior.
-- **Docker** en marcha, solo si publicas desde tu ordenador. Con la publicación desde Git (paso 6) no hace falta.
+- An account with the **Workers Paid plan** ($5 a month): Containers isn't in the free one.
+- A **domain** added to that account.
+- **Node.js 22** or later.
+- **Docker** running, only if you publish from your computer. Publishing from Git (step 6) doesn't need it.
 
-Los precios cambian: compruébalos en [Containers](https://developers.cloudflare.com/containers/platform/pricing/), [R2](https://developers.cloudflare.com/r2/pricing/) y [PlanetScale](https://planetscale.com/pricing).
+Prices change: check them at [Containers](https://developers.cloudflare.com/containers/platform/pricing/), [R2](https://developers.cloudflare.com/r2/pricing/) and [PlanetScale](https://planetscale.com/pricing).
 
-## 1. Base de datos
+## 1. Database
 
-1. En el panel de Cloudflare entra en **Hyperdrive** y pulsa **Create PlanetScale**. Elige **Postgres** y la región más cercana a tu público. Para empezar basta un solo nodo.
-2. En PlanetScale, abre la base, pulsa **Connect** y crea un rol que pueda crear tablas: la web aplica sola sus migraciones al arrancar.
-3. Monta la dirección con esos datos, con el **puerto 5432** (el 6432 no sirve para las migraciones):
+1. In the Cloudflare dashboard, go to **Hyperdrive** and press **Create PlanetScale**. Choose **Postgres** and the region closest to your audience. A single node is enough to start.
+2. In PlanetScale, open the database, press **Connect** and create a role that can create tables: the site applies its own migrations on start.
+3. Build the address with those details, using **port 5432** (6432 doesn't work for migrations):
 
    ```text
-   postgres://USUARIO:CLAVE@SERVIDOR:5432/postgres?sslmode=verify-full
+   postgres://USER:PASSWORD@HOST:5432/postgres?sslmode=verify-full
    ```
 
-La web se conecta directamente desde el contenedor. No necesitas crear una configuración de Hyperdrive.
+The site connects directly from the container. You don't need to create a Hyperdrive configuration.
 
-## 2. Imágenes
+## 2. Images
 
-1. Entra con la CLI y crea el bucket:
+1. Sign in with the CLI and create the bucket:
 
    ```sh
    cd cloudflare
@@ -42,78 +42,78 @@ La web se conecta directamente desde el contenedor. No necesitas crear una confi
    npx cf r2 buckets create --name slopendium-images --location-hint weur
    ```
 
-2. En el panel, en **R2**, crea un token de API con permiso de **lectura y escritura solo sobre ese bucket**. Guarda el *Access Key ID* y el *Secret Access Key*: no se vuelven a mostrar.
+2. In the dashboard, under **R2**, create an API token with **read and write permission on that bucket only**. Keep the *Access Key ID* and the *Secret Access Key*: they aren't shown again.
 
-El bucket se queda privado: las imágenes las sirve la web.
+The bucket stays private: the site serves the images.
 
-## 3. Ajustes
+## 3. Settings
 
-Abre `cloudflare.config.ts` y cambia las primeras líneas: `DOMAIN`, `LOCATION` (cerca de la base de datos), `BUCKET` y `ACCOUNT_ID`, que aparece en la dirección del panel de Cloudflare.
+Open `cloudflare.config.ts` and change the first lines: `DOMAIN`, `LOCATION` (near the database), `BUCKET` and `ACCOUNT_ID`, which appears in the address of the Cloudflare dashboard.
 
-## 4. Claves
+## 4. Secrets
 
 ```sh
 cp secrets.example.json secrets.json
 ```
 
-Rellena `secrets.json`. Git lo ignora: no lo subas a ningún sitio. Para usar el acceso con GitHub o GitLab, o sus tokens, añade también sus nombres a `OPTIONAL_SECRETS`.
+Fill in `secrets.json`. Git ignores it: don't upload it anywhere. To use sign-in with GitHub or GitLab, or their tokens, also add their names to `OPTIONAL_SECRETS`.
 
-La dirección de retorno de OAuth es `https://TU-DOMINIO/api/auth/github/callback`, o `gitlab` en lugar de `github`.
+The OAuth callback address is `https://YOUR-DOMAIN/api/auth/github/callback`, or `gitlab` instead of `github`.
 
-## 5. Publicar
+## 5. Publish
 
 ```sh
-npx cf deploy --dry-run                      # comprueba la configuración sin publicar
+npx cf deploy --dry-run                      # checks the configuration without publishing
 npx cf deploy --secrets-file secrets.json
 ```
 
-La primera vez, el contenedor puede tardar varios minutos en estar disponible. Mientras tanto verás una página de espera («We'll be right back»).
+The first time, the container can take several minutes to become available. Meanwhile you'll see a waiting page ("We'll be right back").
 
-Después, crea tu cuenta en la web y hazla administradora desde la carpeta principal:
+Then create your account on the site and make it an administrator from the main folder:
 
 ```sh
 cd ..
 npm ci
-DATABASE_URL="la misma dirección del paso 1" npm run make-admin -- tu_usuario
+DATABASE_URL="the same address as in step 1" npm run make-admin -- your_username
 ```
 
-No ejecutes el seed en un sitio público: crea cuentas de ejemplo, una de ellas administradora.
+Don't run the seed on a public site: it creates example accounts, one of them an administrator.
 
-## 6. Publicar solo con cada cambio (opcional)
+## 6. Publish automatically on every change (optional)
 
-En el panel, abre el Worker y conéctalo a tu repositorio de GitHub o GitLab en **Settings → Builds**:
+In the dashboard, open the Worker and connect it to your GitHub or GitLab repository in **Settings → Builds**:
 
 - **Root directory:** `cloudflare`
-- **Build command:** vacío
+- **Build command:** empty
 - **Deploy command:** `npx cf deploy`
 
-Las claves del paso 4 se conservan entre publicaciones. En este caso la imagen se construye en Cloudflare y no necesitas Docker.
+The secrets from step 4 are kept between deployments. In this case the image is built on Cloudflare and you don't need Docker.
 
-## Cómo funciona
+## How it works
 
-- Todas las visitas van a **un único contenedor** de tipo `basic` (1/4 de vCPU y 1 GB). Si se queda corto, cambia `instance` en `src/index.ts`.
-- Una versión nueva **sustituye a la anterior en la primera visita**. Hay unos segundos de espera mientras arranca.
-- El Worker guarda en caché las imágenes y los archivos estáticos. Las páginas no, porque dependen de quién las mira.
-- El Worker sustituye `X-Forwarded-For` por la IP real que da Cloudflare. Los límites de uso dependen de ella.
+- Every visit goes to **a single container** of type `basic` (1/4 vCPU and 1 GB). If it falls short, change `instance` in `src/index.ts`.
+- A new version **replaces the previous one on the first visit**. There's a wait of a few seconds while it starts.
+- The Worker caches images and static files. Not pages, because they depend on who is looking.
+- The Worker replaces `X-Forwarded-For` with the real IP given by Cloudflare. The usage limits depend on it.
 
-### Gastar menos
+### Spend less
 
-El cron de `cloudflare.config.ts` mantiene la web encendida. Si lo quitas, el contenedor se apaga tras 10 minutos sin visitas y solo pagas mientras funciona. A cambio, la siguiente visita espera a que arranque y los repositorios solo se revisan cuando hay alguien.
+The cron in `cloudflare.config.ts` keeps the site on. If you remove it, the container shuts down after 10 minutes without visits and you only pay while it runs. In exchange, the next visit waits for it to start, and repositories are only checked when someone is around.
 
-### Si algo falla
+### If something fails
 
 ```sh
 npx cf observability tail --worker slopendium
 ```
 
-Si siempre ves la página de espera, casi seguro que es `DATABASE_URL`: revisa el puerto, la clave y que el rol pueda crear tablas. Para cambiar una clave:
+If you always see the waiting page, it's almost certainly `DATABASE_URL`: check the port, the password and that the role can create tables. To change a secret:
 
 ```sh
 npx cf workers secrets update DATABASE_URL --worker slopendium
 ```
 
-Un contenedor en marcha conserva las claves con las que arrancó. Vuelve a publicar con algún cambio, o páralo desde el panel, para que use las nuevas.
+A running container keeps the secrets it started with. Publish again with some change, or stop it from the dashboard, so it uses the new ones.
 
-### Copias de seguridad
+### Backups
 
-Revisa la política de copias de tu plan de PlanetScale. R2 no hace copias por ti: si las imágenes te importan, sincroniza el bucket con otro sitio.
+Check the backup policy of your PlanetScale plan. R2 doesn't make backups for you: if the images matter to you, sync the bucket with another place.

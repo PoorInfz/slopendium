@@ -1,7 +1,7 @@
 import type { Sharp } from "sharp";
 import type { UploadKind } from "./validation/upload";
 
-// Medidas con las que se guarda cada imagen. La carátula siempre es de 16:9.
+// The sizes each image is saved at. The cover is always 16:9.
 export const toWebp = (image: Sharp, kind: UploadKind, fit: "cover" | "contain" = "cover"): Promise<Buffer> => {
   const upright = image.rotate();
   const resized =

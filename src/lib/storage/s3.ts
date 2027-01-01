@@ -6,14 +6,14 @@ import type { Storage } from ".";
 export function s3Storage(): Storage {
   const env = getEnv();
   const { S3_BUCKET: Bucket, S3_ACCESS_KEY_ID: accessKeyId, S3_SECRET_ACCESS_KEY: secretAccessKey } = env;
-  if (!Bucket || !accessKeyId || !secretAccessKey) throw new Error("Faltan las variables S3_* en .env");
+  if (!Bucket || !accessKeyId || !secretAccessKey) throw new Error("The S3_* variables are missing from .env");
 
   const client = new S3Client({
     endpoint: env.S3_ENDPOINT,
     region: env.S3_REGION,
     forcePathStyle: env.S3_FORCE_PATH_STYLE === "true",
     credentials: { accessKeyId, secretAccessKey },
-    // R2 y algunos servicios compatibles rechazan las sumas que el SDK añade por defecto.
+    // R2 and some compatible services reject the checksums the SDK adds by default.
     requestChecksumCalculation: "WHEN_REQUIRED",
     responseChecksumValidation: "WHEN_REQUIRED",
   });

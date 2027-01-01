@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- esto se dibuja como imagen, no es HTML */
+/* eslint-disable @next/next/no-img-element -- this is drawn as an image, it isn't HTML */
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -10,9 +10,9 @@ import { cryptoRisk } from "./crypto";
 import { defaultDictionary } from "./i18n";
 import { fileName, getStorage } from "./storage";
 
-// La caja de un juego dibujada como imagen: la misma tapa que se ve en la web
-// (components/game/cover.tsx), en perspectiva y de pie. Las medidas son
-// porcentajes del ancho de la tapa, como las cqi de allí.
+// A game's box drawn as an image: the same front you see on the site
+// (components/game/cover.tsx), standing up in perspective. Measurements are percentages of
+// the front's width, like the cqi units over there.
 const [LIME, CORAL, , CYAN] = PADS.map((pad) => pad.fill);
 const RISK_COLORS: Record<CryptoRisk, string> = { LOW: "#dcd9e2", MEDIUM: "#ffb340", HIGH: "#ff7a7a" };
 const PAPER = "#F6F3EC";
@@ -20,20 +20,20 @@ const INK = "#18171B";
 
 const HEIGHT = 125;
 const SPINE = 14;
-// Hueco de la carátula, con su margen de papel.
+// Space for the cover art, including its paper margin.
 const ART = { width: 91.4, height: 68.8 };
-// Inclinación de la tapa y del lomo, en grados.
+// Tilt of the front and the spine, in degrees.
 const FRONT_TILT = 3;
 const SPINE_TILT = 11;
 const rise = (width: number, degrees: number) => width * Math.tan((degrees * Math.PI) / 180);
 
-// Lo que ocupa la caja entera para un ancho de tapa.
+// Space the whole box takes up for a given front width.
 export const boxSize = (width: number) => ({
   width: width * (1 + SPINE / 100),
   height: (width / 100) * (HEIGHT + rise(100, FRONT_TILT) + rise(SPINE, SPINE_TILT)),
 });
 
-// La librería que dibuja no admite WebP: la carátula se pasa a JPEG.
+// The drawing library doesn't support WebP, so the cover is converted to JPEG.
 async function readCover(url: string): Promise<string | null> {
   const data = url.startsWith("/seed/")
     ? await readFile(path.join(process.cwd(), "public/seed", path.basename(url)))
@@ -172,7 +172,7 @@ function Spine({ title, unit }: { title: string; unit: number }) {
   );
 }
 
-// Cantoneras metálicas con los colores del logo.
+// Metal corner caps in the logo's colours.
 function Corners({ unit }: { unit: number }) {
   const cap = "M0 11 L0 2.4 Q0 0 2.4 0 L11 0 Q4.6 4.6 0 11Z";
   const corners = [
@@ -223,7 +223,7 @@ function Front({ game, cover, unit }: { game: Game; cover: string | null; unit: 
           flex: 1,
           overflow: "hidden",
           borderRadius: 0.8 * unit,
-          // La franja de arriba es oscura: así el papel no asoma por el borde.
+          // The top band is dark: this way the paper doesn't show at the edge.
           background: `linear-gradient(#121114 ${5 * unit}px, ${PAPER} ${5 * unit}px)`,
           color: INK,
         }}
@@ -332,7 +332,7 @@ function Front({ game, cover, unit }: { game: Game; cover: string | null; unit: 
           <Seal code={game.licenseCode} size={26 * unit} />
         </div>
       </div>
-      {/* Brillo de la funda de plástico */}
+      {/* Shine of the plastic sleeve */}
       <div
         style={{
           position: "absolute",
@@ -350,7 +350,7 @@ function Front({ game, cover, unit }: { game: Game; cover: string | null; unit: 
   );
 }
 
-// Lado de arriba de la caja: une los bordes superiores de la tapa y el lomo.
+// The top of the box: joins the upper edges of the front and the spine.
 function Lid({ unit }: { unit: number }) {
   const front = rise(100, FRONT_TILT);
   const spine = rise(SPINE, SPINE_TILT);

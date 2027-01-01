@@ -23,7 +23,7 @@ export async function getViewerMarks(gameId: string, userId: string | undefined)
   return { upvoted: Boolean(vote), saved: Boolean(favorite) };
 }
 
-// --- Valoraciones ----------------------------------------------------------
+// --- Ratings ---------------------------------------------------------------
 
 const reviewColumns = {
   id: gameReviews.id,
@@ -120,7 +120,7 @@ export async function getFeedback(
   const rootIds = rootRows.map(({ id }) => id);
   if (rootIds.length === 0) return { threads: [], total: 0, page, pages };
 
-  // Las raíces de esta página y todas sus respuestas, a cualquier profundidad.
+  // The roots on this page and all their replies, at any depth.
   const threadIds = await db.execute<{ id: string }>(sql`
     with recursive thread as (
       select id from game_feedback where ${inArray(sql`id`, rootIds)}

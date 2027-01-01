@@ -13,16 +13,16 @@ const flatten = (tree: Tree, prefix = ""): [string, string][] =>
 const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join(" ");
 const reference = flatten(defaultDictionary);
 
-test("hay un diccionario por idioma y cada uno sabe cuál es", () => {
+test("there's one dictionary per language and each knows which one it is", () => {
   assert.deepEqual(allDictionaries.map(({ locale }) => locale).sort(), Object.keys(LOCALES).sort());
 });
 
 for (const dictionary of allDictionaries) {
-  test(`${dictionary.locale}: todos los textos están y conservan sus huecos`, () => {
+  test(`${dictionary.locale}: every text is present and keeps its placeholders`, () => {
     const texts = new Map(flatten(dictionary));
     for (const [key, original] of reference) {
       const text = texts.get(key);
-      assert.ok(text?.trim(), `${key} está vacío`);
+      assert.ok(text?.trim(), `${key} is empty`);
       assert.equal(placeholders(text ?? ""), placeholders(original), key);
     }
     assert.equal(texts.size, reference.length);
@@ -30,7 +30,7 @@ for (const dictionary of allDictionaries) {
 }
 
 for (const [locale, texts] of Object.entries(legalTexts)) {
-  test(`${locale}: privacidad y normas tienen los mismos apartados, puntos y huecos`, () => {
+  test(`${locale}: privacy and rules have the same sections, items and placeholders`, () => {
     for (const name of ["privacy", "rules"] as const) {
       const shape = (page: (typeof texts)[typeof name]) =>
         page.sections.map(({ title, body }) => [

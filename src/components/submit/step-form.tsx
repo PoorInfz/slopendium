@@ -9,13 +9,13 @@ import type { FieldErrors, SaveResult } from "@/lib/validation/form";
 const without = (errors: FieldErrors, name: string): FieldErrors =>
   Object.fromEntries(Object.entries(errors).filter(([field]) => field !== name));
 
-// Estado de un formulario largo: lo escrito, sus errores y si hay cambios sin guardar.
+// State of a long form: what was written, its errors and whether there are unsaved changes.
 export function useDraft<Draft extends object>(initial: Draft, related: Record<string, string[]> = {}) {
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   function update<Name extends keyof Draft & string>(name: Name, change: (value: Draft[Name]) => Draft[Name]) {
     setDraft((previous) => ({ ...previous, [name]: change(previous[name]) }));
-    // Corregir un campo también retira los errores que dependían de él.
+    // Correcting a field also clears the errors that depended on it.
     setErrors((previous) => [name, ...(related[name] ?? [])].reduce(without, previous));
   }
   return {
@@ -30,7 +30,7 @@ export function useDraft<Draft extends object>(initial: Draft, related: Record<s
 
 type StepFormProps<StepId extends string> = {
   steps: readonly { id: StepId; label: string; fields: readonly string[] }[];
-  // Al crear se avanza paso a paso; al editar se puede guardar desde cualquiera.
+  // When creating, you go step by step; when editing, you can save from any of them.
   isNew: boolean;
   isDirty: boolean;
   errors: FieldErrors;
@@ -64,7 +64,7 @@ export function StepForm<StepId extends string>({
   const isLast = step === steps.length - 1;
   const current = steps[step];
 
-  // Al fallar la validación, el foco va al primer campo con problemas.
+  // When validation fails, focus goes to the first field with a problem.
   useEffect(() => {
     if (attempt === 0) return;
     const invalid = formRef.current?.querySelector<HTMLElement>("[aria-invalid=true]");
@@ -72,7 +72,7 @@ export function StepForm<StepId extends string>({
     target?.focus();
   }, [attempt]);
 
-  // Avisa antes de cerrar la pestaña con cambios sin guardar.
+  // Warns before closing the tab with unsaved changes.
   const mustWarn = isDirty && !saving;
   useEffect(() => {
     if (!mustWarn) return;
@@ -115,12 +115,12 @@ export function StepForm<StepId extends string>({
     setMessage(null);
     startSaving(async () => {
       try {
-        // Si todo va bien, la acción redirige y no devuelve nada.
+        // If all goes well, the action redirects and returns nothing.
         const response = await save();
         if (response?.fieldErrors) showErrors(response.fieldErrors);
         else if (response?.message) setMessage(response.message);
       } catch (error) {
-        // Las redirecciones de Next.js viajan como una excepción.
+        // Next.js redirects travel as an exception.
         if (error instanceof Error && "digest" in error && String(error.digest).startsWith("NEXT_REDIRECT"))
           throw error;
         setMessage(messages.saveFailed);

@@ -11,15 +11,15 @@ import { reportSchema } from "@/lib/validation/report";
 import { usernameSchema } from "@/lib/validation/auth";
 
 const game: GameInput = {
-  title: "Faro de Sal",
-  summary: "Un plataformas con un faro que gira.",
-  descriptionMd: "Salta solo sobre lo que ilumina el faro.",
+  title: "Salt Lighthouse",
+  summary: "A platformer with a turning lighthouse.",
+  descriptionMd: "Only jump on what the lighthouse lights up.",
   genre: ["platformer"],
   tags: [],
   platforms: ["web"],
   status: "BETA",
   engine: "godot",
-  repoUrl: "https://codeberg.org/nora/faro",
+  repoUrl: "https://codeberg.org/nora/lighthouse",
   licenseCode: "MIT",
   licenseAssets: "",
   thumbnailUrl: `/uploads/${"a".repeat(32)}.webp`,
@@ -50,7 +50,7 @@ const game: GameInput = {
 };
 const problems = (input: GameInput) => gameSchema.safeParse(input).error?.issues.map(({ path }) => path[0]) ?? [];
 
-test("los enlaces solo admiten http y https sin credenciales", () => {
+test("links only accept http and https without credentials", () => {
   for (const url of ["javascript:alert(1)", "data:text/html,x", "https://user:pass@example.org", "https://localhost"]) {
     assert.equal(optionalUrl.safeParse(url).success, false, url);
   }
@@ -58,45 +58,45 @@ test("los enlaces solo admiten http y https sin credenciales", () => {
   assert.equal(optionalUrl.parse(""), null);
 });
 
-test("la cuenta de X se guarda sin arroba ni dirección", () => {
+test("the X account is saved without the @ or the address", () => {
   for (const value of ["nora", "@nora", "https://x.com/nora", "twitter.com/nora?s=20"]) {
     assert.equal(optionalXHandle.parse(value), "nora", value);
   }
-  assert.equal(optionalXHandle.safeParse("no vale").success, false);
+  assert.equal(optionalXHandle.safeParse("not valid").success, false);
 });
 
-test("un juego abierto necesita repositorio y uno cerrado, algo que abrir", () => {
+test("an open game needs a repository and a closed one, something to open", () => {
   assert.deepEqual(problems(game), []);
   assert.ok(problems({ ...game, repoUrl: "" }).includes("repoUrl"));
   const closed: GameInput = { ...game, licenseCode: "PROPRIETARY", repoUrl: "" };
   assert.ok(problems(closed).length > 0);
-  assert.deepEqual(problems({ ...closed, demoUrl: "https://example.org/jugar" }), []);
+  assert.deepEqual(problems({ ...closed, demoUrl: "https://example.org/play" }), []);
 });
 
-test("un juego no puede usar imágenes de fuera", () => {
+test("a game can't use images from elsewhere", () => {
   assert.ok(problems({ ...game, thumbnailUrl: "https://example.org/a.png" }).includes("thumbnailUrl"));
   assert.ok(problems({ ...game, thumbnailUrl: "/uploads/../../etc/passwd" }).includes("thumbnailUrl"));
 });
 
-test("un juego con crypto tiene que decir en qué red y para qué", () => {
+test("a game with crypto has to say which network and what for", () => {
   const withCrypto: GameInput = { ...game, crypto: "OPTIONAL" };
   assert.deepEqual(problems(withCrypto).sort(), ["cryptoNetwork", "cryptoPurpose"]);
-  const complete: GameInput = { ...withCrypto, cryptoNetwork: "near", cryptoPurpose: "Compra de aspectos." };
+  const complete: GameInput = { ...withCrypto, cryptoNetwork: "near", cryptoPurpose: "Buying skins." };
   assert.deepEqual(problems(complete), []);
   assert.equal(gameSchema.parse({ ...complete, cryptoToken: "$NRG" }).cryptoToken, "NRG");
   assert.ok(problems({ ...complete, cryptoToken: "<b>" }).includes("cryptoToken"));
   assert.ok(problems({ ...complete, cryptoContractUrl: "javascript:alert(1)" }).includes("cryptoContractUrl"));
 });
 
-test("al decir que no usa crypto se borra lo que se hubiera escrito", () => {
+test("saying it doesn't use crypto clears whatever had been written", () => {
   const saved = gameSchema.parse({ ...game, cryptoNetwork: "near", cryptoToken: "NRG", cryptoFlags: ["GAMBLING"] });
   assert.equal(saved.cryptoNetwork, null);
   assert.equal(saved.cryptoToken, null);
   assert.deepEqual(saved.cryptoFlags, []);
 });
 
-test("el riesgo crypto sale de los hechos declarados", () => {
-  const url = "https://example.org/contrato";
+test("the crypto risk comes from the declared facts", () => {
+  const url = "https://example.org/contract";
   const safest: CryptoInfo = {
     crypto: "OPTIONAL",
     cryptoNetwork: "near",
@@ -109,47 +109,47 @@ test("el riesgo crypto sale de los hechos declarados", () => {
   assert.equal(cryptoRisk(safest)?.level, "LOW");
   assert.equal(cryptoRisk({ ...safest, cryptoFlags: ["TRADABLE"] })?.level, "MEDIUM");
   assert.equal(cryptoRisk({ ...safest, crypto: "REQUIRED" })?.level, "MEDIUM");
-  // Un solo hecho grave basta, y también que se junten varios menores.
+  // A single serious fact is enough, and so are several minor ones together.
   assert.equal(cryptoRisk({ ...safest, cryptoFlags: ["GAMBLING"] })?.level, "HIGH");
   const vague = cryptoRisk({ ...safest, cryptoFlags: ["TRADABLE"], cryptoContractUrl: null, cryptoAuditUrl: null });
   assert.equal(vague?.level, "HIGH");
   assert.deepEqual(vague?.reasons, ["TRADABLE", "NO_CONTRACT", "NO_AUDIT"]);
-  // Sin dinero real no hay nada que perder.
+  // Without real money there's nothing to lose.
   assert.equal(cryptoRisk({ ...safest, crypto: "REQUIRED", cryptoRealValue: false })?.level, "LOW");
 });
 
-test("el título se convierte en una dirección válida", () => {
+test("the title becomes a valid address", () => {
   assert.equal(slugify("¡Último Vagón: Ñandú!"), "ultimo-vagon-nandu");
   assert.equal(slugify("★★★"), "game");
 });
 
-test("los nombres reservados no se pueden registrar", () => {
+test("reserved names can't be registered", () => {
   assert.equal(usernameSchema.safeParse("Admin").success, false);
   assert.equal(usernameSchema.safeParse("nora_vidal").success, true);
 });
 
-test("después de entrar solo se vuelve a páginas de este sitio", () => {
-  assert.equal(safePath("/games/faro?tab=reviews"), "/games/faro?tab=reviews");
-  for (const path of ["https://malo.example", "//malo.example", "/\\malo.example", "javascript:alert(1)", null]) {
+test("after signing in you only return to pages on this site", () => {
+  assert.equal(safePath("/games/lighthouse?tab=reviews"), "/games/lighthouse?tab=reviews");
+  for (const path of ["https://bad.example", "//bad.example", "/\\bad.example", "javascript:alert(1)", null]) {
     assert.equal(safePath(path), "/", String(path));
   }
 });
 
-test("los filtros del catálogo sobreviven a una dirección mal escrita", () => {
-  const filters = parseFilters({ genre: "puzzle", engine: "no-existe", page: "-3", sort: "x" });
+test("catalogue filters survive a badly written address", () => {
+  const filters = parseFilters({ genre: "puzzle", engine: "does-not-exist", page: "-3", sort: "x" });
   assert.equal(filters.genre, "puzzle");
   assert.equal(filters.engine, undefined);
   assert.equal(filters.page, 1);
   assert.equal(catalogUrl(filters), "/games?genre=puzzle");
 });
 
-test("un reporte por otro motivo necesita explicación", () => {
+test("a report for another reason needs an explanation", () => {
   assert.equal(reportSchema.safeParse({ reason: "OTHER", details: "  " }).success, false);
-  assert.equal(reportSchema.safeParse({ reason: "OTHER", details: "Enlace roto" }).success, true);
+  assert.equal(reportSchema.safeParse({ reason: "OTHER", details: "Broken link" }).success, true);
   assert.equal(reportSchema.safeParse({ reason: "SPAM", details: "" }).success, true);
 });
 
-test("el perfil rechaza enlaces peligrosos", () => {
+test("the profile rejects dangerous links", () => {
   const empty = {
     bio: "",
     xHandle: "",
@@ -166,7 +166,7 @@ test("el perfil rechaza enlaces peligrosos", () => {
   assert.equal(profileSchema.safeParse({ ...empty, website: "javascript:alert(1)" }).success, false);
 });
 
-test("los resúmenes quitan el formato y los prompts se copian limpios", () => {
-  assert.equal(excerpt("## Hola\n\n- **Uno** y [dos](https://example.org)"), "Hola Uno y dos");
-  assert.equal(codeIn("Usa esto:\n```text\nHaz un juego\n```\nY ya."), "Haz un juego");
+test("excerpts remove formatting and prompts are copied clean", () => {
+  assert.equal(excerpt("## Hello\n\n- **One** and [two](https://example.org)"), "Hello One and two");
+  assert.equal(codeIn("Use this:\n```text\nMake a game\n```\nThat's all."), "Make a game");
 });

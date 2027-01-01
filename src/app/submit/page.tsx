@@ -51,13 +51,13 @@ const EMPTY: GameDraft = {
   localSetupMd: "",
 };
 
-// La propuesta que se pasa al catálogo: propia y todavía sin juego.
+// The proposal being moved to the catalogue: your own, and still without a game.
 async function getSource(slug: string, user: CurrentUser) {
   const proposal = await findEditableProposal(slug, user);
   return proposal && !proposal.linkedGameId ? proposal : null;
 }
 
-// Lo que ya se escribió en la propuesta no hay que volver a escribirlo.
+// What was already written in the proposal doesn't have to be written again.
 async function fromProposal(proposal: NonNullable<Awaited<ReturnType<typeof getSource>>>): Promise<Partial<GameDraft>> {
   const { proposal: text } = await getDictionary();
   return {

@@ -1,5 +1,5 @@
-// Vocabularios cerrados del catálogo. Aquí solo viven los códigos: los textos
-// visibles están en messages/. Los comparten la base de datos, Zod y la interfaz.
+// The catalogue's closed vocabularies. Only the codes live here: visible texts are in
+// messages/. Shared by the database, Zod and the interface.
 
 export const GENRES = [
   "rpg", "platformer", "strategy", "roguelike", "sandbox", "puzzle", "action",
@@ -11,7 +11,7 @@ export const OPEN_LICENSES = [
   "MIT", "GPL-3.0", "AGPL-3.0", "Apache-2.0", "MPL-2.0", "BSD", "CC-BY-4.0",
   "CC-BY-SA-4.0", "CC0-1.0", "OTHER",
 ] as const;
-// Los juegos de código cerrado también caben en el catálogo, sin repositorio.
+// Closed-source games also have a place in the catalogue, without a repository.
 export const CLOSED_SOURCE = "PROPRIETARY";
 export const LICENSES = [...OPEN_LICENSES, CLOSED_SOURCE] as const;
 export type License = (typeof LICENSES)[number];
@@ -40,23 +40,23 @@ export const SOCIAL_NETWORKS = [
   "twitch", "itch", "website",
 ] as const;
 export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
-// Redes propias de un juego. La cuenta de X va aparte: es la del creador.
+// A game's own networks. The X account is separate: it's the creator's.
 export const GAME_NETWORKS = ["discord", "itch", "bluesky", "mastodon", "youtube", "twitch"] as const;
-// Redes de una persona. Su cuenta de X también va aparte.
+// A person's networks. Their X account is separate too.
 export const PROFILE_NETWORKS = [
   "github", "gitlab", "codeberg", "website", "itch", "bluesky", "mastodon", "youtube",
 ] as const;
 export type SocialLinks = Partial<Record<SocialNetwork, string>>;
 
-// Sugerencias para el Vibe Stack. Se admite cualquier otra herramienta.
+// Suggestions for the Vibe Stack. Any other tool is accepted.
 export const VIBE_TOOLS = [
   "Aseprite", "Blender", "Bolt", "ChatGPT", "Claude Code", "Cline", "Codex", "Cursor", "ElevenLabs", "Gemini",
   "GitHub Copilot", "llama.cpp", "Lovable", "Midjourney", "Ollama", "Replit", "Stable Diffusion", "Suno", "v0",
   "Windsurf", "Zed",
 ] as const;
 
-// Uso de crypto de un juego y hechos que declara quien lo sube. De ellos sale el
-// nivel de riesgo, en crypto.ts.
+// How a game uses crypto and the facts declared by whoever uploads it. The risk level comes
+// from them, in crypto.ts.
 export const CRYPTO_USES = ["NONE", "OPTIONAL", "REQUIRED"] as const;
 export type CryptoUse = (typeof CRYPTO_USES)[number];
 export const CRYPTO_NETWORKS = [

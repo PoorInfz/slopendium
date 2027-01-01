@@ -1,6 +1,6 @@
 #!/bin/sh
-# start: aplica las migraciones y arranca la web.
-# seed, migrate, make-admin, reset-link: ejecutan esa tarea y terminan.
+# start: applies the migrations and starts the site.
+# seed, migrate, make-admin, reset-link: run that task and exit.
 set -e
 
 command="$1"

@@ -8,7 +8,7 @@ export async function GET() {
     await getDb().execute(sql`select 1`);
     return Response.json({ status: "ok" });
   } catch (error) {
-    console.error("La base de datos no responde:", error);
+    console.error("The database isn't responding:", error);
     return Response.json({ status: "error" }, { status: 503 });
   }
 }
