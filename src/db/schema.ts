@@ -22,6 +22,7 @@ import {
 } from "drizzle-orm/pg-core";
 import type { RepoStats } from "../lib/repo-stats";
 import type { RobloxStats } from "../lib/roblox";
+import type { SteamStats } from "../lib/steam";
 import {
   type AiFocus,
   COLLABORATOR_ROLES,
@@ -163,6 +164,7 @@ export const games = pgTable(
     // Empty only for closed-source games.
     repoUrl: text("repo_url"),
     demoUrl: text("demo_url"),
+    steamUrl: text("steam_url"),
     downloadUrl: text("download_url"),
     websiteUrl: text("website_url"),
     // X account of whoever created the game, without the @.
@@ -349,13 +351,13 @@ export const gameFeedbackVotes = pgTable(
   ],
 );
 
-// Latest answer from GitHub, GitLab or Codeberg for each repository, and from Roblox for
-// each game.
+// Latest answer from GitHub, GitLab or Codeberg for each repository, and from Roblox and
+// Steam for each game.
 export const repoStats = pgTable("repo_stats", {
-  // Address of the repository or, on Roblox, of the game.
+  // Address of the repository or, on Roblox and Steam, of the game.
   repoUrl: text("repo_url").primaryKey(),
   // Empty if it hasn't been read yet.
-  data: jsonb("data").$type<RepoStats | RobloxStats>(),
+  data: jsonb("data").$type<RepoStats | RobloxStats | SteamStats>(),
   // A copy of data.lastActivityAt, to be able to sort by it.
   lastActivityAt: instant("last_activity_at"),
   checkedAt: instant("checked_at").notNull(),

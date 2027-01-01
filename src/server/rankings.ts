@@ -35,17 +35,21 @@ export const trendingScore = sql<number>`(
   ))
 )`.mapWith(Number);
 
-// On Roblox there's usually no repository: the game's own updates count.
-const repoActivityAt = sql`(
-  select max(s.last_activity_at) from repo_stats s
-  where s.repo_url in ("games"."repo_url", "games"."demo_url")
-)`;
+// Outside the page, a game can change in its repository, on Roblox or on Steam.
+const statsOfGame = sql`repo_stats s where s.repo_url in ("games"."repo_url", "games"."demo_url", "games"."steam_url")`;
+const activityAt = sql`(select max(s.last_activity_at) from ${statsOfGame})`;
 
-// Latest change, on the page, in the repository or on Roblox. greatest() ignores nulls.
-export const lastChangeAt = sql<Date>`greatest("games"."updated_at", ${repoActivityAt})`.mapWith(
+// Latest change, on the page, in the repository, on Roblox or on Steam. greatest() ignores nulls.
+export const lastChangeAt = sql<Date>`greatest("games"."updated_at", ${activityAt})`.mapWith(
   (value: string) => new Date(value),
 );
-export const changedInRepo = sql<boolean>`coalesce(${repoActivityAt} > "games"."updated_at", false)`;
+// Where that change was.
+export const changedIn = sql<"page" | "repo" | "roblox" | "steam">`coalesce((
+  select case s.repo_url when "games"."steam_url" then 'steam' when "games"."repo_url" then 'repo' else 'roblox' end
+  from ${statsOfGame} and s.last_activity_at > "games"."updated_at"
+  order by s.last_activity_at desc
+  limit 1
+), 'page')`;
 // Publishing a game doesn't count as updating it.
 export const changedSincePublished = sql`${lastChangeAt} > "games"."created_at" + interval '1 hour'`;
 

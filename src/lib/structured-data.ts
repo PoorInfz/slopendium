@@ -22,7 +22,7 @@ export function gameStructuredData(game: Game): string {
     author: game.creatorX
       ? { "@type": "Person", name: `@${game.creatorX}`, url: `https://x.com/${game.creatorX}` }
       : { "@type": "Person", name: game.author, url: `${APP_URL}/u/${game.author}` },
-    isAccessibleForFree: game.licenseCode === CLOSED_SOURCE ? undefined : true,
+    isAccessibleForFree: game.licenseCode === CLOSED_SOURCE || game.steamUrl ? undefined : true,
     aggregateRating:
       game.ratingsCount > 0
         ? { "@type": "AggregateRating", ratingValue: game.avgRating, ratingCount: game.ratingsCount, bestRating: 5 }

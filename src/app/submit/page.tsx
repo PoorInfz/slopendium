@@ -29,6 +29,7 @@ const EMPTY: GameDraft = {
   trailerUrl: "",
   creatorX: "",
   demoUrl: "",
+  steamUrl: "",
   downloadUrl: "",
   websiteUrl: "",
   socialLinks: {},

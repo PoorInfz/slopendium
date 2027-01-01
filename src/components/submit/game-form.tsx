@@ -33,6 +33,7 @@ import {
   MAX_TAGS,
   MAX_VIBE_TOOLS,
   slugify,
+  withSteam,
 } from "@/lib/validation/game";
 import { optionalXHandle } from "@/lib/validation/links";
 import { saveGameAction } from "@/server/game-actions";
@@ -98,7 +99,10 @@ function BasicsStep({ draft, errors, set, slug }: StepProps & { slug: string | n
       <Choices
         label={fields.platforms}
         values={draft.platforms}
-        options={toOptions(PLATFORMS, dictionary.platform)}
+        options={toOptions(
+          PLATFORMS.filter((code) => code !== "steam"),
+          dictionary.platform,
+        )}
         onChange={(values) => set("platforms", values)}
         error={errors.platforms}
       />
@@ -212,6 +216,16 @@ function LinksStep({ draft, errors, set }: StepProps) {
         onChange={(value) => set("demoUrl", value)}
         error={errors.demoUrl}
         hint={draft.engine === "roblox" ? fields.robloxUrlHint : undefined}
+      />
+      <TextField
+        type="url"
+        optional
+        label={fields.steamUrl}
+        value={draft.steamUrl}
+        placeholder="https://store.steampowered.com/app/"
+        onChange={(value) => set("steamUrl", value)}
+        error={errors.steamUrl}
+        hint={fields.steamUrlHint}
       />
       {(
         [
@@ -493,7 +507,7 @@ function Preview({ draft, author }: { draft: GameDraft; author: string }) {
     author,
     genre: draft.genre,
     engine: draft.engine || "other",
-    platforms: draft.platforms,
+    platforms: withSteam(draft.platforms, draft.steamUrl),
     status: draft.status || "PROTOTYPE",
     licenseCode: draft.licenseCode || "OTHER",
     crypto: draft.crypto || "NONE",
@@ -538,6 +552,7 @@ const RELATED = {
   engine: ["demoUrl"],
   crypto: ["cryptoNetwork", "cryptoPurpose"],
   licenseCode: ["repoUrl", "demoUrl"],
+  steamUrl: ["demoUrl"],
   downloadUrl: ["demoUrl"],
   websiteUrl: ["demoUrl"],
 };

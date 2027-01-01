@@ -38,7 +38,7 @@ Puedes mirar la web sin cuenta. En ese caso contamos la partida, pero no quién 
         body: `- **Cloudflare** entrega la web y la protege, así que todo el tráfico pasa por ella, incluida tu dirección IP. Es una empresa de Estados Unidos y puede tratar datos fuera del Espacio Económico Europeo según su acuerdo de tratamiento de datos.
 - **La empresa que aloja el servidor**, donde están la base de datos y las imágenes.
 - **GitHub y GitLab**, solo si entras con ellos. También les pedimos datos públicos de los repositorios enlazados aquí, sin enviarles nada sobre ti.
-- **Roblox**, en los juegos de aquí que se juegan allí. Nuestro servidor le pide sus cifras públicas, sin enviarle nada sobre ti.
+- **Roblox y Steam**, en los juegos de aquí que también están allí. Nuestro servidor les pide sus cifras públicas, sin enviarles nada sobre ti.
 - **Otras webs:** algunas descripciones y fotos de perfil cargan imágenes de otros servidores, que verán tu dirección IP. Los juegos se abren en las webs de sus creadores, con sus propias normas.
 
 También entregaremos datos si la ley nos obliga.`,

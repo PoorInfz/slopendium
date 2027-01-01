@@ -38,7 +38,7 @@ Du kannst dich ohne Konto umsehen. Dann zählen wir nur die Partie, nicht wer du
         body: `- **Cloudflare** liefert die Seite aus und schützt sie. Deshalb läuft der gesamte Datenverkehr darüber, auch deine IP-Adresse. Es ist ein US-Unternehmen und kann Daten gemäß seiner Vereinbarung zur Datenverarbeitung außerhalb des Europäischen Wirtschaftsraums verarbeiten.
 - **Der Hosting-Anbieter des Servers**, auf dem Datenbank und Bilder liegen.
 - **GitHub und GitLab**, nur wenn du dich damit anmeldest. Wir fragen dort auch öffentliche Angaben zu den hier verlinkten Repositories ab, ohne etwas über dich zu senden.
-- **Roblox**, bei Spielen von hier, die dort gespielt werden. Unser Server fragt deren öffentliche Zahlen ab, ohne etwas über dich zu senden.
+- **Roblox und Steam**, bei Spielen von hier, die es auch dort gibt. Unser Server fragt deren öffentliche Zahlen ab, ohne etwas über dich zu senden.
 - **Andere Websites:** Manche Beschreibungen und Profilbilder laden Bilder von anderen Servern, die deine IP-Adresse sehen. Spiele öffnen sich auf den Seiten der Leute, die sie gemacht haben, mit deren eigenen Regeln.
 
 Wir geben Daten auch weiter, wenn das Gesetz uns dazu verpflichtet.`,

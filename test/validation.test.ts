@@ -27,6 +27,7 @@ const game: GameInput = {
   trailerUrl: "",
   creatorX: "@nora",
   demoUrl: "",
+  steamUrl: "",
   downloadUrl: "",
   websiteUrl: "",
   socialLinks: {},
@@ -102,6 +103,43 @@ test("a Roblox game is saved with its clean address, and has to have one", () =>
     gameSchema.parse({ ...game, demoUrl: "https://example.org/play?x=1" }).demoUrl,
     "https://example.org/play?x=1",
   );
+});
+
+test("a Steam game is saved with its clean address, and gets Steam as a platform", () => {
+  const clean = "https://store.steampowered.com/app/413150";
+  for (const address of [
+    clean,
+    "https://store.steampowered.com/app/413150/Some_Game/?utm_source=x&l=spanish",
+    "https://store.steampowered.com/agecheck/app/413150/",
+    "https://steamcommunity.com/app/413150/discussions/",
+    "https://s.team/a/413150",
+  ]) {
+    const saved = gameSchema.parse({ ...game, platforms: ["windows"], steamUrl: address });
+    assert.equal(saved.steamUrl, clean, address);
+    assert.deepEqual(saved.platforms, ["windows", "steam"]);
+  }
+  for (const address of [
+    "https://store.steampowered.com/developer/someone",
+    "https://store.steampowered.com.example.org/app/413150",
+    "https://example.org/app/413150",
+    "https://store.steampowered.com/app/abc",
+  ]) {
+    assert.deepEqual(problems({ ...game, steamUrl: address }), ["steamUrl"], address);
+  }
+  // Without the link, the platform goes too.
+  assert.deepEqual(gameSchema.parse({ ...game, platforms: ["linux", "steam"] }).platforms, ["linux"]);
+  assert.deepEqual(problems({ ...game, platforms: ["steam"] }), ["platforms"]);
+  // A Steam page is a way to play a closed-source game.
+  const closed: GameInput = {
+    ...game,
+    licenseCode: "PROPRIETARY",
+    repoUrl: "",
+    demoUrl: "",
+    downloadUrl: "",
+    websiteUrl: "",
+  };
+  assert.deepEqual(problems(closed), ["demoUrl"]);
+  assert.deepEqual(problems({ ...closed, steamUrl: clean }), []);
 });
 
 test("a game with crypto has to say which network and what for", () => {

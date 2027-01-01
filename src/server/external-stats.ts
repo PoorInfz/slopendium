@@ -1,10 +1,11 @@
 import "server-only";
-import { eq, sql } from "drizzle-orm";
+import { and, type Column, eq, isNull, like, or, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { getDb } from "@/db";
-import { repoStats } from "@/db/schema";
+import { games, repoStats } from "@/db/schema";
 import type { RepoStats } from "@/lib/repo-stats";
 import type { RobloxStats } from "@/lib/roblox";
+import type { SteamStats } from "@/lib/steam";
 
 const TTL_MINUTES = 20;
 const WATCH_EVERY_MINUTES = 10;
@@ -22,7 +23,7 @@ export async function readJson<T>(url: string, schema: z.ZodType<T>, headers: Re
 // Returns what's stored while it's recent. If the service fails, the last good data is
 // still shown and, if there never was any, null. Each address always uses the same reader,
 // so what's stored for it always has the same shape.
-export async function readThrough<Stats extends RepoStats | RobloxStats>(
+export async function readThrough<Stats extends RepoStats | RobloxStats | SteamStats>(
   url: string,
   read: () => Promise<Stats>,
 ): Promise<Stats | null> {
@@ -52,6 +53,27 @@ export async function readThrough<Stats extends RepoStats | RobloxStats>(
     console.warn(`Could not read the data of ${url}:`, error instanceof Error ? error.message : error);
     return claimed.data as Stats | null;
   }
+}
+
+const BATCH = 20;
+
+// Addresses of published games, among those that start with the prefix, that have gone
+// longest without a look.
+export async function dueGames(column: Column, prefix: string): Promise<string[]> {
+  const due = await getDb()
+    .selectDistinct({ url: sql<string>`${column}`, checkedAt: repoStats.checkedAt })
+    .from(games)
+    .leftJoin(repoStats, eq(repoStats.repoUrl, column))
+    .where(
+      and(
+        eq(games.moderationStatus, "PUBLISHED"),
+        like(column, `${prefix}%`),
+        or(isNull(repoStats.checkedAt), sql`${repoStats.checkedAt} < now() - interval '1 hour'`),
+      ),
+    )
+    .orderBy(sql`${repoStats.checkedAt} asc nulls first`)
+    .limit(BATCH);
+  return due.map(({ url }) => url);
 }
 
 // Repeats a check in the background, so that games show up as updated even if nobody visits

@@ -12,9 +12,11 @@ import {
   LICENSES,
   OPEN_LICENSES,
   PLATFORMS,
+  type Platform,
   VIBE_TOOLS,
 } from "@/lib/catalog";
 import { cleanGameUrl, robloxPlaceId } from "@/lib/roblox";
+import { cleanSteamUrl, steamAppId } from "@/lib/steam";
 import { key } from "./form";
 import { optionalText, optionalUrl, optionalXHandle } from "./links";
 
@@ -59,6 +61,11 @@ const NO_CRYPTO = {
   cryptoAuditUrl: null,
 };
 
+export const withSteam = (platforms: readonly Platform[], steamUrl: string | null): Platform[] => [
+  ...platforms.filter((code) => code !== "steam"),
+  ...(steamAppId(steamUrl) ? (["steam"] as const) : []),
+];
+
 export const gameSchema = z
   .object({
     title: z.string().trim().min(2, key("titleLength")).max(60, key("titleLength")),
@@ -66,7 +73,10 @@ export const gameSchema = z
     descriptionMd: z.string().trim().min(20, key("descriptionLength")).max(20_000, key("tooLong")),
     genre: z.array(z.enum(GENRES)).min(1, key("chooseOne")).max(3, key("chooseThree")).transform(unique),
     tags: z.array(tag).max(MAX_TAGS, key("tooMany")).transform(unique),
-    platforms: z.array(z.enum(PLATFORMS)).min(1, key("chooseOne")).transform(unique),
+    platforms: z
+      .array(z.enum(PLATFORMS))
+      .transform((codes) => unique(codes).filter((code) => code !== "steam"))
+      .refine((codes) => codes.length > 0, key("chooseOne")),
     status: z.enum(GAME_STATUSES, key("chooseOne")),
     engine: z.enum(ENGINES, key("chooseOne")),
 
@@ -80,6 +90,9 @@ export const gameSchema = z
 
     creatorX: optionalXHandle,
     demoUrl: optionalUrl.transform(cleanGameUrl),
+    steamUrl: optionalUrl
+      .transform(cleanSteamUrl)
+      .refine((value) => value === null || steamAppId(value) !== null, key("steamUrl")),
     downloadUrl: optionalUrl,
     websiteUrl: optionalUrl,
     socialLinks: z
@@ -126,7 +139,9 @@ export const gameSchema = z
   })
   // With no code to open, there has to be at least one way to play it or see it.
   .refine(
-    (game) => game.licenseCode !== CLOSED_SOURCE || Boolean(game.demoUrl || game.downloadUrl || game.websiteUrl),
+    (game) =>
+      game.licenseCode !== CLOSED_SOURCE ||
+      Boolean(game.demoUrl || game.steamUrl || game.downloadUrl || game.websiteUrl),
     {
       path: ["demoUrl"],
       message: key("playable"),
@@ -149,6 +164,7 @@ export const gameSchema = z
     message: key("cryptoPurpose"),
     when: isObject,
   })
+  .transform((game) => ({ ...game, platforms: withSteam(game.platforms, game.steamUrl) }))
   .transform((game) => (game.licenseCode === CLOSED_SOURCE ? { ...game, repoUrl: null, licenseAssets: null } : game))
   .transform((game) => (game.crypto === "NONE" ? { ...game, ...NO_CRYPTO } : game))
   // On a test network there's no money to lose: those warnings don't apply.
@@ -161,7 +177,7 @@ export const GAME_STEPS = [
   { id: "basics", fields: ["title", "summary", "descriptionMd", "genre", "tags", "platforms", "status", "engine"] },
   { id: "code", fields: ["repoUrl", "licenseCode", "licenseAssets"] },
   { id: "box", fields: ["thumbnailUrl", "galleryUrls", "trailerUrl"] },
-  { id: "links", fields: ["creatorX", "demoUrl", "downloadUrl", "websiteUrl", "socialLinks"] },
+  { id: "links", fields: ["creatorX", "demoUrl", "steamUrl", "downloadUrl", "websiteUrl", "socialLinks"] },
   {
     id: "crypto",
     fields: [

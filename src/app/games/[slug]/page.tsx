@@ -1,5 +1,5 @@
 import { useDictionary } from "#dictionary";
-import { Download, GitBranch } from "lucide-react";
+import { Download, GitBranch, Store } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,6 +18,7 @@ import { OverviewTab } from "@/components/game/tabs/overview-tab";
 import { ReviewsTab } from "@/components/game/tabs/reviews-tab";
 import { EXTERNAL } from "@/components/game/tabs/tab-props";
 import { RobloxActivity } from "@/components/game/roblox-activity";
+import { SteamActivity } from "@/components/game/steam-activity";
 import { ShareButton } from "@/components/game/share-button";
 import { ReportButton } from "@/components/moderation/report-button";
 import { Markdown } from "@/components/ui/markdown";
@@ -185,8 +186,14 @@ export default async function GamePage({ params, searchParams }: PageProps<"/gam
 
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         {game.demoUrl && <PlayButton slug={game.slug} url={game.demoUrl} />}
+        {game.steamUrl && (
+          <a href={game.steamUrl} {...EXTERNAL} className={game.demoUrl ? "btn" : "btn btn-play"}>
+            <Store aria-hidden size={17} />
+            {dictionary.steam.view}
+          </a>
+        )}
         {game.downloadUrl && (
-          <a href={game.downloadUrl} {...EXTERNAL} className={game.demoUrl ? "btn" : "btn btn-play"}>
+          <a href={game.downloadUrl} {...EXTERNAL} className={game.demoUrl || game.steamUrl ? "btn" : "btn btn-play"}>
             <Download aria-hidden size={17} />
             {text.download}
           </a>
@@ -205,6 +212,11 @@ export default async function GamePage({ params, searchParams }: PageProps<"/gam
       {game.demoUrl && robloxPlaceId(game.demoUrl) && (
         <Suspense fallback={null}>
           <RobloxActivity url={game.demoUrl} />
+        </Suspense>
+      )}
+      {game.steamUrl && (
+        <Suspense fallback={null}>
+          <SteamActivity url={game.steamUrl} />
         </Suspense>
       )}
       {game.playsCount > 0 && (

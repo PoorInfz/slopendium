@@ -22,7 +22,8 @@ export const ENGINES = [
 ] as const;
 export type Engine = (typeof ENGINES)[number];
 
-export const PLATFORMS = ["web", "windows", "linux", "macos", "android", "ios", "roblox"] as const;
+// "steam" isn't chosen by hand: a game has it if it has a Steam address.
+export const PLATFORMS = ["web", "windows", "linux", "macos", "android", "ios", "roblox", "steam"] as const;
 export type Platform = (typeof PLATFORMS)[number];
 
 export const CONTRIBUTION_ROLES = [

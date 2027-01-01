@@ -111,11 +111,12 @@ With `STORAGE_DRIVER=local` they're saved in `UPLOADS_DIR` (with Docker, in the 
 
 PNG, JPEG and WebP files up to 5 MB are accepted. The server checks their real content, converts them to WebP and removes their metadata.
 
-## Plays, repository and Roblox data
+## Plays, repository, Roblox and Steam data
 
 - **Plays:** one is added when "Play now" is pressed. The same person counts at most once every 30 minutes per game. These are plays opened from this site, not the ones played elsewhere.
 - **Repositories:** the Contribute tab shows stars, open issues and latest activity from GitHub, GitLab and Codeberg. They're kept for 20 minutes and, if the service fails, the last known data is shown.
 - **Roblox:** games made with Roblox Studio link to their Roblox page, and theirs here shows who's playing, visits, likes and latest update. It comes from Roblox's public API, without a key, and is kept for 20 minutes too. Roblox games are checked for updates about once an hour.
+- **Steam:** any game can link to its Steam page, whatever engine it's made with. Its page here then shows who's playing, reviews, the latest news and, before release, the date. It comes from Steam's public API, without a key, with the same timings as Roblox. Having that link also puts the game under "Steam" in the platform filter.
 - **Automatic checks:** every 10 minutes the server looks at which repositories have changed, 3 per batch. With `GITHUB_TOKEN` or `GITLAB_TOKEN` it's 40; set one if your catalogue grows past a few dozen games.
 
 ## Rankings
@@ -123,7 +124,7 @@ PNG, JPEG and WebP files up to 5 MB are accepted. The server checks their real c
 | List | How it's sorted |
 | --- | --- |
 | Trending | Votes, saves, ratings, comments and plays from the last 14 days. What happened 3 days ago is worth half, and what the author does doesn't count. |
-| Recently updated | Latest change to the page, latest repository activity or latest Roblox update, whichever is newest. Saving the page without changes doesn't count. |
+| Recently updated | Latest change to the page, latest repository activity, latest Roblox update or latest news on Steam, whichever is newest. Saving the page without changes doesn't count. |
 | Recently added | Publication date. |
 | Most voted | Total votes. |
 | Most returned to | Percentage of players who come back another day. It takes 5 players, and with few of them the position is calculated cautiously. |

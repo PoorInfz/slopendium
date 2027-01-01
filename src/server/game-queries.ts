@@ -21,7 +21,7 @@ import { CLOSED_SOURCE, ENGINES, GENRES } from "@/lib/catalog";
 import { allDictionaries } from "@/lib/i18n";
 import type { GameFilters, GameSort } from "@/lib/validation/catalog";
 import {
-  changedInRepo,
+  changedIn,
   changedSincePublished,
   hasEnoughPlayers,
   lastChangeAt,
@@ -193,8 +193,7 @@ export async function getHomeGames() {
     thumbnailUrl: games.thumbnailUrl,
     upvotesCount: games.upvotesCount,
     lastChangeAt,
-    engine: games.engine,
-    changedInRepo,
+    changedIn,
     retentionRate,
   };
   const ranking = () => db.select(rankingColumns).from(games).$dynamic();

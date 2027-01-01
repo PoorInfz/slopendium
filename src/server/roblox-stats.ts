@@ -1,10 +1,8 @@
 import "server-only";
-import { and, eq, isNull, like, or, sql } from "drizzle-orm";
 import { z } from "zod";
-import { getDb } from "@/db";
-import { games, repoStats } from "@/db/schema";
+import { games } from "@/db/schema";
 import { ROBLOX_GAMES, type RobloxStats, robloxPlaceId } from "@/lib/roblox";
-import { readJson, readThrough, watch } from "./external-stats";
+import { dueGames, readJson, readThrough, watch } from "./external-stats";
 
 const universe = z.object({ universeId: z.number() });
 const details = z.object({
@@ -31,23 +29,7 @@ export async function getRobloxStats(gameUrl: string | null): Promise<RobloxStat
   return gameUrl && placeId ? readThrough(gameUrl, () => readRoblox(placeId)) : null;
 }
 
-const BATCH = 20;
-
-async function checkDueGames(): Promise<void> {
-  const due = await getDb()
-    .selectDistinct({ url: games.demoUrl, checkedAt: repoStats.checkedAt })
-    .from(games)
-    .leftJoin(repoStats, eq(repoStats.repoUrl, games.demoUrl))
-    .where(
-      and(
-        eq(games.moderationStatus, "PUBLISHED"),
-        like(games.demoUrl, `${ROBLOX_GAMES}%`),
-        or(isNull(repoStats.checkedAt), sql`${repoStats.checkedAt} < now() - interval '1 hour'`),
-      ),
-    )
-    .orderBy(sql`${repoStats.checkedAt} asc nulls first`)
-    .limit(BATCH);
-  for (const { url } of due) await getRobloxStats(url);
-}
-
-export const watchRoblox = () => watch("the Roblox games", checkDueGames);
+export const watchRoblox = () =>
+  watch("the Roblox games", async () => {
+    for (const url of await dueGames(games.demoUrl, ROBLOX_GAMES)) await getRobloxStats(url);
+  });

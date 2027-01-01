@@ -31,6 +31,7 @@ function toDraft(game: Game): GameDraft {
     trailerUrl: game.trailerUrl ?? "",
     creatorX: game.creatorX ? `@${game.creatorX}` : "",
     demoUrl: game.demoUrl ?? "",
+    steamUrl: game.steamUrl ?? "",
     downloadUrl: game.downloadUrl ?? "",
     websiteUrl: game.websiteUrl ?? "",
     socialLinks: game.socialLinks,

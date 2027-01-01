@@ -161,6 +161,12 @@ function OpenRoles({ games }: { games: GameCardData[] }) {
 function Rankings({ games }: { games: HomeGames }) {
   const { home, card, platform, locale } = useDictionary();
   const percent = new Intl.NumberFormat(locale, { style: "percent" });
+  const changeLabels = {
+    page: home.updatedPage,
+    repo: home.updatedRepo,
+    roblox: platform.roblox,
+    steam: platform.steam,
+  };
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <RankingPanel
@@ -168,9 +174,7 @@ function Rankings({ games }: { games: HomeGames }) {
         empty={home.updatedEmpty}
         sort="updated"
         games={games.updated}
-        reading={(game) =>
-          `${game.changedInRepo ? (game.engine === "roblox" ? platform.roblox : home.updatedRepo) : home.updatedPage}, ${timeAgo(game.lastChangeAt, locale)}`
-        }
+        reading={(game) => `${changeLabels[game.changedIn]}, ${timeAgo(game.lastChangeAt, locale)}`}
       />
       <RankingPanel
         title={home.voted}

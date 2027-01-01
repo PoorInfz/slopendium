@@ -52,7 +52,13 @@ run(async () => {
     const thumbnailUrl = await save(thumbnail, "thumbnail");
     const galleryUrls: string[] = [];
     for (const file of gallery) galleryUrls.push(await save(file, "gallery"));
-    const data = gameSchema.parse({ creatorX: author.xHandle ?? "", ...fields, thumbnailUrl, galleryUrls });
+    const data = gameSchema.parse({
+      creatorX: author.xHandle ?? "",
+      steamUrl: "",
+      ...fields,
+      thumbnailUrl,
+      galleryUrls,
+    });
 
     await db.transaction(async (tx) => {
       const moderationStatus = process.env.MODERATION_MODE === "manual" ? "PENDING" : "PUBLISHED";
