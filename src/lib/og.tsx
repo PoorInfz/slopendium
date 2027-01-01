@@ -42,10 +42,11 @@ export function OgText({ title, children }: { title: string; children: string })
   );
 }
 
-export async function renderOg(content: ReactNode): Promise<ImageResponse> {
-  const [display, body] = await Promise.all([
+export async function renderOg(content: ReactNode, size = OG_SIZE): Promise<ImageResponse> {
+  const [display, body, mono] = await Promise.all([
     readFont("bricolage-grotesque-latin-700-normal.woff"),
     readFont("dm-sans-latin-500-normal.woff"),
+    readFont("space-mono-latin-700-normal.woff"),
   ]);
   return new ImageResponse(
     <div
@@ -61,10 +62,11 @@ export async function renderOg(content: ReactNode): Promise<ImageResponse> {
       {content}
     </div>,
     {
-      ...OG_SIZE,
+      ...size,
       fonts: [
         { name: "DM Sans", data: body, weight: 500 },
         { name: "Bricolage", data: display, weight: 700 },
+        { name: "Space Mono", data: mono, weight: 700 },
       ],
       headers: { "Cache-Control": "public, max-age=3600" },
     },

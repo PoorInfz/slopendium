@@ -16,6 +16,7 @@ import { FeedbackTab } from "@/components/game/tabs/feedback-tab";
 import { OverviewTab } from "@/components/game/tabs/overview-tab";
 import { ReviewsTab } from "@/components/game/tabs/reviews-tab";
 import { EXTERNAL } from "@/components/game/tabs/tab-props";
+import { ShareButton } from "@/components/game/share-button";
 import { ReportButton } from "@/components/moderation/report-button";
 import { Markdown } from "@/components/ui/markdown";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -74,6 +75,11 @@ const toBoxGame = (game: Game): BoxGame => ({
   cryptoContractUrl: game.cryptoContractUrl,
   cryptoAuditUrl: game.cryptoAuditUrl,
 });
+
+const shareSite = () => {
+  const { APP_NAME, APP_URL, SITE_X } = getEnv();
+  return { name: APP_NAME, url: APP_URL, x: SITE_X };
+};
 
 function Origins({ connections }: { connections: Awaited<ReturnType<typeof getGameConnections>> }) {
   const { game: text } = useDictionary();
@@ -189,6 +195,9 @@ export default async function GamePage({ params, searchParams }: PageProps<"/gam
           </a>
         )}
         <MarkButtons slug={game.slug} upvotes={game.upvotesCount} {...marks} loginHref={loginHref} />
+        {game.moderationStatus === "PUBLISHED" && (
+          <ShareButton game={{ slug: game.slug, title: game.title, creatorX: game.creatorX }} site={shareSite()} />
+        )}
       </div>
       {game.playsCount > 0 && (
         <p className="mt-5 text-center">

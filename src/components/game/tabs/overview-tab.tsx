@@ -8,7 +8,6 @@ import { Panel, PromptBlock } from "@/components/ui/panel";
 import { Plate } from "@/components/ui/plate";
 import { CLOSED_SOURCE } from "@/lib/catalog";
 import { longDate } from "@/lib/dates";
-import { getEnv } from "@/lib/env";
 import { format } from "@/lib/format";
 import { catalogUrl } from "@/lib/validation/catalog";
 import type { Game, getGameConnections } from "@/server/game-queries";
@@ -76,10 +75,6 @@ type OverviewTabProps = TabProps & { connections: Awaited<ReturnType<typeof getG
 
 export function OverviewTab({ game, connections }: OverviewTabProps) {
   const { game: text } = useDictionary();
-  const { APP_URL, APP_NAME } = getEnv();
-  const pageUrl = `${APP_URL}/games/${game.slug}`;
-  const badgeAlt = format(text.badgeAlt, { title: game.title, app: APP_NAME }).replace(/[[\]\\]/g, "");
-  const badgeCode = `[![${badgeAlt}](${APP_URL}/api/games/${game.slug}/badge.svg)](${pageUrl})`;
 
   return (
     <>
@@ -138,21 +133,6 @@ export function OverviewTab({ game, connections }: OverviewTabProps) {
       )}
 
       <Remixes slug={game.slug} remixes={connections.remixes} />
-
-      {game.moderationStatus === "PUBLISHED" && (
-        <Panel id="badge" title={text.badge}>
-          <p className="mb-4 text-muted">{text.badgeIntro}</p>
-          <Plate className="flex flex-wrap items-center gap-4 p-6">
-            {/* El badge es un SVG propio: no necesita optimización. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/games/${game.slug}/badge.svg`} alt={badgeAlt} height={28} className="h-7" />
-            <code className="min-w-0 flex-1 basis-64 overflow-x-auto font-mono text-sm whitespace-nowrap">
-              {badgeCode}
-            </code>
-            <CopyButton text={badgeCode} />
-          </Plate>
-        </Panel>
-      )}
     </>
   );
 }

@@ -1,5 +1,13 @@
 # Slopendium
 
+[![They call it slop. We call it a collection.](docs/portada.jpg)](https://slopendium.com)
+
+**The open-source catalogue of AI-made games.** Every game is a box you can open, with its instructions and the prompts behind it. Play them at **[slopendium.com](https://slopendium.com)**.
+
+Made a game with AI? [Add it](https://slopendium.com/submit): it's free, and open and closed source are both welcome. Found a bug or have an idea? [Open an issue](https://github.com/PoorInfz/slopendium/issues) or say hi to [@slopendium](https://x.com/slopendium). The rest of this README is in Spanish.
+
+---
+
 **They call it slop. We call it a collection.** Catálogo comunitario de juegos hechos con IA, con sus instrucciones y los prompts con los que se hicieron, y laboratorio abierto para diseñar los siguientes.
 
 El nombre une *slop* y *compendium*. Se ríe de la etiqueta, nunca de quien hace los juegos.
@@ -129,7 +137,9 @@ La retención solo cuenta a quien juega con la sesión iniciada: a las visitas a
 
 Una idea se publica con su minidiseño y sus seed prompts, recibe votos y aportaciones, y reúne equipo. Cuando ya se puede jugar, «Convertir en juego» rellena la ficha del catálogo con lo escrito y enlaza las dos páginas. También se puede enlazar un juego ya subido, o deshacer el enlace.
 
-## Badge para otros README
+## Compartir un juego
+
+El botón «Compartir» de cada ficha da la caja como imagen de 1080 × 1350 y el badge, para una web o un README. La imagen está en `/api/games/mi-juego/box.png` y los enlaces a la ficha enseñan la misma caja.
 
 ```md
 [![Mi juego en Slopendium](https://tu-sitio/api/games/mi-juego/badge.svg)](https://tu-sitio/games/mi-juego)
