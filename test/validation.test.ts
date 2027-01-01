@@ -194,5 +194,6 @@ test("the profile rejects dangerous links", () => {
 
 test("excerpts remove formatting and prompts are copied clean", () => {
   assert.equal(excerpt("## Hello\n\n- **One** and [two](https://example.org)"), "Hello One and two");
+  assert.equal(excerpt("**WASD** to steer, **E** to load, *Q* and `R` to turn"), "WASD to steer, E to load, Q and R to turn");
   assert.equal(codeIn("Use this:\n```text\nMake a game\n```\nThat's all."), "Make a game");
 });

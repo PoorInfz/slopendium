@@ -6,7 +6,7 @@ export function excerpt(markdown: string, max = 320): string {
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/^\s*(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
-    .replace(/[*_~`]{1,3}(\S(?:[^\n]*?\S)?)[*_~`]{1,3}/g, "$1")
+    .replace(/[*_~`]{1,3}(\S(?:[^\n]*?\S)??)[*_~`]{1,3}/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
   return text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, "")}…` : text;
